@@ -1205,6 +1205,13 @@
       "\ud83e\uddc0 Un petit ch\u00e8vre, peut-\u00eatre ?", "\ud83e\uddc0 Roquefort\u2026 ou reblochon ?",
       "\ud83e\uddc0 Une raclette, l\u00e0, tout de suite\u2026", "\ud83e\uddc0 Et un bout de pain avec.",
     ],
+    // He plays the drums, and would rather be doing that.
+    drums: [
+      "\ud83e\udd41 Ba-dum tss !", "\ud83e\udd41 Il me manque ma batterie\u2026",
+      "\ud83e\udd41 Boum, tchak, boum-boum, tchak !", "\ud83e\udd41 Un petit solo de batterie ?",
+      "\ud83e\udd41 Ce soir, r\u00e9p\u00e8te avec le groupe.", "\ud83e\udd41 Qui a pris mes baguettes ?",
+      "\ud83e\udd41 En 7/8, c'est plus dr\u00f4le.", "\ud83e\udd41 Un, deux, un-deux-trois-quatre !",
+    ],
     crowd: [
       "Trop de monde !", "Laissez-moi respirer !", "Un \u00e0 la fois, s'il vous pla\u00eet !",
       "Du calme, du calme\u2026", "C'est le m\u00e9tro ici ou quoi ?", "Oh l\u00e0 l\u00e0, quelle foule\u2026",
@@ -1241,6 +1248,7 @@
     emote(player, extra ? extra + " " + line : line, thought ? 4 : 3.4);
     // A thought has a bubble of its own, and he does not move his lips.
     player.bubble.classList.toggle("thought", thought);
+    player.drumming = kind === "drums";
     player.thinking = thought;
     if (HAPPY.indexOf(kind) >= 0) {
       feel(1, 2);
@@ -1442,6 +1450,7 @@
         talking ? Math.floor(clock * 9) % 2 : 0,
         // A wave of the cup with each phrase, and a sway of it in step.
         runner.moodTime > 0 && runner.mood === 1 ? 3 // held up high, in triumph
+          : talking && runner.drumming ? Math.floor(clock * 8) % 2 // tapping it out
           : talking ? (Math.floor(clock * 3.5) % 2) * 2 : part === 2 || part === 4 ? 1 : 0,
         Math.abs(runner.vx) > Math.abs(runner.vy),
         runner.moodTime > 0 ? runner.mood : 0
@@ -1550,7 +1559,7 @@
       }
       if (sayTime <= 0 && runner.emoteTime <= 0) {
         var whim = Math.random();
-        say(whim < 0.22 ? "anthem" : whim < 0.44 ? "cheese" : "idle");
+        say(whim < 0.2 ? "anthem" : whim < 0.4 ? "cheese" : whim < 0.6 ? "drums" : "idle");
       }
       var pace = keys.run ? 1.7 : 1;
       wantX = (kx / k) * 125 * pace;
