@@ -1187,26 +1187,32 @@
     }
     player.frame = frame;
     ctx.clearRect(0, 0, 16, 22);
-    px("#5b3a1e", 5, 0, 6, 3); // hair
-    px("#5b3a1e", 4, 1, 1, 3);
-    px("#f2c79b", 5, 2, 6, 5); // face
-    px("#303030", 5, 4, 6, 1); // glasses
-    px("#bfe3f5", 6, 4, 1, 1);
-    px("#bfe3f5", 9, 4, 1, 1);
-    px("#fcfcfc", 4, 7, 8, 9); // lab coat
-    px("#d5dde0", 4, 15, 8, 1);
-    px("#2980b9", 7, 7, 2, 3); // shirt
-    px("#fcfcfc", 2, 8, 2, 5); // arms
-    px("#fcfcfc", 12, 8, 2, 5);
-    px("#f2c79b", 2, 13, 2, 1); // hands
-    px("#f2c79b", 12, 13, 2, 1);
-    px("#8a5a2b", 0, 11, 2, 3); // the coffee
-    px("#fcfcfc", 0, 11, 2, 1);
-    // Legs: together when standing, and one forward at a time when walking.
-    px("#34495e", 5, 16, 2, frame === 1 ? 3 : 4);
-    px("#34495e", 9, 16, 2, frame === 2 ? 3 : 4);
-    px("#202020", 4, frame === 1 ? 19 : 20, 3, 1);
-    px("#202020", 9, frame === 2 ? 19 : 20, 3, 1);
+    px("#f2c79b", 5, 1, 6, 6); // a bald head
+    px("#f2c79b", 6, 0, 4, 1);
+    px("#f7dcbb", 7, 0, 2, 1); // with a shine on it
+    px("#303030", 6, 3, 1, 1); // eyes
+    px("#303030", 9, 3, 1, 1);
+    px("#3a2416", 5, 5, 6, 2); // and a dark beard
+    px("#3a2416", 5, 4, 1, 1);
+    px("#3a2416", 10, 4, 1, 1);
+    px("#f2c79b", 7, 5, 2, 1);
+    px("#1d1d1f", 4, 7, 8, 9); // a black jumper
+    px("#2e2e31", 4, 15, 8, 1);
+    px("#1d1d1f", 12, 8, 2, 6); // one hand in a pocket
+    px("#1d1d1f", 2, 8, 2, 3); // and the other raised, with the cup
+    px("#1d1d1f", 3, 10, 3, 2);
+    px("#f2c79b", 5, 9, 2, 2);
+    px("#e6dcc0", 6, 8, 2, 2);
+    px("#b9ab84", 6, 9, 2, 1);
+    // Jeans and white trainers with stripes: legs together when standing,
+    // and one forward at a time when walking.
+    px("#8fa9c9", 5, 16, 3, frame === 1 ? 3 : 4);
+    px("#8fa9c9", 8, 16, 3, frame === 2 ? 3 : 4);
+    px("#7592b5", 8, 16, 1, 3);
+    px("#fcfcfc", 4, frame === 1 ? 19 : 20, 4, 1);
+    px("#fcfcfc", 8, frame === 2 ? 19 : 20, 4, 1);
+    px("#202020", 6, frame === 1 ? 19 : 20, 1, 1);
+    px("#202020", 9, frame === 2 ? 19 : 20, 1, 1);
   }
 
   function draw(runner) {
@@ -1864,8 +1870,8 @@
 
   /* The start --------------------------------------------------------------- */
 
-  // The player is somebody out on fieldwork: lab coat, glasses, and a cup
-  // of coffee that never spills. Drawn here, in two frames for the walk.
+  // The player is Thomas, out on fieldwork: black jumper, jeans, and a cup
+  // that never spills. Drawn here, in two frames for the walk.
   player = makeRunner();
   player.el.classList.add("player");
   player.el.removeAttribute("href");
