@@ -2,7 +2,7 @@
  * The field on the front page of the stdpokesim documentation: a window on
  * a pixel-art world without edges, in which species from the catalog wander
  * about in the way that characters do in a top-down game. The arrow keys
- * (or W, A, S and D) walk Pikachu across it, and the window follows. The
+ * (or W, A, S and D) walk a field researcher across it, and the window follows. The
  * land changes as you go, from meadow to ice field, desert or volcano, and
  * the species that turn up are ones whose type suits where you are. Each
  * has a character that goes with its type: the shy run from you, the
@@ -54,6 +54,7 @@
   var hud = document.getElementById("meadow-hud");
   var STORE = "stdpokesim-game";
   var START_BALLS = 10;
+  var PLAYER_NAME = "Thomas"; // what the tag over the player says
   // What is kept between visits: where the player is, the balls in hand,
   // what has been caught, the items picked up and the houses called at.
   var state = { x: null, y: null, balls: START_BALLS, caught: [], taken: {}, houses: {} };
@@ -1175,7 +1176,44 @@
     }
   }
 
+  function drawPerson(frame) {
+    var ctx = player.person.getContext("2d");
+    function px(colour, x, y, w, h) {
+      ctx.fillStyle = colour;
+      ctx.fillRect(x, y, w, h);
+    }
+    if (frame === player.frame) {
+      return;
+    }
+    player.frame = frame;
+    ctx.clearRect(0, 0, 16, 22);
+    px("#5b3a1e", 5, 0, 6, 3); // hair
+    px("#5b3a1e", 4, 1, 1, 3);
+    px("#f2c79b", 5, 2, 6, 5); // face
+    px("#303030", 5, 4, 6, 1); // glasses
+    px("#bfe3f5", 6, 4, 1, 1);
+    px("#bfe3f5", 9, 4, 1, 1);
+    px("#fcfcfc", 4, 7, 8, 9); // lab coat
+    px("#d5dde0", 4, 15, 8, 1);
+    px("#2980b9", 7, 7, 2, 3); // shirt
+    px("#fcfcfc", 2, 8, 2, 5); // arms
+    px("#fcfcfc", 12, 8, 2, 5);
+    px("#f2c79b", 2, 13, 2, 1); // hands
+    px("#f2c79b", 12, 13, 2, 1);
+    px("#8a5a2b", 0, 11, 2, 3); // the coffee
+    px("#fcfcfc", 0, 11, 2, 1);
+    // Legs: together when standing, and one forward at a time when walking.
+    px("#34495e", 5, 16, 2, frame === 1 ? 3 : 4);
+    px("#34495e", 9, 16, 2, frame === 2 ? 3 : 4);
+    px("#202020", 4, frame === 1 ? 19 : 20, 3, 1);
+    px("#202020", 9, frame === 2 ? 19 : 20, 3, 1);
+  }
+
   function draw(runner) {
+    if (runner === player) {
+      var pace = Math.abs(runner.vx) + Math.abs(runner.vy);
+      drawPerson(pace > 8 ? 1 + (Math.floor(runner.step / 1.6) % 2) : 0);
+    }
     var speed = Math.sqrt(runner.vx * runner.vx + runner.vy * runner.vy);
     var moving = speed > 4;
     var gait = runner.gait;
@@ -1826,15 +1864,21 @@
 
   /* The start --------------------------------------------------------------- */
 
-  // The player is Pikachu, and starts in the middle of the window.
+  // The player is somebody out on fieldwork: lab coat, glasses, and a cup
+  // of coffee that never spills. Drawn here, in two frames for the walk.
   player = makeRunner();
   player.el.classList.add("player");
-  assign(
-    player,
-    data.filter(function (entry) {
-      return entry[1] === "PikVol";
-    })[0] || data[0]
-  );
+  player.el.removeAttribute("href");
+  player.img.style.display = "none";
+  player.person = document.createElement("canvas");
+  player.person.width = 16;
+  player.person.height = 22;
+  player.person.className = "person";
+  player.body.appendChild(player.person);
+  player.tag.textContent = PLAYER_NAME;
+  player.type = "Normal";
+  player.frame = -1;
+  drawPerson(0);
   load();
   player.x = state.x === null ? 0 : state.x;
   player.y = state.y === null ? pathY(0) * PIXEL : state.y;

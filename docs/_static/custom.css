@@ -422,3 +422,9 @@ figure.pokesprite figcaption {
     100% { opacity: 1; filter: none; }
 }
 
+.runner .person {
+    width: 48px;
+    height: 66px;
+    image-rendering: pixelated;
+}
+
