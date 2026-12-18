@@ -15,6 +15,7 @@ has a constructor method for that type.
 """
 
 import csv
+import math
 import pathlib
 import re
 
@@ -28,6 +29,141 @@ import os
 from maintenance import pokedex
 
 logger = logging.getLogger(__name__)
+
+
+# The colours of the populations in the pictures of the models: the palette
+# of Okabe and Ito, which can be told apart by the colour blind.
+_COLOURS = [
+    "#0072B2",
+    "#E69F00",
+    "#009E73",
+    "#CC79A7",
+    "#D55E00",
+    "#56B4E9",
+    "#F0E442",
+    "#999999",
+]
+
+
+def model_svg(title, graph):
+    """
+    Returns a picture of the demes graph of a demographic model, as SVG.
+    Time runs up the page on a logarithmic scale. Each population is a band
+    whose width follows the logarithm of its size; a horizontal line joins
+    a population to those that it descends from, and arrows show migration
+    (solid, for as long as it lasts) and pulses of admixture (dashed).
+    """
+    width, height = 380, 320
+    left, right, top, bottom = 68, 14, 30, 44
+    demes = graph.demes
+    times = [
+        t
+        for d in demes
+        for e in d.epochs
+        for t in (e.start_time, e.end_time)
+        if math.isfinite(t) and t > 0
+    ]
+    oldest = max(times, default=10) * 3
+    sizes = [x for d in demes for e in d.epochs for x in (e.start_size, e.end_size)]
+    small, large = math.log10(min(sizes)), math.log10(max(sizes))
+
+    def y(t):
+        t = min(t, oldest)
+        frac = math.log10(t + 1) / math.log10(oldest + 1)
+        return top + (height - top - bottom) * (1 - frac)
+
+    def half(size):
+        frac = 0.5 if large == small else (math.log10(size) - small) / (large - small)
+        return 3 + 13 * frac
+
+    step = (width - left - right) / len(demes)
+    x = {d.name: left + step * (j + 0.5) for j, d in enumerate(demes)}
+    colour = {d.name: _COLOURS[j % len(_COLOURS)] for j, d in enumerate(demes)}
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
+        f'width="{width}" height="{height}" font-family="sans-serif" '
+        f'font-size="10">',
+        f'<rect width="{width}" height="{height}" fill="#fff"/>',
+        f'<text x="{width / 2}" y="16" text-anchor="middle" font-size="12">'
+        f"{title}</text>",
+    ]
+    # The axis of time, with a tick for each power of ten.
+    out.append(
+        f'<line x1="{left - 8}" y1="{top}" x2="{left - 8}" '
+        f'y2="{height - bottom}" stroke="#404040"/>'
+    )
+    tick = 1
+    while tick <= oldest:
+        ty = y(tick)
+        label = f"{tick:,}" if tick < 1e6 else f"1e{int(math.log10(tick))}"
+        out.append(
+            f'<line x1="{left - 12}" y1="{ty:.1f}" x2="{left - 8}" y2="{ty:.1f}" '
+            f'stroke="#404040"/><text x="{left - 15}" y="{ty + 3:.1f}" '
+            f'text-anchor="end">{label}</text>'
+        )
+        tick *= 10
+    out.append(
+        f'<text x="10" y="{(top + height - bottom) / 2}" text-anchor="middle" '
+        f'transform="rotate(-90 10 {(top + height - bottom) / 2})">'
+        "Time (generations ago)</text>"
+    )
+    # Descent: a line from each population to those that it comes from.
+    for d in demes:
+        for ancestor in d.ancestors:
+            dy = y(d.start_time)
+            out.append(
+                f'<line x1="{x[ancestor]:.1f}" y1="{dy:.1f}" x2="{x[d.name]:.1f}" '
+                f'y2="{dy:.1f}" stroke="{colour[ancestor]}" stroke-width="2"/>'
+            )
+    # The populations.
+    for d in demes:
+        for e in d.epochs:
+            y0, y1 = y(e.start_time), y(e.end_time)
+            w0, w1 = half(e.start_size), half(e.end_size)
+            cx = x[d.name]
+            out.append(
+                f'<polygon points="{cx - w0:.1f},{y0:.1f} {cx + w0:.1f},{y0:.1f} '
+                f'{cx + w1:.1f},{y1:.1f} {cx - w1:.1f},{y1:.1f}" '
+                f'fill="{colour[d.name]}" fill-opacity="0.75" '
+                f'stroke="{colour[d.name]}"/>'
+            )
+        name = d.name if len(d.name) <= 12 or len(demes) < 4 else d.name[:11] + "."
+        ly = height - bottom + 14
+        turn = (
+            f' transform="rotate(-25 {x[d.name]:.1f} {ly})"' if len(demes) > 3 else ""
+        )
+        anchor = "end" if len(demes) > 3 else "middle"
+        out.append(
+            f'<text x="{x[d.name]:.1f}" y="{ly}" text-anchor="{anchor}"{turn}>'
+            f"{name}</text>"
+        )
+    out.append(
+        '<defs><marker id="a" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" '
+        'markerHeight="5" orient="auto"><path d="M0,0L6,3L0,6z" fill="#404040"/>'
+        "</marker></defs>"
+    )
+    # Migration, one arrow for each direction, part of the way down the time
+    # that it lasts, and not all at the same height.
+    for j, m in enumerate(graph.migrations):
+        y0, y1 = y(m.start_time), y(m.end_time)
+        my = y0 + (y1 - y0) * (0.25 + 0.5 * ((j * 0.37) % 1))
+        gap = 16 if x[m.dest] > x[m.source] else -16
+        out.append(
+            f'<line x1="{x[m.source] + gap:.1f}" y1="{my:.1f}" '
+            f'x2="{x[m.dest] - gap:.1f}" y2="{my:.1f}" stroke="#404040" '
+            f'stroke-width="0.8" marker-end="url(#a)"/>'
+        )
+    for pulse in graph.pulses:
+        py = y(pulse.time)
+        for source in pulse.sources:
+            gap = 16 if x[pulse.dest] > x[source] else -16
+            out.append(
+                f'<line x1="{x[source] + gap:.1f}" y1="{py:.1f}" '
+                f'x2="{x[pulse.dest] - gap:.1f}" y2="{py:.1f}" stroke="#404040" '
+                f'stroke-width="1.2" stroke-dasharray="4 2" marker-end="url(#a)"/>'
+            )
+    out.append("</svg>")
+    return "\n".join(out)
 
 
 class SpeciesCatalogDirective(SphinxDirective):
@@ -461,29 +597,16 @@ class SpeciesCatalogDirective(SphinxDirective):
         return [target, section]
 
     def model_image(self, species, model):
-        import demesdraw
-        import matplotlib.pyplot as plt
-
+        # The picture of a model is written here as SVG, and not drawn by
+        # demesdraw and matplotlib, which take about a tenth of a second
+        # for each of the two thousand models of the catalog: more time
+        # than a build of the documentation has.
         mid = self.get_demographic_model_id(species, model)
-        _, ax = plt.subplots(1, 1, figsize=(4.5, 4), tight_layout=True)
-        # Conversion into demes object for easier plotting
-        graph = model.model.to_demes()
-        ax = demesdraw.tubes(graph, ax=ax, log_time=True)
-        ax.set_title(f"{model.id}", fontsize=10)
-        ax.set_xticklabels(
-            ax.get_xticklabels(),
-            rotation=45,
-            ha="right",
-            rotation_mode="anchor",
-            fontsize=10,
-        )
-        ax.set_ylabel("Time (generations)", fontsize=10)
         os.makedirs(f"parameter_images/{species.id}/", exist_ok=True)
-        img_name = f"parameter_images/{species.id}/{mid}.png"
-        plt.savefig(img_name, dpi=150)
-        plt.close()
-        section = nodes.image(uri=img_name)
-        return section
+        img_name = f"parameter_images/{species.id}/{mid}.svg"
+        with open(img_name, "w") as f:
+            f.write(model_svg(model.id, model.model.to_demes()))
+        return nodes.image(uri=img_name, alt=f"The demographic model {model.id}")
 
     def annotation_section(self, species, annotation):
         map_id = self.get_annotation_id(species, annotation)
