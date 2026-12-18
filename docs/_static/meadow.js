@@ -1207,16 +1207,19 @@
     sayTime = random(9, 18);
   }
 
-  function drawPerson(frame) {
+  // The frame is for the legs; the mouth opens when he speaks, and the cup
+  // goes up and down with what he says.
+  function drawPerson(frame, mouth, cup) {
     var ctx = player.person.getContext("2d");
     function px(colour, x, y, w, h) {
       ctx.fillStyle = colour;
       ctx.fillRect(x, y, w, h);
     }
-    if (frame === player.frame) {
+    var key = frame + 3 * mouth + 6 * cup;
+    if (key === player.frame) {
       return;
     }
-    player.frame = frame;
+    player.frame = key;
     ctx.clearRect(0, 0, 24, 44);
     var skin = "#f0c8a0";
     var shade = "#dcaa82";
@@ -1247,7 +1250,12 @@
     px(beard, 9, 6, 6, 3);
     px(beard, 10, 9, 4, 1);
     px("#fcfcfc", 11, 7, 2, 1);
-    px("#63432f", 10, 7, 1, 1);
+    if (mouth === 1) {
+      px("#5a1f1a", 10, 8, 4, 1); // open, mid-word
+      px("#5a1f1a", 10, 7, 1, 1);
+      px("#5a1f1a", 13, 7, 1, 1);
+    }
+    px("#63432f", 10, 7, mouth === 1 ? 0 : 1, 1);
     px("#63432f", 13, 7, 1, 1);
     px("#63432f", 9, 8, 1, 1);
     // The collar of a shirt, and a dark jumper over it.
@@ -1266,12 +1274,12 @@
     px(wool, 6, 12, 2, 6);
     px(wool, 6, 17, 4, 2);
     px("#8a3a2c", 9, 17, 1, 2);
-    px(skin, 9, 15, 2, 2);
-    px("#ece3ca", 10, 13, 3, 3);
-    px("#f8f3e4", 10, 13, 3, 1);
-    px("#b5a67f", 11, 14, 1, 1);
-    px("#b5a67f", 10, 15, 1, 1);
-    px("#cfc3a0", 12, 15, 1, 1);
+    px(skin, 9, 15 - cup, 2, 2);
+    px("#ece3ca", 10, 13 - cup, 3, 3);
+    px("#f8f3e4", 10, 13 - cup, 3, 1);
+    px("#b5a67f", 11, 14 - cup, 1, 1);
+    px("#b5a67f", 10, 15 - cup, 1, 1);
+    px("#cfc3a0", 12, 15 - cup, 1, 1);
     // Slim faded jeans, and white trainers with stripes: legs together
     // when standing, and one forward at a time when walking.
     var liftL = frame === 1 ? 2 : 0;
@@ -1297,7 +1305,13 @@
   function draw(runner) {
     if (runner === player) {
       var pace = Math.abs(runner.vx) + Math.abs(runner.vy);
-      drawPerson(pace > 8 ? 1 + (Math.floor(runner.step / 1.6) % 2) : 0);
+      var talking = runner.emoteTime > 0;
+      drawPerson(
+        pace > 8 ? 1 + (Math.floor(runner.step / 1.6) % 2) : 0,
+        talking ? Math.floor(clock * 9) % 2 : 0,
+        // A wave of the cup with each phrase, and a bob of it when walking.
+        talking ? (Math.floor(clock * 3.5) % 2) * 2 : pace > 8 ? Math.floor(runner.step / 1.6) % 2 : 0
+      );
     }
     var speed = Math.sqrt(runner.vx * runner.vx + runner.vy * runner.vy);
     var moving = speed > 4;
@@ -1980,7 +1994,7 @@
   player.tag.textContent = PLAYER_NAME;
   player.type = "Normal";
   player.frame = -1;
-  drawPerson(0);
+  drawPerson(0, 0, 0);
   load();
   player.x = state.x === null ? 0 : state.x;
   player.y = state.y === null ? pathY(0) * PIXEL : state.y;
