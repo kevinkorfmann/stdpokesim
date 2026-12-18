@@ -1,13 +1,20 @@
 /*
- * The field on the front page of the stdpokesim documentation: a small
- * pixel-art landscape where a few species from the catalog wander about, in
- * the way that characters do in a top-down game. Clicking one opens its
- * catalog entry. The landscape changes from time to time (a meadow, an ice
- * field, a volcano, a desert), and the species that turn up tend to be ones
- * whose type suits it. They do more than walk: they play tag and spar with
- * each other, shake the trees, doze in the shade and drink at the pool.
- * The pictures of the species are loaded from Pokemon
- * Database, as on the catalog pages; the landscapes are drawn here.
+ * The field on the front page of the stdpokesim documentation: a window on
+ * a pixel-art world without edges, in which species from the catalog wander
+ * about in the way that characters do in a top-down game. The arrow keys
+ * (or W, A, S and D) walk Pikachu across it, and the window follows. The
+ * land changes as you go, from meadow to ice field, desert or volcano, and
+ * the species that turn up are ones whose type suits where you are. They
+ * do more than walk: they play tag and spar with each other, shake the
+ * trees, doze in the shade, drink at the pools and, if they are Water
+ * types, swim in them. Clicking one throws a ball at it, and what you catch
+ * goes into the bag in the corner, where each is a link to its catalog
+ * entry.
+ *
+ * The world is not stored anywhere: what is at a place is worked out from
+ * its coordinates, so it is the same every time you come back to it. The
+ * pictures of the species are loaded from Pokemon Database, as on the
+ * catalog pages; the land is drawn here.
  */
 (function () {
   "use strict";
@@ -20,25 +27,42 @@
   var catalog = window.STDPOKESIM_CATALOG; // ".../catalog_gen0.html"
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var runners = [];
+  var player = null;
   var paused = reduced;
   var pointer = null;
   var last = null;
   var MAX = 30;
-  var PIXEL = 3; // the size of one pixel of the ground, in CSS pixels
-  var TREELINE = 34; // the strip at the back that nobody walks on
-  var SCENE_SECONDS = 45; // how long each landscape stays
-  var pond = null; // the ellipse that everybody walks around
-  var props = []; // the trees, rocks or cacti that stand in the field
+  var PIXEL = 3; // the size of one pixel of the land, in CSS pixels
+  var TILE = 8; // the size of one tile of the land, in its own pixels
+  var cam = { x: 0, y: 0 }; // the top left corner of the window on the world
+  var pools = []; // the pools near the window, which everybody walks around
+  var props = []; // the trees, rocks and cacti near the window
+  var propElements = {};
+  var keys = {};
+  var active = false; // whether the keys are ours: the field has the focus
+  var idleTime = 0; // how long since the keys were last used
+  var balls = []; // the balls in the air
+  var items = []; // the balls on the ground near the window
+  var bag = []; // what has been caught: the newest first
+  var bagElement = document.getElementById("meadow-bag");
+  var hud = document.getElementById("meadow-hud");
+  var STORE = "stdpokesim-game";
+  var START_BALLS = 10;
+  // What is kept between visits: where the player is, the balls in hand,
+  // what has been caught, the items picked up and the houses called at.
+  var state = { x: null, y: null, balls: START_BALLS, caught: [], taken: {}, houses: {} };
+  var clock = 0;
+  var saveTime = 0;
 
   function random(a, b) {
     return a + Math.random() * (b - a);
   }
 
-  /* The ground ------------------------------------------------------------ */
+  /* The world -------------------------------------------------------------- */
 
-  // The landscapes: the colours of the ground, of the path that winds across
-  // it, of the pool, and of what grows on it and stands along the back, and
-  // the types of the species that feel at home there.
+  // The kinds of land: the colours of the ground, of the path, of the pools
+  // and of what grows and stands there, and the types of the species that
+  // feel at home.
   var SCENES = [
     {
       name: "meadow",
@@ -89,200 +113,375 @@
       types: ["Ground", "Rock", "Fire", "Bug", "Poison", "Steel", "Normal"],
     },
   ];
-  var scene = SCENES[0];
 
-  // A small repeatable generator, so that a landscape looks the same every
-  // time it comes round and when the window is resized.
-  function generator(seed) {
-    return function () {
-      seed = (seed * 1664525 + 1013904223) % 4294967296;
-      return seed / 4294967296;
+  // A number between 0 and 1 for a point of a grid, always the same.
+  function hash(x, y, salt) {
+    var n = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(salt, 2147483629);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  }
+
+  // The same, varying smoothly from place to place.
+  function noise(x, y, salt) {
+    var ix = Math.floor(x);
+    var iy = Math.floor(y);
+    var fx = x - ix;
+    var fy = y - iy;
+    fx = fx * fx * (3 - 2 * fx);
+    fy = fy * fy * (3 - 2 * fy);
+    var top = hash(ix, iy, salt) * (1 - fx) + hash(ix + 1, iy, salt) * fx;
+    var bottom = hash(ix, iy + 1, salt) * (1 - fx) + hash(ix + 1, iy + 1, salt) * fx;
+    return top * (1 - fy) + bottom * fy;
+  }
+
+  // The land at a place (in the pixels of the land). The kinds are in order
+  // from cold to hot, so that ice borders meadow, meadow borders desert and
+  // desert borders the volcano. A place near the start is always meadow.
+  var ORDER = [1, 0, 3, 2]; // ice field, meadow, desert, volcano
+  function climate(x, y) {
+    var n = noise(x / 420, y / 420, 1) * 0.75 + noise(x / 130, y / 130, 2) * 0.25;
+    n = (n - 0.5) * 2.1 + 0.5;
+    var home = Math.max(0, 1 - Math.sqrt(x * x + y * y) / 260);
+    return n * (1 - home) + 0.4 * home;
+  }
+  function landAt(x, y, ragged) {
+    var n = climate(x, y) + (ragged || 0);
+    return SCENES[ORDER[n < 0.27 ? 0 : n < 0.52 ? 1 : n < 0.76 ? 2 : 3]];
+  }
+
+  // The lakes (of water, or of lava where the land is volcano), tile by
+  // tile. There are none around the start.
+  function lakeTile(i, j) {
+    var x = i * TILE;
+    var y = j * TILE;
+    return noise(x / 300, y / 300, 30) > 0.69 && x * x + y * y > 170 * 170;
+  }
+
+  // The path winds across the world from west to east.
+  function pathY(x) {
+    return Math.sin(x / 23) * 6 + Math.sin(x / 9) * 1.5 + Math.sin(x / 150) * 45 + 20;
+  }
+
+  // The pools and the things that stand in a region of the world, one
+  // candidate for each cell of a grid.
+  var POOL_CELL = 210;
+  var PROP_CELL = 54;
+  function poolIn(i, j) {
+    if (hash(i, j, 7) > 0.5) {
+      return null;
+    }
+    var pool = {
+      x: Math.round((i + 0.25 + 0.5 * hash(i, j, 8)) * POOL_CELL),
+      y: Math.round((j + 0.25 + 0.5 * hash(i, j, 9)) * POOL_CELL),
+      rx: Math.round(16 + 12 * hash(i, j, 10)),
+      ry: Math.round(7 + 4 * hash(i, j, 11)),
+    };
+    if (Math.abs(pool.y - pathY(pool.x)) < pool.ry + 14 || (i === 0 && j === 0)) {
+      return null;
+    }
+    if (lakeTile(Math.floor(pool.x / TILE), Math.floor(pool.y / TILE))) {
+      return null;
+    }
+    // Some pools have a wooden pier, from the west bank to the middle.
+    pool.pier = hash(i, j, 21) < 0.55;
+    return pool;
+  }
+  function inPool(pool, x, y, margin) {
+    var dx = (x - pool.x) / (pool.rx + margin);
+    var dy = (y - pool.y) / (pool.ry + margin);
+    return dx * dx + dy * dy < 1;
+  }
+  function propIn(i, j) {
+    if (hash(i, j, 12) > 0.3) {
+      return null;
+    }
+    var x = Math.round((i + 0.2 + 0.6 * hash(i, j, 13)) * PROP_CELL);
+    var y = Math.round((j + 0.2 + 0.6 * hash(i, j, 14)) * PROP_CELL);
+    if (Math.abs(y - pathY(x)) < 12 || (x * x + y * y < 30 * 30)) {
+      return null;
+    }
+    for (var u = -1; u <= 1; u++) {
+      for (var v = -1; v <= 1; v++) {
+        if (lakeTile(Math.floor(x / TILE) + u, Math.floor(y / TILE) + v)) {
+          return null;
+        }
+      }
+    }
+    var pi = Math.floor(x / POOL_CELL);
+    var pj = Math.floor(y / POOL_CELL);
+    for (var a = -1; a <= 1; a++) {
+      for (var b = -1; b <= 1; b++) {
+        var pool = poolIn(pi + a, pj + b);
+        if (pool !== null && inPool(pool, x, y, 8)) {
+          return null;
+        }
+      }
+    }
+    return {
+      key: i + "," + j, x: x * PIXEL, y: y * PIXEL, land: landAt(x, y),
+      // Here and there, a house.
+      house: hash(i, j, 20) < 0.14,
     };
   }
 
+  // Balls lie about here and there, to be picked up.
+  var ITEM_CELL = 70;
+  function itemIn(i, j) {
+    if (hash(i, j, 22) > 0.3) {
+      return null;
+    }
+    var x = Math.round((i + 0.2 + 0.6 * hash(i, j, 23)) * ITEM_CELL);
+    var y = Math.round((j + 0.2 + 0.6 * hash(i, j, 24)) * ITEM_CELL);
+    if (lakeTile(Math.floor(x / TILE), Math.floor(y / TILE)) || x * x + y * y < 50 * 50) {
+      return null;
+    }
+    return { key: i + "," + j, x: x, y: y };
+  }
+
+  // Whether a place (in CSS pixels) is water: a lake, unless the path
+  // crosses it there on a bridge, or a pool, unless there is a pier.
+  function wet(x, y) {
+    var lx = x / PIXEL;
+    var ly = y / PIXEL;
+    if (lakeTile(Math.floor(lx / TILE), Math.floor(ly / TILE))) {
+      return Math.abs(ly - pathY(lx)) > 5;
+    }
+    return inPond(x, y, 0) !== null;
+  }
+
+  /* Drawing the land -------------------------------------------------------- */
+
   function drawGround() {
-    var width = Math.ceil(meadow.clientWidth / PIXEL);
-    var height = Math.ceil(meadow.clientHeight / PIXEL);
-    var rand = generator(151 + SCENES.indexOf(scene));
+    var width = canvas.width;
+    var height = canvas.height;
     var ctx = canvas.getContext("2d");
-    var x, y, j;
-    canvas.width = width;
-    canvas.height = height;
-    meadow.style.backgroundColor = scene.ground[0];
+    var left = Math.floor(cam.x / PIXEL);
+    var top = Math.floor(cam.y / PIXEL);
+    var i, j, x, y, land;
+    var ripple = Math.floor(clock * 2.5);
 
     function px(colour, x, y, w, h) {
       ctx.fillStyle = colour;
-      ctx.fillRect(Math.round(x), Math.round(y), w || 1, h || 1);
+      ctx.fillRect(Math.round(x - left), Math.round(y - top), w || 1, h || 1);
     }
 
-    // The ground, in a faint check like a tiled map.
-    for (y = 0; y < height; y += 8) {
-      for (x = 0; x < width; x += 8) {
-        px(scene.ground[((x + y) / 8) % 2], x, y, 8, 8);
-      }
-    }
-    // A path that winds across the field.
-    var path = [];
-    for (x = 0; x < width; x++) {
-      var centre = height * 0.64 + Math.sin(x / 23) * 6 + Math.sin(x / 9) * 1.5;
-      path.push(centre);
-      px(scene.path[0], x, centre - 4, 1, 9);
-      px(scene.path[1], x, centre - 3, 1, 6);
-      px(scene.path[2], x, centre + 5);
-    }
-    for (j = 0; j < width / 3; j++) {
-      x = Math.floor(rand() * width);
-      px(scene.path[3], x, path[x] - 2 + Math.floor(rand() * 5));
-    }
-    // A pool: water, ice or lava.
-    var cx = Math.round(width * 0.8);
-    var cy = Math.round(height * 0.34);
-    var rx = Math.min(28, Math.round(width * 0.09));
-    var ry = 10;
-    pond = { x: cx * PIXEL, y: cy * PIXEL, rx: (rx + 4) * PIXEL, ry: (ry + 5) * PIXEL };
-    for (y = -ry - 1; y <= ry + 1; y++) {
-      for (x = -rx - 1; x <= rx + 1; x++) {
-        var d = (x * x) / (rx * rx) + (y * y) / (ry * ry);
-        if (d <= 1.25) {
-          px(scene.pool[d > 1 ? 0 : d > 0.8 ? 1 : 2], cx + x, cy + y);
+    // The ground, in a faint check like a tiled map. The edge between two
+    // kinds of land is ragged, tile by tile.
+    var i0 = Math.floor(left / TILE);
+    var j0 = Math.floor(top / TILE);
+    for (j = j0; j * TILE < top + height; j++) {
+      for (i = i0; i * TILE < left + width; i++) {
+        x = i * TILE;
+        y = j * TILE;
+        land = landAt(x + 4, y + 4, (hash(i, j, 3) - 0.5) * 0.05);
+        if (lakeTile(i, j)) {
+          // Water, with a shore where it meets the land, and ripples that
+          // come and go.
+          px(land.pool[2], x, y, TILE, TILE);
+          if (!lakeTile(i, j - 1)) { px(land.pool[0], x, y, TILE, 1); px(land.pool[1], x, y + 1, TILE, 1); }
+          if (!lakeTile(i, j + 1)) { px(land.pool[0], x, y + TILE - 1, TILE, 1); }
+          if (!lakeTile(i - 1, j)) { px(land.pool[0], x, y, 1, TILE); }
+          if (!lakeTile(i + 1, j)) { px(land.pool[0], x + TILE - 1, y, 1, TILE); }
+          if (hash(i, j, 40 + (ripple + i) % 4) < 0.28) {
+            px(land.pool[3], x + 1 + Math.floor(hash(i, j, 41) * 4), y + 2 + Math.floor(hash(i, j, 42) * 4), 3, 1);
+          }
+          continue;
+        }
+        px(land.ground[(i + j) & 1], x, y, TILE, TILE);
+        // Tufts and small bright things: flowers, crystals, embers, pebbles.
+        var r = hash(i, j, 4);
+        var ox = x + Math.floor(hash(i, j, 5) * 5);
+        var oy = y + 1 + Math.floor(hash(i, j, 6) * 5);
+        if (r < 0.3) {
+          px(land.tuft[0], ox, oy, 1, 2);
+          px(land.tuft[0], ox + 2, oy, 1, 2);
+          px(land.tuft[1], ox + 1, oy + 1);
+        } else if (r < 0.37) {
+          var dot = land.dots[Math.floor(hash(i, j, 15) * land.dots.length)];
+          px(dot, ox, oy, 3, 1);
+          px(dot, ox + 1, oy - 1, 1, 3);
+          px(land.dotCentre, ox + 1, oy);
         }
       }
     }
-    for (j = 0; j < 7; j++) {
-      px(scene.pool[3], cx - rx * 0.6 + rand() * rx * 1.2, cy - 4 + rand() * 8, 3, 1);
-    }
-    // Tufts and small bright things (flowers, crystals, embers, pebbles),
-    // away from the path and the pool.
-    function clear(x, y) {
-      var dx = (x - cx) / (rx + 3);
-      var dy = (y - cy) / (ry + 3);
-      return Math.abs(y - path[Math.max(0, Math.min(width - 1, x))]) > 8 && dx * dx + dy * dy > 1;
-    }
-    for (j = 0; j < (width * height) / 55; j++) {
-      x = Math.floor(rand() * width);
-      y = 12 + Math.floor(rand() * (height - 14));
-      if (clear(x, y)) {
-        px(scene.tuft[0], x, y, 1, 2);
-        px(scene.tuft[0], x + 2, y, 1, 2);
-        px(scene.tuft[1], x + 1, y + 1);
-      }
-    }
-    for (j = 0; j < (width * height) / 260; j++) {
-      x = Math.floor(rand() * width);
-      y = 14 + Math.floor(rand() * (height - 17));
-      var dot = scene.dots[Math.floor(rand() * scene.dots.length)];
-      if (clear(x, y)) {
-        px(dot, x - 1, y, 3, 1);
-        px(dot, x, y - 1, 1, 3);
-        px(scene.dotCentre, x, y);
-      }
-    }
-    // What stands along the back: trees, rocks or cacti.
-    var c = scene.backColours;
-    for (x = -3; x < width; x += 11) {
-      var top = Math.floor(rand() * 3);
-      if (scene.back === "tree") {
-        px(c[0], x, top, 12, 9);
-        px(c[1], x + 1, top - 1, 10, 9);
-        px(c[2], x + 2, top, 5, 3);
-        px(c[0], x + 1, top + 8, 10, 1);
-        px(c[3], x + 5, top + 9, 2, 2);
-      } else if (scene.back === "rock") {
-        // A dark cone, and now and then one that glows at the top.
-        px(c[0], x, top + 6, 12, 5);
-        px(c[1], x + 1, top + 3, 10, 5);
-        px(c[1], x + 3, top, 6, 4);
-        px(c[0], x + 2, top + 10, 10, 1);
-        if (rand() < 0.4) {
-          px(c[2], x + 4, top, 4, 1);
-          px(c[3], x + 5, top + 1, 2, 2);
+    // The path.
+    for (x = left; x < left + width; x++) {
+      var centre = pathY(x);
+      if (centre > top - 8 && centre < top + height + 8) {
+        land = landAt(x, centre);
+        if (lakeTile(Math.floor(x / TILE), Math.floor(centre / TILE))) {
+          // A bridge of planks where the path crosses a lake.
+          px(x % 4 === 0 ? "#6b4a2b" : "#a9783f", x, centre - 5, 1, 11);
+          px("#4f3620", x, centre - 6);
+          px("#4f3620", x, centre + 6);
+          continue;
         }
-      } else {
-        // A cactus, on a low dune.
-        px(c[3], x - 1, top + 9, 13, 3);
-        if (rand() < 0.7) {
-          px(c[0], x + 4, top, 4, 10);
-          px(c[1], x + 5, top, 2, 10);
-          px(c[0], x + 1, top + 3, 2, 4);
-          px(c[0], x + 2, top + 6, 3, 2);
-          px(c[0], x + 9, top + 2, 2, 4);
-          px(c[0], x + 7, top + 5, 3, 2);
-          px(c[2], x + 5, top + 1, 1, 3);
+        px(land.path[0], x, centre - 4, 1, 9);
+        px(land.path[1], x, centre - 3, 1, 6);
+        px(land.path[2], x, centre + 5);
+        if (hash(x, 0, 16) < 0.3) {
+          px(land.path[3], x, centre - 2 + Math.floor(hash(x, 1, 17) * 5));
+        }
+      }
+    }
+    // The pools: water, ice or lava.
+    pools = [];
+    var pi0 = Math.floor(left / POOL_CELL) - 1;
+    var pj0 = Math.floor(top / POOL_CELL) - 1;
+    for (j = pj0; j * POOL_CELL < top + height + POOL_CELL; j++) {
+      for (i = pi0; i * POOL_CELL < left + width + POOL_CELL; i++) {
+        var pool = poolIn(i, j);
+        if (pool !== null) {
+          land = landAt(pool.x, pool.y);
+          for (y = -pool.ry - 1; y <= pool.ry + 1; y++) {
+            for (x = -pool.rx - 1; x <= pool.rx + 1; x++) {
+              var d = (x * x) / (pool.rx * pool.rx) + (y * y) / (pool.ry * pool.ry);
+              if (d <= 1.25) {
+                px(land.pool[d > 1 ? 0 : d > 0.8 ? 1 : 2], pool.x + x, pool.y + y);
+              }
+            }
+          }
+          for (var k = 0; k < 6; k++) {
+            px(
+              land.pool[3],
+              pool.x - pool.rx * 0.6 + hash(i * 7 + k, j, 18) * pool.rx * 1.2,
+              pool.y - 4 + hash(i * 7 + k, j, 19) * 8, 3, 1
+            );
+          }
+          if (pool.pier) {
+            for (x = -pool.rx - 3; x <= 0; x++) {
+              px(x % 4 === 0 ? "#6b4a2b" : "#a9783f", pool.x + x, pool.y - 2, 1, 4);
+              px("#4f3620", pool.x + x, pool.y + 2);
+            }
+            px("#4f3620", pool.x - pool.rx + 4, pool.y + 2, 1, 3);
+            px("#4f3620", pool.x - 1, pool.y + 2, 1, 3);
+          }
+          pools.push({
+            x: pool.x * PIXEL, y: pool.y * PIXEL,
+            rx: (pool.rx + 4) * PIXEL, ry: (pool.ry + 5) * PIXEL,
+            pier: pool.pier,
+          });
         }
       }
     }
   }
 
-  // The things that stand in the field, which the species walk around and
-  // sometimes go up to. Each is a little canvas of its own, so that it can
-  // be in front of one species and behind another, and can be shaken.
-  function placeProps() {
-    var width = field.clientWidth;
-    var height = field.clientHeight;
-    var spots = [[0.1, 0.5], [0.33, 0.93], [0.55, 0.42], [0.95, 0.85], [0.7, 0.97]];
-    var c = scene.backColours;
-    props.forEach(function (prop) {
-      field.removeChild(prop.el);
-    });
-    props = [];
-    spots.slice(0, width < 600 ? 3 : 5).forEach(function (spot) {
-      var el = document.createElement("canvas");
-      var ctx = el.getContext("2d");
-      el.width = 16;
-      el.height = 20;
-      el.className = "prop";
-      function px(colour, x, y, w, h) {
-        ctx.fillStyle = colour;
-        ctx.fillRect(x, y, w, h);
+  // The balls that lie on the ground, where they have not been picked up.
+  function drawItems() {
+    var ctx = canvas.getContext("2d");
+    var left = Math.floor(cam.x / PIXEL);
+    var top = Math.floor(cam.y / PIXEL);
+    items = [];
+    for (var j = Math.floor(top / ITEM_CELL) - 1; j * ITEM_CELL < top + canvas.height; j++) {
+      for (var i = Math.floor(left / ITEM_CELL) - 1; i * ITEM_CELL < left + canvas.width; i++) {
+        var item = itemIn(i, j);
+        if (item !== null && !state.taken[item.key]) {
+          var x = item.x - left;
+          var y = item.y - top;
+          ctx.fillStyle = "#303030";
+          ctx.fillRect(x - 1, y - 2, 4, 5);
+          ctx.fillRect(x - 2, y - 1, 6, 3);
+          ctx.fillStyle = "#e0392b";
+          ctx.fillRect(x - 1, y - 1, 4, 1);
+          ctx.fillStyle = "#fcfcfc";
+          ctx.fillRect(x - 1, y + 1, 4, 1);
+          items.push({ key: item.key, x: item.x * PIXEL, y: item.y * PIXEL });
+        }
       }
-      px("rgba(20, 40, 30, 0.3)", 2, 18, 12, 2);
-      if (scene.back === "tree") {
-        px(c[3], 7, 13, 2, 6);
-        px(c[0], 1, 3, 14, 11);
-        px(c[1], 2, 1, 12, 12);
-        px(c[2], 3, 2, 6, 4);
-        px(c[2], 10, 7, 3, 2);
-        px(c[0], 4, 9, 2, 2);
-      } else if (scene.back === "rock") {
-        px(c[0], 1, 10, 14, 9);
-        px(c[1], 2, 7, 12, 10);
-        px(c[1], 5, 4, 6, 4);
-        px(c[2], 6, 9, 1, 4);
-        px(c[3], 7, 11, 1, 3);
-        px(c[0], 10, 8, 3, 1);
-      } else {
-        px(c[0], 6, 2, 4, 17);
-        px(c[1], 7, 2, 2, 17);
-        px(c[0], 2, 6, 2, 6);
-        px(c[0], 3, 10, 4, 2);
-        px(c[0], 12, 4, 2, 6);
-        px(c[0], 9, 8, 4, 2);
-        px(c[2], 7, 3, 1, 5);
-      }
-      var x = Math.round(spot[0] * width);
-      var y = Math.round(Math.max(TREELINE + 70, spot[1] * height));
-      el.style.transform = "translate3d(" + x + "px," + y + "px,0)";
-      el.style.zIndex = String(y);
+    }
+  }
+
+  // The things that stand on the land. Each is a little canvas of its own,
+  // so that it can be in front of one species and behind another, and can
+  // be shaken. They are made as they come into view and thrown away after.
+  function makeProp(prop) {
+    var el = document.createElement("canvas");
+    var ctx = el.getContext("2d");
+    var c = prop.land.backColours;
+    el.width = prop.house ? 28 : 16;
+    el.height = prop.house ? 24 : 20;
+    el.className = prop.house ? "prop house" : "prop";
+    function px(colour, x, y, w, h) {
+      ctx.fillStyle = colour;
+      ctx.fillRect(x, y, w, h);
+    }
+    if (prop.house) {
+      // Walls and a roof in the colours of the land, a door and a window.
+      var roof = { meadow: ["#c0392b", "#e0553f"], "ice field": ["#3d6f9e", "#f4fbff"],
+        volcano: ["#2a1c1a", "#57433f"], desert: ["#b5651d", "#d98a3d"] }[prop.land.name];
+      var wall = { meadow: "#f3ead2", "ice field": "#d9e6ee", volcano: "#7a5f58",
+        desert: "#e9d3a0" }[prop.land.name];
+      px("rgba(20, 40, 30, 0.3)", 1, 22, 26, 2);
+      px(wall, 3, 11, 22, 12);
+      px("rgba(0, 0, 0, 0.12)", 3, 11, 22, 2);
+      px(roof[0], 1, 4, 26, 8);
+      px(roof[1], 3, 2, 22, 4);
+      px(roof[0], 6, 0, 16, 3);
+      px("#6b4a2b", 12, 15, 5, 8);
+      px("#f7c948", 15, 19, 1, 1);
+      px("#8fd0ea", 5, 14, 4, 4);
+      px("#8fd0ea", 20, 14, 4, 4);
+      px("#404040", 20, 0, 3, 3);
       field.appendChild(el);
-      props.push({ x: x, y: y, el: el });
+      return el;
+    }
+    px("rgba(20, 40, 30, 0.3)", 2, 18, 12, 2);
+    if (prop.land.back === "tree") {
+      px(c[3], 7, 13, 2, 6);
+      px(c[0], 1, 3, 14, 11);
+      px(c[1], 2, 1, 12, 12);
+      px(c[2], 3, 2, 6, 4);
+      px(c[2], 10, 7, 3, 2);
+      px(c[0], 4, 9, 2, 2);
+    } else if (prop.land.back === "rock") {
+      px(c[0], 1, 10, 14, 9);
+      px(c[1], 2, 7, 12, 10);
+      px(c[1], 5, 4, 6, 4);
+      px(c[2], 6, 9, 1, 4);
+      px(c[3], 7, 11, 1, 3);
+      px(c[0], 10, 8, 3, 1);
+    } else {
+      px(c[0], 6, 2, 4, 17);
+      px(c[1], 7, 2, 2, 17);
+      px(c[0], 2, 6, 2, 6);
+      px(c[0], 3, 10, 4, 2);
+      px(c[0], 12, 4, 2, 6);
+      px(c[0], 9, 8, 4, 2);
+      px(c[2], 7, 3, 1, 5);
+    }
+    field.appendChild(el);
+    return el;
+  }
+
+  function placeProps() {
+    var cell = PROP_CELL * PIXEL;
+    var seen = {};
+    var i, j;
+    props = [];
+    for (j = Math.floor(cam.y / cell) - 1; j * cell < cam.y + field.clientHeight + cell; j++) {
+      for (i = Math.floor(cam.x / cell) - 1; i * cell < cam.x + field.clientWidth + cell; i++) {
+        var prop = propIn(i, j);
+        if (prop !== null) {
+          prop.el = propElements[prop.key] || makeProp(prop);
+          propElements[prop.key] = prop.el;
+          seen[prop.key] = true;
+          prop.el.style.transform =
+            "translate3d(" + Math.round(prop.x - cam.x) + "px," + Math.round(prop.y - cam.y) + "px,0)";
+          prop.el.style.zIndex = String(Math.round(prop.y - cam.y) + 1000);
+          props.push(prop);
+        }
+      }
+    }
+    Object.keys(propElements).forEach(function (key) {
+      if (!seen[key]) {
+        field.removeChild(propElements[key]);
+        delete propElements[key];
+      }
     });
   }
 
-  // Change the landscape, with a short fade. The species that are out stay
-  // for a while and then drift off, and the ones that replace them suit the
-  // new landscape.
-  function changeScene() {
-    scene = SCENES[(SCENES.indexOf(scene) + 1) % SCENES.length];
-    canvas.style.opacity = "0";
-    window.setTimeout(function () {
-      drawGround();
-      placeProps();
-      canvas.style.opacity = "1";
-      label.textContent = scene.name;
-    }, reduced ? 0 : 450);
-    runners.forEach(function (runner) {
-      runner.restless = true;
-    });
+  function landUnder(runner) {
+    return landAt(runner.x / PIXEL, runner.y / PIXEL);
   }
 
   /* The species ----------------------------------------------------------- */
@@ -310,27 +509,45 @@
       img: el.querySelector("img"),
     };
     runner.img.addEventListener("error", function () {
-      assign(runner);
+      if (runner !== player) {
+        assign(runner, choose(landUnder(runner), runner.aquatic));
+      }
+    });
+    el.addEventListener("click", function (event) {
+      // A click throws a ball. The way to the catalog is through the bag.
+      event.preventDefault();
+      throwBall(runner);
     });
     field.appendChild(el);
     return runner;
   }
 
-  // Most of the time, a species whose type suits the landscape.
-  function choose() {
-    for (var attempt = 0; attempt < 40; attempt++) {
+  // A species that belongs where it turns up: one whose type suits the
+  // land, or for the water, a Water type (and for lava, a Fire type). The
+  // legendary species are seldom seen.
+  function choose(land, aquatic) {
+    var types = land.types;
+    if (aquatic) {
+      types = land.name === "volcano" ? ["Fire"] : land.name === "ice field" ? ["Water", "Ice"] : ["Water"];
+    }
+    for (var attempt = 0; attempt < 200; attempt++) {
       var entry = data[Math.floor(Math.random() * data.length)];
-      if (attempt >= 30 || scene.types.indexOf(entry[4]) >= 0 || Math.random() < 0.06) {
+      if (entry[5] === 1 && Math.random() > 0.1) {
+        continue;
+      }
+      if (types.indexOf(entry[4]) >= 0 && (aquatic || entry[4] !== "Water")) {
         return entry;
       }
     }
+    return data[0];
   }
 
-  function assign(runner) {
-    var entry = choose();
+  function assign(runner, entry) {
+    runner.entry = entry;
+    runner.type = entry[4];
     runner.img.src = entry[3];
     runner.img.alt = entry[0];
-    runner.tag.textContent = entry[0] + " · " + entry[1];
+    runner.tag.textContent = entry[0] + " \u00b7 " + entry[1];
     runner.el.href = href(entry);
     runner.el.setAttribute("aria-label", entry[0] + ", catalog entry " + entry[1]);
   }
@@ -343,33 +560,51 @@
   }
 
   function inPond(x, y, margin) {
-    var dx = (x - pond.x) / (pond.rx + margin);
-    var dy = (y - pond.y) / (pond.ry + margin);
-    return dx * dx + dy * dy < 1;
+    for (var j = 0; j < pools.length; j++) {
+      var pool = pools[j];
+      // Nobody gets wet on the pier.
+      var onPier = pool.pier && Math.abs(y - pool.y - 3) < 9 && x < pool.x + 4;
+      if (!onPier && inPool(pool, x, y, margin)) {
+        return pool;
+      }
+    }
+    return null;
   }
 
+  // Keep a place within the window.
   function clamp(x, y) {
     return {
-      x: Math.max(30, Math.min(field.clientWidth - 30, x)),
-      y: Math.max(TREELINE + 34, Math.min(field.clientHeight - 6, y)),
+      x: Math.max(cam.x + 30, Math.min(cam.x + field.clientWidth - 30, x)),
+      y: Math.max(cam.y + 60, Math.min(cam.y + field.clientHeight - 6, y)),
     };
   }
 
-  // Somewhere to stand: on the ground, in front of the back row, out of the
-  // pool.
+  // Somewhere to stand: in the window, and out of the pools.
   function somewhere(nearX, nearY, reach) {
     var width = field.clientWidth;
     var height = field.clientHeight;
     for (var attempt = 0; attempt < 20; attempt++) {
       var spot = clamp(
-        nearX === null ? random(30, width - 30) : nearX + random(-reach, reach),
-        nearY === null ? random(TREELINE + 34, height - 6) : nearY + random(-reach, reach) * 0.5
+        nearX === null ? cam.x + random(30, width - 30) : nearX + random(-reach, reach),
+        nearY === null ? cam.y + random(60, height - 6) : nearY + random(-reach, reach) * 0.5
       );
-      if (!inPond(spot.x, spot.y, 12)) {
+      if (inPond(spot.x, spot.y, 12) === null && !wet(spot.x, spot.y)) {
         return spot;
       }
     }
-    return { x: 40, y: height - 10 };
+    return clamp(cam.x + 40, cam.y + height - 10);
+  }
+
+  // A place in the water: near a place, or anywhere in the window.
+  function wetSpot(nearX, nearY, reach) {
+    for (var attempt = 0; attempt < 30; attempt++) {
+      var x = nearX === null ? cam.x + random(20, field.clientWidth - 20) : nearX + random(-reach, reach);
+      var y = nearY === null ? cam.y + random(40, field.clientHeight - 10) : nearY + random(-reach, reach) * 0.6;
+      if (wet(x, y) && wet(x - 14, y) && wet(x + 14, y) && wet(x, y - 8)) {
+        return { x: x, y: y };
+      }
+    }
+    return null;
   }
 
   function walkTo(runner, x, y, pace) {
@@ -382,18 +617,36 @@
   function wander(runner) {
     // Mostly a short stroll, and now and then a walk across the field.
     var reach = Math.random() < 0.25 ? 420 : 130;
-    var target = somewhere(runner.x, runner.y, reach);
+    var target = runner.aquatic
+      ? wetSpot(runner.x, runner.y, 110) || { x: runner.x, y: runner.y }
+      : somewhere(runner.x, runner.y, reach);
     runner.mode = "walk";
     runner.then = null;
     walkTo(runner, target.x, target.y, random(26, 46));
   }
 
+  // Come into the window: anywhere in it at the start, and afterwards from
+  // one of its sides, more often the side that the window is moving to.
   function enter(runner, anywhere) {
     var width = field.clientWidth;
-    assign(runner);
     var spot = somewhere(null, null, 0);
-    runner.x = anywhere ? spot.x : Math.random() < 0.5 ? -50 : width + 50;
+    // Where there is water in sight, some of them come up in it.
+    var water = Math.random() < 0.45 ? wetSpot(null, null, 0) : null;
+    runner.aquatic = water !== null;
+    if (water !== null) {
+      spot = water;
+      runner.x = spot.x;
+    } else if (anywhere) {
+      runner.x = spot.x;
+    } else {
+      var right = Math.random() < 0.5;
+      if (player !== null && Math.abs(player.vx) > 20) {
+        right = (player.vx > 0) === (Math.random() < 0.85);
+      }
+      runner.x = right ? cam.x + width + 50 : cam.x - 50;
+    }
     runner.y = spot.y;
+    assign(runner, choose(landUnder(runner), runner.aquatic));
     runner.vx = 0;
     runner.vy = 0;
     runner.facing = Math.random() < 0.5 ? -1 : 1;
@@ -401,7 +654,14 @@
     runner.hop = 0;
     runner.hops = 0;
     runner.scare = 0;
-    runner.restless = false;
+    runner.leaving = false;
+    runner.caught = false;
+    runner.swimming = runner.aquatic;
+    runner.blocked = 0;
+    runner.el.classList.remove("caught", "swimming");
+    if (runner.aquatic) {
+      runner.el.classList.add("swimming");
+    }
     runner.partner = null;
     runner.emoteTime = 0;
     runner.bubble.className = "emote";
@@ -416,7 +676,14 @@
 
   // Go up to a tree (or rock, or cactus) and shake it, or doze beside it.
   function visitProp(runner) {
-    var prop = props[Math.floor(Math.random() * props.length)];
+    var near = props.filter(function (prop) {
+      var spot = clamp(prop.x, prop.y);
+      return !prop.house && spot.x === prop.x && spot.y === prop.y;
+    });
+    if (near.length === 0) {
+      return false;
+    }
+    var prop = near[Math.floor(Math.random() * near.length)];
     var side = runner.x < prop.x ? -1 : 1;
     runner.mode = "walk";
     walkTo(runner, prop.x + side * 30, prop.y + 5, random(34, 50));
@@ -435,24 +702,35 @@
         emote(runner, "Zzz", runner.idle - 0.5);
       }
     };
+    return true;
   }
 
-  // Go to the edge of the pool for a drink.
+  // Go to the edge of a pool for a drink.
   function visitPond(runner) {
+    var near = pools.filter(function (pool) {
+      var spot = clamp(pool.x, pool.y);
+      return spot.x === pool.x && Math.abs(spot.y - pool.y) < 30;
+    });
+    if (near.length === 0) {
+      return false;
+    }
+    var pond = near[Math.floor(Math.random() * near.length)];
     var side = runner.x < pond.x ? -1 : 1;
-    var spot = clamp(pond.x + side * (pond.rx + 16), pond.y + random(0, 14));
     runner.mode = "walk";
-    walkTo(runner, spot.x, spot.y, random(34, 50));
+    walkTo(runner, pond.x + side * (pond.rx + 16), pond.y + random(0, 14), random(34, 50));
     runner.then = function () {
       runner.facing = -side;
       runner.mode = "idle";
       runner.idle = random(2.5, 4);
       emote(runner, "\u266a", 2);
     };
+    return true;
   }
 
   function free(runner) {
-    return runner.partner === null && !runner.leaving && runner.scare <= 0 &&
+    return runner !== player && runner.partner === null && !runner.leaving &&
+      !runner.caught && !runner.swimming &&
+      runner.scare <= 0 &&
       (runner.mode === "idle" || (runner.mode === "walk" && runner.then === null));
   }
 
@@ -512,19 +790,37 @@
     }
   }
 
-  function decide(runner) {
+  function leave(runner) {
+    // Wander off, and let another species take its place.
     var width = field.clientWidth;
+    runner.leaving = true;
+    runner.mode = "walk";
+    runner.then = null;
+    walkTo(
+      runner, runner.x < cam.x + width / 2 ? cam.x - 60 : cam.x + width + 60,
+      runner.y, random(40, 55)
+    );
+  }
+
+  function decide(runner) {
     var r = Math.random();
-    if (r < (runner.restless ? 0.6 : 0.07)) {
-      // Wander off, and let another species take its place.
-      runner.leaving = true;
-      runner.mode = "walk";
-      runner.then = null;
-      walkTo(runner, runner.x < width / 2 ? -60 : width + 60, runner.y, random(40, 55));
-    } else if (r < 0.3 && props.length > 0) {
-      visitProp(runner);
-    } else if (r < 0.4) {
-      visitPond(runner);
+    if (runner.aquatic) {
+      // Those in the water stay in it, or dive and are gone.
+      if (r < 0.1) {
+        enter(runner, false);
+      } else {
+        wander(runner);
+      }
+      return;
+    }
+    // One that does not suit the land any more is more likely to go.
+    var suits = landUnder(runner).types.indexOf(runner.type) >= 0;
+    if (r < (suits ? 0.07 : 0.3)) {
+      leave(runner);
+    } else if (r < 0.32 && visitProp(runner)) {
+      return;
+    } else if (r < 0.42 && visitPond(runner)) {
+      return;
     } else if (r < 0.7 && pairUp(runner)) {
       return;
     } else {
@@ -534,7 +830,7 @@
 
   // Playing tag: the one who is "it" runs after the other, who runs from
   // spot to spot, and when it catches up they swap.
-  function play(runner, dt) {
+  function play(runner) {
     var other = runner.partner;
     var dx = other.x - runner.x;
     var dy = other.y - runner.y;
@@ -561,7 +857,7 @@
   }
 
   // Sparring: they square up, and take turns to lunge at each other.
-  function spar(runner, dt) {
+  function spar(runner) {
     var other = runner.partner;
     var dx = runner.tx - runner.x;
     var dy = runner.ty - runner.y;
@@ -587,9 +883,10 @@
     // Two small steps for each stride, snapped to whole pixels.
     var bob = speed > 4 ? Math.round(Math.abs(Math.sin(runner.step)) * 2) : 0;
     var hop = runner.hop > 0 ? Math.round(Math.sin(runner.hop * Math.PI) * 9) : 0;
+    var y = Math.round(runner.y - cam.y);
     runner.el.style.transform =
-      "translate3d(" + Math.round(runner.x) + "px," + Math.round(runner.y) + "px,0)";
-    runner.el.style.zIndex = String(Math.round(runner.y));
+      "translate3d(" + Math.round(runner.x - cam.x) + "px," + y + "px,0)";
+    runner.el.style.zIndex = String(y + 1000);
     // The pictures face left, so they are mirrored when walking right.
     runner.body.style.transform =
       "translateY(" + -(bob + hop) + "px) scaleX(" + (runner.facing > 0 ? -1 : 1) + ")";
@@ -600,20 +897,6 @@
     var wantY = 0;
     var j;
 
-    if (pointer !== null) {
-      var px = runner.x - pointer.x;
-      var py = runner.y - 30 - pointer.y;
-      var near = Math.sqrt(px * px + py * py);
-      if (near < 70 && near > 26) {
-        // Something is coming: back away, then carry on from there.
-        runner.scare = 0.5;
-        runner.awayX = px / near;
-        runner.awayY = py / near;
-        if (runner.partner !== null) {
-          unpair(runner, "scare");
-        }
-      }
-    }
     if (runner.hop > 0) {
       runner.hop = Math.max(0, runner.hop - dt * 2.6);
     } else if (runner.hops > 0) {
@@ -626,85 +909,116 @@
         runner.bubble.className = "emote";
       }
     }
-    if (runner.partner !== null) {
-      runner.beat -= dt;
-      runner.pairTime -= dt;
-      if (runner.pairTime <= 0) {
-        unpair(runner, runner.mode);
-      } else if (runner.mode === "play") {
-        play(runner, dt);
-      } else {
-        spar(runner, dt);
-      }
-    }
 
-    if (runner.scare > 0) {
-      runner.scare -= dt;
-      wantX = runner.awayX * 95;
-      wantY = runner.awayY * 60;
-      if (runner.scare <= 0) {
-        wander(runner);
-      }
-    } else if (runner.mode === "idle") {
-      // Standing about. Now and then a little jump on the spot.
-      runner.idle -= dt;
-      if (runner.hop === 0 && runner.emoteTime <= 0 && Math.random() < dt * 0.12) {
-        runner.hop = 1;
-      }
-      if (runner.idle <= 0) {
-        decide(runner);
-      }
+    if (runner === player) {
+      // The keys decide where the player goes.
+      var kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+      var ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+      var k = Math.sqrt(kx * kx + ky * ky) || 1;
+      var pace = keys.run ? 1.7 : 1;
+      wantX = (kx / k) * 125 * pace;
+      wantY = (ky / k) * 95 * pace;
+      pickUp();
     } else {
-      var dx = runner.tx - runner.x;
-      var dy = runner.ty - runner.y;
-      var distance = Math.sqrt(dx * dx + dy * dy);
-      if (distance < 3 && runner.partner === null) {
-        if (runner.leaving) {
-          runner.leaving = false;
-          enter(runner, false);
-          return;
+      if (pointer !== null) {
+        var px = runner.x - cam.x - pointer.x;
+        var py = runner.y - cam.y - 30 - pointer.y;
+        var near = Math.sqrt(px * px + py * py);
+        if (near < 70 && near > 26) {
+          // Something is coming: back away, then carry on from there.
+          runner.scare = 0.5;
+          runner.awayX = px / near;
+          runner.awayY = py / near;
+          if (runner.partner !== null) {
+            unpair(runner, "scare");
+          }
         }
-        if (runner.then !== null) {
-          var then = runner.then;
-          runner.then = null;
-          then();
+      }
+      if (runner.partner !== null) {
+        runner.beat -= dt;
+        runner.pairTime -= dt;
+        if (runner.pairTime <= 0) {
+          unpair(runner, runner.mode);
+        } else if (runner.mode === "play") {
+          play(runner);
         } else {
-          runner.mode = "idle";
-          runner.idle = random(1, 4.5);
+          spar(runner);
         }
-      } else if (distance >= 3) {
-        // Slow down on arrival.
-        var pace = runner.pace * Math.min(1, 0.35 + distance / 40);
-        wantX = (dx / distance) * pace;
-        wantY = (dy / distance) * pace;
+      }
+      if (runner.caught) {
+        runner.vx = runner.vy = 0;
+        return;
+      }
+      if (runner.scare > 0 && !runner.swimming) {
+        runner.scare -= dt;
+        wantX = runner.awayX * 95;
+        wantY = runner.awayY * 60;
+        if (runner.scare <= 0) {
+          wander(runner);
+        }
+      } else if (runner.mode === "idle") {
+        // Standing about. Now and then a little jump on the spot.
+        runner.idle -= dt;
+        if (runner.hop === 0 && runner.emoteTime <= 0 && Math.random() < dt * 0.12) {
+          runner.hop = 1;
+        }
+        if (runner.idle <= 0) {
+          decide(runner);
+        }
+      } else {
+        var dx = runner.tx - runner.x;
+        var dy = runner.ty - runner.y;
+        var distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance < 3 && runner.partner === null) {
+          if (runner.leaving) {
+            enter(runner, false);
+            return;
+          }
+          if (runner.then !== null) {
+            var then = runner.then;
+            runner.then = null;
+            then();
+          } else {
+            runner.mode = "idle";
+            runner.idle = random(1, 4.5);
+          }
+        } else if (distance >= 3) {
+          // Slow down on arrival.
+          var pace = runner.pace * Math.min(1, 0.35 + distance / 40);
+          wantX = (dx / distance) * pace;
+          wantY = (dy / distance) * pace;
+        }
+      }
+      // Left behind by the window: come back in from one of its sides.
+      if (runner.x < cam.x - 220 || runner.x > cam.x + field.clientWidth + 220 ||
+          runner.y < cam.y - 160 || runner.y > cam.y + field.clientHeight + 200) {
+        if (runner.partner !== null) {
+          unpair(runner, "gone");
+        }
+        enter(runner, false);
+        return;
       }
     }
 
-    // Keep out of the pool, round the trees, and off each other's toes.
-    if (!runner.leaving && inPond(runner.x, runner.y, 10)) {
-      var ox = runner.x - pond.x;
-      var oy = runner.y - pond.y;
-      var o = Math.sqrt(ox * ox + oy * oy) || 1;
-      wantX += (ox / o) * 60;
-      wantY += (oy / o) * 60;
-    }
+    // Go round the trees and houses, and keep off each other's toes.
     for (j = 0; j < props.length; j++) {
       var qx = runner.x - props[j].x;
       var qy = (runner.y - props[j].y) * 2.5;
       var q = Math.sqrt(qx * qx + qy * qy);
-      if (q < 24 && q > 0.01) {
-        wantX += (qx / q) * (24 - q) * 4;
-        wantY += (qy / q) * (24 - q) * 2;
+      var room = props[j].house ? 46 : 24;
+      if (q < room && q > 0.01) {
+        wantX += (qx / q) * (room - q) * 8;
+        wantY += (qy / q) * (room - q) * 4;
       }
     }
     for (j = 0; j < runners.length; j++) {
       var other = runners[j];
-      if (other !== runner) {
+      if (other !== runner && runner !== player && !runner.swimming) {
         var sx = runner.x - other.x;
         var sy = (runner.y - other.y) * 2;
         var gap = Math.sqrt(sx * sx + sy * sy);
         if (gap < 44 && gap > 0.01) {
-          var push = (44 - gap) * 1.2;
+          var push = (44 - gap) * (other === player ? 3 : 1.2);
           wantX += (sx / gap) * push;
           wantY += (sy / gap) * push * 0.5;
         }
@@ -713,35 +1027,258 @@
 
     // Ease towards the wanted velocity, so that nobody starts, stops or
     // turns in an instant.
-    var ease = Math.min(1, dt * 5);
+    var ease = Math.min(1, dt * (runner === player ? 9 : 5));
     runner.vx += (wantX - runner.vx) * ease;
     runner.vy += (wantY - runner.vy) * ease;
-    runner.x += runner.vx * dt;
-    runner.y += runner.vy * dt;
-    if (!runner.leaving) {
-      runner.y = Math.max(TREELINE + 30, Math.min(field.clientHeight - 4, runner.y));
+    // Those on land keep out of the water, and those in the water keep in
+    // it: a step that would cross the shore is not taken.
+    var nx = runner.x + runner.vx * dt;
+    var ny = runner.y + runner.vy * dt;
+    var water = runner.aquatic === true;
+    // (One that is somehow on the wrong side may always move.)
+    if (runner.leaving || wet(nx, ny) === water || wet(runner.x, runner.y) !== water) {
+      runner.x = nx;
+      runner.y = ny;
+      runner.blocked = 0;
+    } else if (wet(nx, runner.y) === water) {
+      runner.x = nx;
+      runner.vy = 0;
+    } else if (wet(runner.x, ny) === water) {
+      runner.y = ny;
+      runner.vx = 0;
+    } else {
+      runner.vx = runner.vy = 0;
+      runner.blocked = (runner.blocked || 0) + dt;
+      if (runner !== player && runner.blocked > 0.6 && runner.partner === null) {
+        runner.blocked = 0;
+        wander(runner);
+      }
     }
     var speed = Math.sqrt(runner.vx * runner.vx + runner.vy * runner.vy);
     runner.step += speed * dt * 0.33;
     if (Math.abs(runner.vx) > 7 && runner.mode !== "spar") {
       runner.facing = runner.vx > 0 ? 1 : -1;
     }
-    draw(runner);
   }
 
-  var sceneAge = 0;
+  /* Catching --------------------------------------------------------------- */
+
+  // The state of the game is kept in the browser, so that it is all still
+  // there after the page is loaded again.
+  function load() {
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(STORE) || "null");
+      if (saved !== null && typeof saved === "object") {
+        Object.keys(state).forEach(function (key) {
+          if (saved[key] !== undefined && saved[key] !== null) {
+            state[key] = saved[key];
+          }
+        });
+      }
+    } catch (error) {
+      // No storage, or nonsense in it: start afresh.
+    }
+    bag = [];
+    state.caught.forEach(function (id) {
+      var entry = data.filter(function (e) {
+        return e[1] === id;
+      })[0];
+      if (entry !== undefined) {
+        bag.push(entry);
+      }
+    });
+  }
+
+  function save() {
+    state.x = Math.round(player.x);
+    state.y = Math.round(player.y);
+    state.caught = bag.map(function (entry) {
+      return entry[1];
+    });
+    try {
+      window.localStorage.setItem(STORE, JSON.stringify(state));
+    } catch (error) {
+      // No storage: the game lasts as long as the page.
+    }
+  }
+
+  function showBag() {
+    bagElement.textContent = "";
+    bag.slice(0, 6).forEach(function (entry) {
+      var a = document.createElement("a");
+      var img = document.createElement("img");
+      a.href = href(entry);
+      a.title = entry[0] + " \u00b7 " + entry[1] + ": open its catalog entry";
+      img.src = entry[3];
+      img.alt = entry[0];
+      a.appendChild(img);
+      bagElement.appendChild(a);
+    });
+    if (bag.length === 0) {
+      bagElement.textContent = "bag: empty";
+    }
+    hud.textContent = "balls " + state.balls + " \u00b7 caught " + bag.length + "/" + data.length;
+  }
+
+  // Walking over a ball picks it up, and calling at a house gets a few
+  // more, though not from the same house twice in a minute.
+  function pickUp() {
+    var j;
+    for (j = 0; j < items.length; j++) {
+      if (Math.abs(items[j].x - player.x) < 20 && Math.abs(items[j].y - player.y) < 16) {
+        state.taken[items[j].key] = 1;
+        state.balls += 2;
+        emote(player, "+2", 1);
+        showBag();
+        save();
+      }
+    }
+    for (j = 0; j < props.length; j++) {
+      var prop = props[j];
+      if (prop.house && Math.abs(prop.x - player.x) < 34 && player.y - prop.y > 0 && player.y - prop.y < 22) {
+        if (!state.houses[prop.key] || Date.now() - state.houses[prop.key] > 60000) {
+          state.houses[prop.key] = Date.now();
+          state.balls += 5;
+          emote(player, "+5", 1.4);
+          showBag();
+          save();
+        }
+      }
+    }
+  }
+
+  function throwBall(runner) {
+    if (runner === player || runner.caught || paused) {
+      return;
+    }
+    if (state.balls <= 0) {
+      // Nothing to throw: there are balls on the ground and in the houses.
+      emote(player, "0 balls", 1.5);
+      return;
+    }
+    state.balls -= 1;
+    showBag();
+    var el = document.createElement("span");
+    el.className = "ball";
+    field.appendChild(el);
+    if (runner.partner !== null) {
+      unpair(runner, "caught");
+    }
+    runner.caught = true;
+    player.facing = runner.x > player.x ? 1 : -1;
+    player.hop = 1;
+    balls.push({ el: el, x0: player.x, y0: player.y - 40, target: runner, t: 0 });
+  }
+
+  function stepBalls(dt) {
+    balls = balls.filter(function (ball) {
+      var target = ball.target;
+      ball.t += dt * 1.8;
+      var t = Math.min(1, ball.t);
+      // An arc from the player to the one it was thrown at.
+      var x = ball.x0 + (target.x - ball.x0) * t;
+      var y = ball.y0 + (target.y - 24 - ball.y0) * t - Math.sin(t * Math.PI) * 70;
+      ball.el.style.transform =
+        "translate3d(" + Math.round(x - cam.x) + "px," + Math.round(y - cam.y) + "px,0)" +
+        " rotate(" + Math.round(ball.t * 720) + "deg)";
+      if (ball.t >= 1 && !ball.hit) {
+        ball.hit = true;
+        // The legendary ones are hard to catch, and nothing is certain.
+        ball.held = Math.random() < (target.entry[5] === 1 ? 0.3 : 0.85);
+        target.el.classList.add("caught");
+        ball.el.classList.add("wobble");
+      }
+      if (ball.t >= 2.4) {
+        field.removeChild(ball.el);
+        if (ball.held) {
+          bag = [target.entry].concat(bag.filter(function (entry) {
+            return entry !== target.entry;
+          }));
+          emote(player, "\u266a", 1);
+          enter(target, false);
+        } else {
+          // It broke out, and it is not pleased.
+          target.caught = false;
+          target.el.classList.remove("caught");
+          target.hops = 2;
+          emote(target, "!", 1);
+          if (!target.aquatic) {
+            leave(target);
+          }
+        }
+        showBag();
+        save();
+        return false;
+      }
+      return true;
+    });
+  }
+
+  /* The window on the world ------------------------------------------------ */
+
+  // The window follows the player, a little behind.
+  function follow(dt) {
+    var wantX = player.x - field.clientWidth / 2;
+    var wantY = player.y - field.clientHeight * 0.62;
+    var ease = dt === null ? 1 : Math.min(1, dt * 4);
+    cam.x += (wantX - cam.x) * ease;
+    cam.y += (wantY - cam.y) * ease;
+  }
+
+  function render() {
+    drawGround();
+    drawItems();
+    placeProps();
+    runners.forEach(draw);
+    label.textContent = landUnder(player).name;
+  }
+
+  // Take the player somewhere else, a long way off, with a short fade.
+  function travel() {
+    meadow.classList.add("fading");
+    window.setTimeout(function () {
+      var angle = random(0, Math.PI * 2);
+      var here = landUnder(player);
+      for (var attempt = 0; attempt < 12; attempt++) {
+        player.x += Math.cos(angle) * 1500;
+        player.y += Math.sin(angle) * 1500;
+        if (landUnder(player) !== here && !wet(player.x, player.y)) {
+          break;
+        }
+      }
+      follow(null);
+      drawGround(); // so that the pools there are known
+      runners.forEach(function (runner) {
+        if (runner !== player) {
+          enter(runner, true);
+        }
+      });
+      render();
+      meadow.classList.remove("fading");
+    }, reduced ? 0 : 450);
+  }
 
   function frame(now) {
     if (last !== null && !paused) {
       var dt = Math.min((now - last) / 1000, 0.05);
-      sceneAge += dt;
-      if (sceneAge > SCENE_SECONDS) {
-        sceneAge = 0;
-        changeScene();
+      clock += dt;
+      saveTime += dt;
+      if (saveTime > 3) {
+        saveTime = 0;
+        save();
+      }
+      // With nobody at the keys, move on to another place now and then.
+      idleTime += dt;
+      if (idleTime > 50) {
+        idleTime = 0;
+        travel();
       }
       for (var j = 0; j < runners.length; j++) {
         step(runners[j], dt);
       }
+      stepBalls(dt);
+      follow(dt);
+      render();
     }
     last = now;
     window.requestAnimationFrame(frame);
@@ -751,13 +1288,12 @@
     for (var j = 0; j < count && runners.length < MAX; j++) {
       var runner = makeRunner();
       enter(runner, true);
-      draw(runner);
       runners.push(runner);
     }
   }
 
   function recall(count) {
-    for (var j = 0; j < count && runners.length > 0; j++) {
+    for (var j = 0; j < count && runners.length > 1; j++) {
       var gone = runners.pop();
       if (gone.partner !== null) {
         unpair(gone, "gone");
@@ -766,6 +1302,64 @@
     }
   }
 
+  function resize() {
+    canvas.width = Math.ceil(meadow.clientWidth / PIXEL);
+    canvas.height = Math.ceil(meadow.clientHeight / PIXEL);
+    render();
+  }
+
+  /* The controls ----------------------------------------------------------- */
+
+  var KEYS = {
+    ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down",
+    a: "left", d: "right", w: "up", s: "down", Shift: "run",
+  };
+  // The keys are ours only while the field has the focus, so that the arrow
+  // keys scroll the page as usual the rest of the time.
+  meadow.addEventListener("focus", function () {
+    active = true;
+  });
+  meadow.addEventListener("blur", function () {
+    active = false;
+    keys = {};
+  });
+  meadow.addEventListener("pointerdown", function () {
+    meadow.focus({ preventScroll: true });
+  });
+  window.addEventListener("keydown", function (event) {
+    var key = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+    if (active && (event.key === " " || event.key === "Enter") && event.target === meadow) {
+      // Throw at whoever is nearest.
+      event.preventDefault();
+      var nearest = null;
+      var gap = 300;
+      runners.forEach(function (runner) {
+        var d = Math.abs(runner.x - player.x) + Math.abs(runner.y - player.y);
+        if (runner !== player && !runner.caught && d < gap) {
+          nearest = runner;
+          gap = d;
+        }
+      });
+      if (nearest !== null) {
+        throwBall(nearest);
+      }
+      return;
+    }
+    if (active && event.key === "Escape") {
+      setBig(false);
+    }
+    if (active && key !== undefined && !event.metaKey && !event.ctrlKey) {
+      keys[key] = true;
+      idleTime = -600; // somebody is at the keys: no more travelling
+      event.preventDefault();
+    }
+  });
+  window.addEventListener("keyup", function (event) {
+    var key = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+    if (key !== undefined) {
+      keys[key] = false;
+    }
+  });
   meadow.addEventListener("pointermove", function (event) {
     var box = field.getBoundingClientRect();
     pointer = { x: event.clientX - box.left, y: event.clientY - box.top };
@@ -779,6 +1373,10 @@
   document.getElementById("fewer").addEventListener("click", function () {
     recall(5);
   });
+  document.getElementById("scenery").addEventListener("click", function () {
+    idleTime = Math.min(idleTime, 0);
+    travel();
+  });
   var pause = document.getElementById("pause");
   function showPaused() {
     pause.textContent = paused ? "Play" : "Pause";
@@ -791,25 +1389,72 @@
   document.addEventListener("visibilitychange", function () {
     last = null;
   });
-  var resizing = null;
-  window.addEventListener("resize", function () {
-    window.clearTimeout(resizing);
-    resizing = window.setTimeout(function () {
-      drawGround();
-      placeProps();
-    }, 150);
+  // The field can be dragged taller by its corner, or fill the window.
+  if (window.ResizeObserver) {
+    new window.ResizeObserver(resize).observe(meadow);
+  } else {
+    window.addEventListener("resize", resize);
+  }
+  function setBig(big) {
+    meadow.classList.toggle("big", big);
+    document.getElementById("big").textContent = big ? "Small" : "Fill the window";
+    meadow.focus({ preventScroll: true });
+  }
+  document.getElementById("big").addEventListener("click", function () {
+    setBig(!meadow.classList.contains("big"));
   });
+  document.getElementById("meadow-close").addEventListener("click", function () {
+    setBig(false);
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    // Start again: back to the start, with an empty bag.
+    state = { x: 0, y: 0, balls: START_BALLS, caught: [], taken: {}, houses: {} };
+    bag = [];
+    player.x = 0;
+    player.y = pathY(0) * PIXEL;
+    follow(null);
+    drawGround();
+    runners.forEach(function (runner) {
+      if (runner !== player) {
+        enter(runner, true);
+      }
+    });
+    showBag();
+    save();
+    render();
+  });
+  window.addEventListener("pagehide", save);
 
-  document.getElementById("scenery").addEventListener("click", function () {
-    changeScene();
-    sceneAge = 0;
-  });
-  // Start somewhere different on each visit.
-  scene = SCENES[Math.floor(Math.random() * SCENES.length)];
-  label.textContent = scene.name;
+  /* The start --------------------------------------------------------------- */
+
+  // The player is Pikachu, and starts in the middle of the window.
+  player = makeRunner();
+  player.el.classList.add("player");
+  assign(
+    player,
+    data.filter(function (entry) {
+      return entry[1] === "PikVol";
+    })[0] || data[0]
+  );
+  load();
+  player.x = state.x === null ? 0 : state.x;
+  player.y = state.y === null ? pathY(0) * PIXEL : state.y;
+  player.vx = player.vy = 0;
+  player.facing = 1;
+  player.step = player.hop = player.hops = 0;
+  player.emoteTime = 0;
+  player.partner = null;
+  player.mode = "player";
+  player.swimming = false;
+  player.caught = false;
+  showBag();
+  runners.push(player);
+  follow(null);
+  canvas.width = Math.ceil(meadow.clientWidth / PIXEL);
+  canvas.height = Math.ceil(meadow.clientHeight / PIXEL);
   drawGround();
-  placeProps();
   release(field.clientWidth < 600 ? 6 : 12);
+  render();
   showPaused();
   window.requestAnimationFrame(frame);
 })();

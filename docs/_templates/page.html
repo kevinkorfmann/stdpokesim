@@ -3,17 +3,24 @@
    wandering across it. Everything else is the theme of stdpopsim. #}
 {% block body %}
 {% if pagename == master_doc %}
-<div class="meadow" id="meadow" aria-label="Species from the catalog wandering across a field">
+<div class="meadow" id="meadow" tabindex="0" aria-label="A field with species from the catalog. Arrow keys walk Pikachu across it.">
   <span class="meadow-scene" id="meadow-scene" aria-live="polite"></span>
   <canvas class="meadow-ground" id="meadow-ground" aria-hidden="true"></canvas>
   <div class="meadow-runners" id="runners"></div>
+  <span class="meadow-hud" id="meadow-hud"></span>
+  <button type="button" class="meadow-close" id="meadow-close" aria-label="Back to the page">×</button>
+  <div class="meadow-bag" id="meadow-bag" aria-label="What you have caught"></div>
 </div>
 <p class="meadow-controls">
-  Click one to open its catalog entry.
-  <button type="button" id="scenery">Change scenery</button>
+  Click the field, then walk with the arrow keys (Shift runs). Click a
+  Pokémon, or press Space, to throw a ball; find more balls on the ground and
+  at houses. Your bag links to the catalog.
+  <button type="button" id="big">Fill the window</button>
+  <button type="button" id="scenery">Travel</button>
   <button type="button" id="more">Release five more</button>
   <button type="button" id="fewer">Call five back</button>
   <button type="button" id="pause" aria-pressed="false">Pause</button>
+  <button type="button" id="reset">Reset game</button>
   <span class="meadow-credit">Sprites from
   <a href="https://pokemondb.net/sprites">Pokémon Database</a>;
   © Nintendo/Game Freak.</span>

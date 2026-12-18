@@ -251,10 +251,18 @@ def _meadow_context():
 
     from maintenance import pokedex
 
-    # Name, ID, generation, the URL of the picture to show, and the type,
-    # which decides the kind of landscape the species turns up in.
+    # Name, ID, generation, the URL of the picture to show, the type, which
+    # decides the kind of land the species turns up in, and whether it is
+    # legendary, and so seldom seen and hard to catch.
     runners = [
-        [p.name, p.id, p.generation, p.animated_sprite_url or p.sprite_url, p.type1]
+        [
+            p.name,
+            p.id,
+            p.generation,
+            p.animated_sprite_url or p.sprite_url,
+            p.type1,
+            int(p.category == "legendary"),
+        ]
         for p in pokedex.POKEMON
     ]
     # The scenarios in the bar on the right of every page, each with a few

@@ -21,9 +21,9 @@ admixture.
 
 .. _scenario-isolationmigration:
 
-========================
+------------------------
 Isolation with migration
-========================
+------------------------
 
 ``IsolationMigration_2`` · 104 species. Estimating split times and migration rates; telling ongoing gene flow from shared ancestry.
 
@@ -47,9 +47,9 @@ Isolation with migration
 
 .. _scenario-secondarycontact:
 
-=================================
+---------------------------------
 Secondary contact after isolation
-=================================
+---------------------------------
 
 ``SecondaryContact_2`` · 76 species. Telling recent gene flow after isolation from continuous migration; hybrid zones and barriers to gene flow.
 
@@ -73,9 +73,9 @@ Secondary contact after isolation
 
 .. _scenario-steppingstone:
 
-======================================
+--------------------------------------
 Stepping stones along a line of routes
-======================================
+--------------------------------------
 
 ``SteppingStone_5`` · 111 species. Isolation by distance; spatial structure, clines and the effect of structure on methods that assume a single population.
 
@@ -99,9 +99,9 @@ Stepping stones along a line of routes
 
 .. _scenario-islandfounder:
 
-================================
+--------------------------------
 Founding of an island population
-================================
+--------------------------------
 
 ``IslandFounder_2`` · 112 species. Founder effects and exponential growth; the loss of diversity on islands; dating a colonisation.
 
@@ -125,9 +125,9 @@ Founding of an island population
 
 .. _scenario-ghostintrogression:
 
-=======================================
+---------------------------------------
 Introgression from an unsampled lineage
-=======================================
+---------------------------------------
 
 ``GhostIntrogression_3`` · 97 species. Detecting archaic introgression without a reference; D statistics and their relatives.
 
@@ -151,9 +151,9 @@ Introgression from an unsampled lineage
 
 .. _scenario-serialfounder:
 
-========================================
+----------------------------------------
 Range expansion by serial founder events
-========================================
+----------------------------------------
 
 ``SerialFounder_4`` · 113 species. Range expansions; the decline of diversity with distance from the origin; allele surfing.
 
@@ -177,9 +177,9 @@ Range expansion by serial founder events
 
 .. _scenario-admixture:
 
-=================================================
+-------------------------------------------------
 Recent admixture between two diverged populations
-=================================================
+-------------------------------------------------
 
 ``Admixture_3`` · 103 species. Admixture proportions and dates; local ancestry inference; f3 and f4 statistics.
 
@@ -203,9 +203,9 @@ Recent admixture between two diverged populations
 
 .. _scenario-boombust:
 
-=====================
+---------------------
 Recurrent bottlenecks
-=====================
+---------------------
 
 ``BoomBust_1`` · 99 species. Inferring the history of population size from a single population, when it is anything but smooth.
 
@@ -229,9 +229,9 @@ Recurrent bottlenecks
 
 .. _scenario-rapidgrowth:
 
-=========================
+-------------------------
 Recent exponential growth
-=========================
+-------------------------
 
 ``RapidGrowth_1`` · 90 species. The excess of rare variants under recent growth; inferring growth rates from the site frequency spectrum.
 
@@ -255,9 +255,9 @@ Recent exponential growth
 
 .. _scenario-ancientsamples:
 
-===============
+---------------
 Ancient samples
-===============
+---------------
 
 25 species. Using samples from different times; the fossil species have a Revived and an Ancient population, a severe founder event between them, and samples from before it.
 
@@ -275,9 +275,9 @@ Ancient samples
 
 .. _scenario-relict:
 
-====================================
+------------------------------------
 Recent collapse to a tiny population
-====================================
+------------------------------------
 
 94 species. Conservation genetics: inbreeding, runs of homozygosity and drift in a population of a few dozen. These are the default models of the legendary species.
 

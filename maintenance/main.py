@@ -944,7 +944,7 @@ def render_scenarios_page():
         """)
     for key, title, use, species in scenario_groups():
         out += f".. _scenario-{key.split('_')[0].lower()}:\n\n"
-        out += _heading(title, "=") + "\n"
+        out += _heading(title, "-") + "\n"
         if "_" in key:
             out += f"``{key}`` · "
         out += f"{len(species)} species. {use}\n\n"
