@@ -52,9 +52,7 @@ which region its default population lives in, and which professor
 its models and DFEs are attributed to, which is what the last three
 characters of their IDs stand for.
 
-===================================
-Finding a species for your question
-===================================
+.. rubric:: Finding a species for your question
 
 Besides its default model, nearly every species has one of nine
 classic scenarios, with times and migration rates scaled to its
@@ -124,9 +122,7 @@ Other things that vary between species:
   separate sexes have an X and a Y, species in which only females
   are known have no Y, and species without sexes have neither.
 
-===============
-The generations
-===============
+.. rubric:: The generations
 
 .. container:: generation-banner gen1
 

@@ -913,7 +913,7 @@ def render_catalog_page():
         characters of their IDs stand for.
 
         """)
-    out += _heading("Finding a species for your question", "=") + "\n"
+    out += ".. rubric:: Finding a species for your question\n\n"
     out += textwrap.dedent("""\
         Besides its default model, nearly every species has one of nine
         classic scenarios, with times and migration rates scaled to its
@@ -963,7 +963,7 @@ def render_catalog_page():
           are known have no Y, and species without sexes have neither.
 
         """)
-    out += _heading("The generations", "=") + "\n"
+    out += ".. rubric:: The generations\n\n"
     for gen in pokedex.GENERATIONS.values():
         species = gen.species
         out += (
