@@ -45,6 +45,7 @@
   var props = []; // the trees, rocks and cacti near the window
   var propElements = {};
   var keys = {};
+  var stick = { x: 0, y: 0 }; // the stick of a touch screen: -1 to 1 each way
   var active = false; // whether the keys are ours: the field has the focus
   var idleTime = 0; // how long since the keys were last used
   var balls = []; // the balls in the air
@@ -1945,9 +1946,11 @@
 
     if (runner === player) {
       // The keys decide where the player goes.
-      var kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-      var ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
-      var k = Math.sqrt(kx * kx + ky * ky) || 1;
+      // The keys, or the stick on a touch screen, which can also be pushed
+      // only a little way for a slow walk.
+      var kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0) + stick.x;
+      var ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0) + stick.y;
+      var k = Math.max(1, Math.sqrt(kx * kx + ky * ky));
       sayTime -= dt;
       runner.moodTime -= dt;
       // Too many of them too close, and it gets to him. Those that were
@@ -1986,7 +1989,7 @@
               whim < 0.6 ? "drums" : "idle");
         }
       }
-      var pace = keys.run ? 1.7 : 1;
+      var pace = keys.run || stick.x * stick.x + stick.y * stick.y > 0.85 ? 1.7 : 1;
       if (state.health < 25) {
         pace *= 0.6; // no strength in his legs
       }
@@ -1996,7 +1999,7 @@
       wantY = (ky / k) * 95 * pace;
       if (runner.drumTime > 0) {
         // Playing, until he is walked off.
-        if (kx !== 0 || ky !== 0) {
+        if (Math.abs(kx) + Math.abs(ky) > 0.15) {
           stopDrums(false);
         } else {
           drum(dt);
@@ -2548,6 +2551,109 @@
 
   /* The controls ----------------------------------------------------------- */
 
+  // Throw at whoever is nearest.
+  function throwNearest() {
+    var nearest = null;
+    var gap = 300;
+    runners.forEach(function (runner) {
+      var d = Math.abs(runner.x - player.x) + Math.abs(runner.y - player.y);
+      if (runner !== player && !runner.caught && d < gap) {
+        nearest = runner;
+        gap = d;
+      }
+    });
+    if (nearest !== null) {
+      throwBall(nearest);
+    }
+  }
+
+  // For a touch screen: dragging a finger across the field walks him, and
+  // there are buttons to throw and to play the drums. They are on the
+  // field itself, and shown on devices whose pointer is a finger, or as
+  // soon as the field is touched.
+  var stickElement = document.createElement("div");
+  stickElement.className = "meadow-stick";
+  stickElement.setAttribute("aria-label", "Walk");
+  stickElement.innerHTML = "<span></span>";
+  meadow.appendChild(stickElement);
+  var pad = document.createElement("div");
+  pad.className = "meadow-pad";
+  pad.innerHTML =
+    '<button type="button" class="pad-throw" aria-label="Throw a ball"><i></i></button>' +
+    '<button type="button" class="pad-drums" aria-label="Play the drums">\ud83e\udd41</button>';
+  meadow.appendChild(pad);
+  var stickPointer = null;
+
+  // A finger put down on the field and dragged is the stick: he walks the
+  // way it is dragged, and faster the further it goes. The ring shows
+  // where the finger came down.
+  var stickOrigin = null;
+  var REACH = 46;
+  function moveStick(event) {
+    var dx = event.clientX - stickOrigin.x;
+    var dy = event.clientY - stickOrigin.y;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d > REACH) {
+      dx *= REACH / d;
+      dy *= REACH / d;
+    }
+    stick.x = dx / REACH;
+    stick.y = dy / REACH;
+    // A little play in the middle, so that a tap does not walk.
+    if (Math.abs(stick.x) + Math.abs(stick.y) < 0.25) {
+      stick.x = stick.y = 0;
+    }
+    stickElement.firstChild.style.transform =
+      "translate(" + Math.round(dx) + "px," + Math.round(dy) + "px)";
+  }
+  function dropStick(event) {
+    if (event.pointerId === stickPointer) {
+      stickPointer = null;
+      stickOrigin = null;
+      stick.x = stick.y = 0;
+      stickElement.classList.remove("held");
+      stickElement.firstChild.style.transform = "";
+    }
+  }
+  meadow.addEventListener("pointerdown", function (event) {
+    var target = event.target;
+    if (event.pointerType === "mouse" || stickPointer !== null ||
+        (target.closest && target.closest("a, button, .meadow-pad, .meadow-bag"))) {
+      return; // a tap on one of them, or on a button, is a tap
+    }
+    var box = meadow.getBoundingClientRect();
+    stickPointer = event.pointerId;
+    stickOrigin = { x: event.clientX, y: event.clientY };
+    stickElement.style.left = Math.round(event.clientX - box.left) + "px";
+    stickElement.style.top = Math.round(event.clientY - box.top) + "px";
+    stickElement.classList.add("held");
+    meadow.classList.add("touch");
+    moveStick(event);
+  });
+  window.addEventListener("pointermove", function (event) {
+    if (event.pointerId === stickPointer) {
+      moveStick(event);
+    }
+  });
+  window.addEventListener("pointerup", dropStick);
+  window.addEventListener("pointercancel", dropStick);
+  pad.firstChild.addEventListener("click", function (event) {
+    event.stopPropagation();
+    throwNearest();
+  });
+  pad.lastChild.addEventListener("click", function (event) {
+    event.stopPropagation();
+    unlockAudio();
+    if (player.drumTime > 0) {
+      stopDrums(true);
+    } else {
+      startDrums(9);
+    }
+  });
+  window.addEventListener("touchstart", function () {
+    meadow.classList.add("touch");
+  }, { passive: true, once: true });
+
   var KEYS = {
     ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down",
     a: "left", d: "right", w: "up", s: "down", Shift: "run",
@@ -2567,20 +2673,8 @@
   window.addEventListener("keydown", function (event) {
     var key = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
     if (active && (event.key === " " || event.key === "Enter") && event.target === meadow) {
-      // Throw at whoever is nearest.
       event.preventDefault();
-      var nearest = null;
-      var gap = 300;
-      runners.forEach(function (runner) {
-        var d = Math.abs(runner.x - player.x) + Math.abs(runner.y - player.y);
-        if (runner !== player && !runner.caught && d < gap) {
-          nearest = runner;
-          gap = d;
-        }
-      });
-      if (nearest !== null) {
-        throwBall(nearest);
-      }
+      throwNearest();
       return;
     }
     if (active && (event.key === "b" || event.key === "B")) {
@@ -2604,6 +2698,9 @@
     }
   });
   meadow.addEventListener("pointermove", function (event) {
+    if (event.pointerType === "touch") {
+      return; // a finger is not something to run from
+    }
     var box = field.getBoundingClientRect();
     pointer = { x: event.clientX - box.left, y: event.clientY - box.top };
   });

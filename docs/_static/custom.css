@@ -570,3 +570,128 @@ figure.pokesprite figcaption {
     bottom: auto;
 }
 
+/* Touch screens: a stick to walk with and two buttons, on the field. */
+.meadow-stick,
+.meadow-pad {
+    display: none;
+    position: absolute;
+    z-index: 5200;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+.meadow.touch .meadow-pad,
+.meadow-stick.held {
+    display: block;
+}
+/* Dragging on the field walks him, so it must not scroll the page too. */
+.meadow.touch {
+    touch-action: none;
+}
+@media (pointer: coarse) {
+    .meadow-pad {
+        display: block;
+    }
+    .meadow {
+        touch-action: none;
+    }
+}
+/* The ring is put where the finger came down. */
+.meadow-stick {
+    width: 112px;
+    height: 112px;
+    margin: -56px 0 0 -56px;
+    border: 3px solid rgba(27, 27, 27, 0.6);
+    border-radius: 50%;
+    background: rgba(252, 252, 252, 0.3);
+    pointer-events: none;
+}
+.meadow-stick span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
+    border: 3px solid #1b1b1b;
+    border-radius: 50%;
+    background: rgba(252, 252, 252, 0.95);
+    pointer-events: none;
+}
+.meadow-pad {
+    right: 10px;
+    bottom: 54px;
+}
+.meadow-pad button {
+    display: block;
+    width: 60px;
+    height: 60px;
+    margin: 0 0 10px;
+    padding: 0;
+    font-size: 28px;
+    line-height: 1;
+    border: 3px solid #1b1b1b;
+    border-radius: 50%;
+    background: rgba(252, 252, 252, 0.85);
+    touch-action: manipulation;
+    cursor: pointer;
+}
+.meadow-pad button:active {
+    background: #ffe97a;
+}
+.meadow-pad .pad-throw i {
+    display: block;
+    width: 30px;
+    height: 30px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    border: 3px solid #303030;
+    border-radius: 50%;
+    background: linear-gradient(#e0392b 0 42%, #303030 42% 58%, #fcfcfc 58%);
+}
+/* A phone: the field fits the screen, the map and the words are smaller,
+   and what he says may run over two lines. */
+@media (max-width: 768px) {
+    .meadow {
+        height: 68vh;
+        min-height: 360px;
+        max-height: 620px;
+        resize: none;
+    }
+    .meadow-map {
+        width: 88px;
+        height: 66px;
+    }
+    .meadow .meadow-scene {
+        top: 80px;
+    }
+    .meadow-hud,
+    .meadow .meadow-scene,
+    .meadow-health,
+    .meadow-bag {
+        font-size: 11px;
+    }
+    .meadow-health i {
+        width: 70px;
+    }
+    .meadow-bag a {
+        width: 26px;
+        height: 26px;
+    }
+    .meadow-bag img {
+        max-width: 24px;
+        max-height: 24px;
+    }
+    .runner.player .emote {
+        width: max-content;
+        max-width: 230px;
+        white-space: normal;
+        font-size: 15px;
+    }
+    .meadow-controls button {
+        padding: 6px 10px;
+        margin: 3px 2px;
+    }
+}
+
