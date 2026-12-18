@@ -1246,7 +1246,7 @@
       "Du calme, du calme\u2026", "C'est le m\u00e9tro ici ou quoi ?", "Oh l\u00e0 l\u00e0, quelle foule\u2026",
     ],
     ate: ["Miam !", "Ah, du comt\u00e9 !", "Enfin, du fromage !", "D\u00e9licieux.", "\u00c7a, c'est du fromage !"],
-    faint: ["Oh l\u00e0 l\u00e0, je me suis \u00e9vanoui\u2026", "Il me fallait du fromage\u2026", "O\u00f9 suis-je ?"],
+    faint: ["Oh l\u00e0 l\u00e0, je me suis \u00e9vanoui\u2026", "Il me fallait du fromage\u2026", "Ouf\u2026 \u00e7a va mieux."],
     hungry: ["J'ai faim\u2026", "Du fromage, vite !", "Je meurs de faim\u2026", "Un cro\u00fbton, n'importe quoi\u2026"],
     encore: ["Merci, merci !", "Et voil\u00e0 le travail !", "Ba-dum tss !", "Vous \u00eates trop aimables."],
     idle: [
@@ -1516,7 +1516,7 @@
 
   // He runs on cheese. He gets hungry as time goes by, the heat of the
   // volcano wears him down, and so does being shoved; a cheese puts it
-  // right. With nothing left he faints, and comes round where he started.
+  // right. With nothing left he faints for a moment, and gets up again.
   var healthBar = document.createElement("div");
   healthBar.className = "meadow-health";
   healthBar.innerHTML = "<span>Thomas</span><i><b></b></i>";
@@ -1534,19 +1534,11 @@
   function hurt(amount) {
     state.health -= amount;
     if (state.health <= 0) {
-      // Out cold, and back to the start.
-      state.health = 60;
+      // Out cold for a moment, and up again where he fell.
+      state.health = 50;
       stopDrums(false);
-      player.x = 0;
-      player.y = pathY(0) * PIXEL;
       player.vx = player.vy = 0;
-      follow(null);
-      drawGround();
-      runners.forEach(function (runner) {
-        if (runner !== player) {
-          enter(runner, true);
-        }
-      });
+      player.hops = 1;
       say("faint");
       save();
     }
@@ -2421,12 +2413,6 @@
       if (saveTime > 3) {
         saveTime = 0;
         save();
-      }
-      // With nobody at the keys, move on to another place now and then.
-      idleTime += dt;
-      if (idleTime > 50) {
-        idleTime = 0;
-        travel();
       }
       for (var j = 0; j < runners.length; j++) {
         step(runners[j], dt);
