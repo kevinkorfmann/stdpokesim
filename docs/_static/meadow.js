@@ -57,7 +57,9 @@
   var PLAYER_NAME = "Thomas"; // what the tag over the player says
   // What is kept between visits: where the player is, the balls in hand,
   // what has been caught, the items picked up and the houses called at.
-  var state = { x: null, y: null, balls: START_BALLS, caught: [], taken: {}, houses: {} };
+  var state = {
+    x: null, y: null, balls: START_BALLS, health: 100, caught: [], taken: {}, houses: {},
+  };
   var clock = 0;
   var saveTime = 0;
 
@@ -231,10 +233,10 @@
     };
   }
 
-  // Balls lie about here and there, to be picked up.
+  // Balls lie about here and there, to be picked up, and cheeses to eat.
   var ITEM_CELL = 70;
   function itemIn(i, j) {
-    if (hash(i, j, 22) > 0.3) {
+    if (hash(i, j, 22) > 0.42) {
       return null;
     }
     var x = Math.round((i + 0.2 + 0.6 * hash(i, j, 23)) * ITEM_CELL);
@@ -242,7 +244,7 @@
     if (lakeTile(Math.floor(x / TILE), Math.floor(y / TILE)) || x * x + y * y < 50 * 50) {
       return null;
     }
-    return { key: i + "," + j, x: x, y: y };
+    return { key: i + "," + j, x: x, y: y, cheese: hash(i, j, 25) < 0.5 };
   }
 
   // Whether a place (in CSS pixels) is water: a lake, unless the path
@@ -385,6 +387,23 @@
         if (item !== null && !state.taken[item.key]) {
           var x = item.x - left;
           var y = item.y - top;
+          if (item.cheese) {
+            // A wedge, with holes in it.
+            ctx.fillStyle = "#8a6a00";
+            ctx.fillRect(x - 3, y - 1, 8, 5);
+            ctx.fillRect(x, y - 3, 5, 2);
+            ctx.fillStyle = "#ffd84a";
+            ctx.fillRect(x + 1, y - 2, 3, 1);
+            ctx.fillRect(x - 2, y - 1, 6, 1);
+            ctx.fillStyle = "#f4b921";
+            ctx.fillRect(x - 2, y, 6, 3);
+            ctx.fillStyle = "#b9860b";
+            ctx.fillRect(x - 1, y + 1, 1, 1);
+            ctx.fillRect(x + 2, y, 1, 1);
+            ctx.fillRect(x + 1, y + 2, 1, 1);
+            items.push({ key: item.key, x: item.x * PIXEL, y: item.y * PIXEL, cheese: true });
+            continue;
+          }
           ctx.fillStyle = "#303030";
           ctx.fillRect(x - 1, y - 2, 4, 5);
           ctx.fillRect(x - 2, y - 1, 6, 3);
@@ -871,6 +890,7 @@
         player.vy += (dy / d) * 120;
         player.hop = 1;
         say("shoved");
+        hurt(10);
         runner.hop = 0.7;
         runner.cool = random(30, 50);
         wander(runner);
@@ -885,6 +905,9 @@
     }
     if (runner.partner !== null || runner.scare > 0) {
       return;
+    }
+    if (player.drumTime > 0) {
+      return; // nobody runs from the music, and nobody charges the drummer
     }
     // The player. What happens depends on who is asking.
     if (runner.temper === "shy") {
@@ -1182,8 +1205,10 @@
 
   // Thomas is French, and says so.
   var SAYINGS = {
-    caught: ["Voil\u00e0 !", "Magnifique !", "Et hop !", "Formidable !", "Dans la poche !"],
+    caught: ["Voil\u00e0 !", "Magnifique !", "Et hop !", "Formidable !", "Dans la poche !",
+      "Impeccable !", "Nickel chrome !", "Et un de plus !", "Chapeau, Thomas."],
     missed: ["Zut alors !", "Mon Dieu !", "Sacrebleu !", "Oh l\u00e0 l\u00e0\u2026", "Mince !",
+      "Fl\u00fbte !", "Nom d'un petit bonhomme !", "Rat\u00e9\u2026", "C'est rat\u00e9, mon vieux.",
       "Sacr\u00e9-C\u0153ur !"],
     shoved: ["A\u00efe !", "Mais enfin !", "Doucement !", "Oh l\u00e0 l\u00e0 !", "\u00c7a va pas, non ?"],
     found: ["Chouette !", "Merci bien !", "Pas mal !", "Tiens, tiens\u2026"],
@@ -1191,7 +1216,11 @@
     empty: ["C'est pas possible\u2026", "Plus rien ! Quelle mis\u00e8re\u2026", "Bof."],
     water: ["Je ne sais pas nager !", "Non merci, trop mouill\u00e9.", "Il me faut un bateau\u2026"],
     "ice field": ["Brrr, \u00e7a caille !", "Mon Dieu, quel froid !"],
-    volcano: ["Oh l\u00e0 l\u00e0, quelle chaleur !", "\u00c7a br\u00fble !"],
+    volcano: [
+      "Il fait trop chaud !", "Oh l\u00e0 l\u00e0, quelle chaleur !", "\u00c7a br\u00fble !",
+      "Trop chaud, beaucoup trop chaud\u2026", "Mon caf\u00e9 bout tout seul !",
+      "C'est la canicule ou quoi ?", "Je fonds\u2026",
+    ],
     desert: ["J'ai soif\u2026", "Du sable, encore du sable."],
     meadow: ["Ah, la campagne !", "Que c'est joli !"],
     // What goes through his head: the anthem, a line at a time, and cheese.
@@ -1216,8 +1245,17 @@
       "Trop de monde !", "Laissez-moi respirer !", "Un \u00e0 la fois, s'il vous pla\u00eet !",
       "Du calme, du calme\u2026", "C'est le m\u00e9tro ici ou quoi ?", "Oh l\u00e0 l\u00e0, quelle foule\u2026",
     ],
+    ate: ["Miam !", "Ah, du comt\u00e9 !", "Enfin, du fromage !", "D\u00e9licieux.", "\u00c7a, c'est du fromage !"],
+    faint: ["Oh l\u00e0 l\u00e0, je me suis \u00e9vanoui\u2026", "Il me fallait du fromage\u2026", "O\u00f9 suis-je ?"],
+    hungry: ["J'ai faim\u2026", "Du fromage, vite !", "Je meurs de faim\u2026", "Un cro\u00fbton, n'importe quoi\u2026"],
+    encore: ["Merci, merci !", "Et voil\u00e0 le travail !", "Ba-dum tss !", "Vous \u00eates trop aimables."],
     idle: [
       "Par le Sacr\u00e9-C\u0153ur !", "Sacr\u00e9-C\u0153ur, quelle journ\u00e9e\u2026",
+      "Saperlipopette !", "Nom d'une pipe !", "Oh la vache !", "Pur\u00e9e\u2026", "Punaise !",
+      "N'importe quoi.", "Bah oui.", "Bof, bof.", "Hop hop hop !", "\u00c7a roule.",
+      "C'est pas faux.", "Quelle histoire\u2026", "Crotte de bique !", "Tranquille.",
+      "Oh la vache, quelle variance !", "Un petit ap\u00e9ro, non ?", "On n'est pas sortis de l'auberge.",
+      "Il pleut des cordes ? Non. Bon.", "Les carottes sont cuites.", "J'ai la p\u00eache !",
       "Bon\u2026", "C'est la vie.", "O\u00f9 est mon caf\u00e9 ?", "Une baguette, peut-\u00eatre ?",
       "Allez, allez !", "Encore un \u00e9chantillon\u2026", "Quelle belle diversit\u00e9 !",
       "Ne, toujours Ne\u2026", "Mon Dieu, quel pedigree !", "Et la recombinaison, alors ?",
@@ -1226,8 +1264,295 @@
   };
   var sayTime = 8; // until he next says something of his own accord
   var lastLand = null;
-  var HAPPY = ["caught", "found", "house", "meadow"];
-  var SCARED = ["shoved", "water", "volcano", "missed"];
+  var HAPPY = ["caught", "found", "house", "meadow", "encore", "ate"];
+  var SCARED = ["shoved", "water", "missed"];
+  /* The drums ---------------------------------------------------------------- */
+
+  // He plays the drums: a kit appears in front of him, and whoever is near
+  // dances. There is sound only if he was asked to play, with the B key or
+  // the button, since a page should not make a noise of its own accord.
+  var audio = null;
+  var hiss = null;
+  var beat = 0;
+  var beatTime = 0;
+  // Eight steps to the bar: where the bass drum and the snare fall.
+  var KICK = [1, 0, 0, 0, 1, 1, 0, 0];
+  var SNARE = [0, 0, 1, 0, 0, 0, 1, 0];
+
+  function unlockAudio() {
+    var Audio = window.AudioContext || window.webkitAudioContext;
+    if (audio === null && Audio) {
+      audio = new Audio();
+      hiss = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.2), audio.sampleRate);
+      var samples = hiss.getChannelData(0);
+      for (var j = 0; j < samples.length; j++) {
+        samples[j] = Math.random() * 2 - 1;
+      }
+    } else if (audio !== null && audio.state === "suspended") {
+      audio.resume();
+    }
+  }
+
+  function sound(kind) {
+    if (audio === null || audio.state !== "running") {
+      return;
+    }
+    var t = audio.currentTime;
+    var gain = audio.createGain();
+    gain.connect(audio.destination);
+    if (kind === "kick") {
+      var drum = audio.createOscillator();
+      drum.frequency.setValueAtTime(150, t);
+      drum.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+      gain.gain.setValueAtTime(0.45, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      drum.connect(gain);
+      drum.start(t);
+      drum.stop(t + 0.2);
+    } else {
+      var noise = audio.createBufferSource();
+      var filter = audio.createBiquadFilter();
+      var length = kind === "hat" ? 0.04 : 0.14;
+      noise.buffer = hiss;
+      filter.type = "highpass";
+      filter.frequency.value = kind === "hat" ? 7000 : 1500;
+      gain.gain.setValueAtTime(kind === "hat" ? 0.08 : 0.25, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + length);
+      noise.connect(filter);
+      filter.connect(gain);
+      noise.start(t);
+      noise.stop(t + length + 0.02);
+    }
+  }
+
+  // The kit: hi-hat, snare, bass drum, floor tom and a cymbal, and the two
+  // sticks, each of them up or down.
+  function drawKit(left, right, crash) {
+    var ctx = player.kit.getContext("2d");
+    function px(colour, x, y, w, h) {
+      ctx.fillStyle = colour;
+      ctx.fillRect(x, y, w, h);
+    }
+    ctx.clearRect(0, 0, 34, 20);
+    px("#8a8a8a", 4, 6, 1, 13); // the hi-hat
+    px("#e0b93f", 1, 5 + left, 8, 1);
+    px("#c79a2a", 1, 6 + left, 8, 1);
+    px("#8a8a8a", 29, 3, 1, 16); // the cymbal
+    px("#e0b93f", 25, 2 + crash, 9, 1);
+    px("#c79a2a", 27, 3 + crash, 5, 1);
+    px("#8a8a8a", 6, 14, 1, 5); // the snare
+    px("#8a8a8a", 10, 14, 1, 5);
+    px("#b3261e", 5, 11, 7, 3);
+    px("#f4f4f4", 5, 10, 7, 1);
+    px("#b3261e", 23, 11, 6, 7); // the floor tom
+    px("#f4f4f4", 23, 10, 6, 1);
+    px("#8a8a8a", 23, 18, 1, 2);
+    px("#8a8a8a", 28, 18, 1, 2);
+    px("#7d1a15", 12, 8, 10, 12); // the bass drum
+    px("#b3261e", 13, 7, 8, 13);
+    px("#f4f4f4", 14, 9, 6, 9);
+    px("#e6e6e6", 15, 10, 4, 7);
+    px("#b3261e", 16, 12, 2, 3);
+    // The sticks.
+    var j;
+    for (j = 0; j < 5; j++) {
+      px("#d9b077", left ? 12 - j : 13 - Math.floor(j / 2), left ? 5 + j : 5 - j, 1, 1);
+      px("#d9b077", right ? 20 + j : 19 + Math.floor(j / 2), right ? 5 + j : 5 - j, 1, 1);
+    }
+  }
+
+  function startDrums(seconds) {
+    if (player.drumTime > 0) {
+      return;
+    }
+    player.drumTime = seconds;
+    beat = 0;
+    beatTime = 0;
+    player.kit.style.display = "block";
+    emote(player, "\ud83e\udd41 Un, deux, un-deux-trois-quatre !", 1.6);
+    player.thinking = false;
+    player.drumming = true;
+    player.bubble.classList.remove("thought");
+    sayTime = seconds + random(6, 12);
+  }
+
+  function stopDrums(bow) {
+    player.drumTime = 0;
+    player.kit.style.display = "none";
+    if (bow) {
+      sound("kick");
+      sound("snare");
+      say("encore");
+    }
+  }
+
+  // A note that floats up and away.
+  function note() {
+    var el = document.createElement("span");
+    el.className = "note";
+    el.textContent = Math.random() < 0.5 ? "\u266a" : "\u266b";
+    el.style.left = Math.round(random(10, 80)) + "px";
+    el.addEventListener("animationend", function () {
+      el.remove();
+    });
+    player.el.appendChild(el);
+  }
+
+  function drum(dt) {
+    player.drumTime -= dt;
+    beatTime -= dt;
+    if (player.drumTime <= 0) {
+      stopDrums(true);
+      return;
+    }
+    if (beatTime > 0) {
+      return;
+    }
+    beatTime += 0.21;
+    var part = beat % 8;
+    var fill = player.drumTime < 1; // a roll to finish
+    sound("hat");
+    if (KICK[part] || fill) {
+      sound("kick");
+    }
+    if (SNARE[part] || fill) {
+      sound("snare");
+    }
+    drawKit(SNARE[part] || (fill && beat % 2) ? 1 : 0, beat % 2, part === 0 ? 1 : 0);
+    player.nod = KICK[part] ? 1 : 0;
+    if (beat % 2 === 0) {
+      note();
+    }
+    if (part === 0 || part === 4) {
+      // Everybody within earshot stops what it was doing and dances.
+      runners.forEach(function (other) {
+        var gap = Math.abs(other.x - player.x) + Math.abs(other.y - player.y);
+        if (other !== player && !other.aquatic && !other.caught && !other.leaving &&
+            other.partner === null && other.scare <= 0 && gap < 300 &&
+            other.mode !== "hunt") {
+          other.mode = "idle";
+          other.then = null;
+          other.asleep = false;
+          other.idle = 0.9;
+          other.hop = 1;
+          other.facing = (part === 0) === (other.x < player.x) ? 1 : -1;
+          if (Math.random() < 0.12) {
+            emote(other, "\u266a", 0.8);
+          }
+        }
+      });
+    }
+    beat += 1;
+  }
+
+  /* Bumping into them -------------------------------------------------------- */
+
+  // What he says when he walks into one of them: something about its type,
+  // a greeting by name, or an apology.
+  var TOUCH = {
+    Normal: ["Coucou, toi !", "Qu'il est doux !"],
+    Fire: ["A\u00efe, c'est chaud !", "Ouh, \u00e7a br\u00fble les doigts !"],
+    Water: ["Ah non, je suis tout mouill\u00e9 !", "Plouf."],
+    Grass: ["Mmm, \u00e7a sent la salade.", "Tiens, \u00e7a pousse bien, ici."],
+    Electric: ["Bzzzt ! \u00c7a pique !", "A\u00efe ! 220 volts, au moins !"],
+    Ice: ["Brrr, un gla\u00e7on !", "Parfait pour le pastis."],
+    Fighting: ["Pardon, pardon, je ne veux pas d'ennuis !", "Tout doux, champion."],
+    Poison: ["Beurk !", "\u00c7a ne se mange pas, \u00e7a."],
+    Ground: ["Oh, excusez-moi.", "J'ai de la terre partout\u2026"],
+    Flying: ["Attention les plumes !", "Cui-cui, toi-m\u00eame."],
+    Psychic: ["Il lit dans mes pens\u00e9es ?", "Ne regarde pas dans ma t\u00eate !"],
+    Bug: ["Oh, une petite b\u00eate !", "\u00c7a chatouille !"],
+    Rock: ["A\u00efe, mon pied !", "Dur comme du vieux pain."],
+    Ghost: ["Il y a quelqu'un ?", "Brrr, un courant d'air\u2026"],
+    Dragon: ["Gentil, gentil\u2026", "Oh la vache, la b\u00eate !"],
+    Dark: ["Oh, pardon monsieur.", "Je n'ai rien vu, rien entendu."],
+    Steel: ["Clong ! A\u00efe\u2026", "C'est du solide, \u00e7a."],
+    Fairy: ["Oh, trop mignon !", "Qu'il est chou !"],
+  };
+  var SORRY = [
+    "Pardon !", "Oh, excusez-moi !", "Oups, d\u00e9sol\u00e9.", "Tu veux du caf\u00e9 ?",
+    "Pousse-toi un peu, mon grand.", "On se conna\u00eet ?", "Apr\u00e8s vous, je vous en prie.",
+  ];
+  var touchCool = 2;
+  var touched = null;
+  function touch(dt) {
+    touchCool -= dt;
+    var near = null;
+    for (var j = 0; j < runners.length; j++) {
+      var other = runners[j];
+      if (other !== player && !other.aquatic && !other.caught &&
+          Math.abs(other.x - player.x) < 30 && Math.abs(other.y - player.y) < 16) {
+        near = other;
+        break;
+      }
+    }
+    if (near === null) {
+      touched = null;
+      return;
+    }
+    if (near === touched || touchCool > 0 || player.drumTime > 0) {
+      return;
+    }
+    touched = near;
+    touchCool = 3.5;
+    var lines = TOUCH[near.type] || SORRY;
+    var r = Math.random();
+    var line = r < 0.5 ? lines[Math.floor(Math.random() * lines.length)]
+      : r < 0.75 ? (Math.random() < 0.5 ? "Bonjour, " : "Salut, ") + near.entry[0] + " !"
+      : SORRY[Math.floor(Math.random() * SORRY.length)];
+    emote(player, line, 3);
+    player.bubble.classList.remove("thought");
+    player.thinking = false;
+    player.drumming = false;
+    sayTime = random(8, 15);
+    // And the other has something to say about it too.
+    if (near.temper !== "shy" && near.scare <= 0) {
+      near.hop = 1;
+      emote(near, near.temper === "bold" ? "!" : "\u266a", 0.9);
+    }
+  }
+
+  /* Health ------------------------------------------------------------------ */
+
+  // He runs on cheese. He gets hungry as time goes by, the heat of the
+  // volcano wears him down, and so does being shoved; a cheese puts it
+  // right. With nothing left he faints, and comes round where he started.
+  var healthBar = document.createElement("div");
+  healthBar.className = "meadow-health";
+  healthBar.innerHTML = "<span>Thomas</span><i><b></b></i>";
+  meadow.appendChild(healthBar);
+  var shownHealth = -1;
+  function showHealth() {
+    var health = Math.max(0, Math.round(state.health));
+    if (health !== shownHealth) {
+      shownHealth = health;
+      healthBar.lastChild.firstChild.style.width = health + "%";
+      healthBar.className = "meadow-health" + (health < 25 ? " low" : health < 55 ? " middling" : "");
+      healthBar.title = "Health " + health + "/100: cheese restores it";
+    }
+  }
+  function hurt(amount) {
+    state.health -= amount;
+    if (state.health <= 0) {
+      // Out cold, and back to the start.
+      state.health = 60;
+      stopDrums(false);
+      player.x = 0;
+      player.y = pathY(0) * PIXEL;
+      player.vx = player.vy = 0;
+      follow(null);
+      drawGround();
+      runners.forEach(function (runner) {
+        if (runner !== player) {
+          enter(runner, true);
+        }
+      });
+      say("faint");
+      save();
+    }
+    showHealth();
+  }
+
   // How he feels shows: 1 is happy, 2 is scared, 3 is stressed.
   var crowdCool = 4;
   var verse = 0;
@@ -1255,8 +1580,8 @@
       player.hops = kind === "caught" ? 2 : 1;
     } else if (SCARED.indexOf(kind) >= 0) {
       feel(2, 1.8);
-    } else if (kind === "crowd") {
-      feel(3, 3);
+    } else if (kind === "crowd" || kind === "volcano" || kind === "hungry" || kind === "faint") {
+      feel(3, 3); // sweating
     }
     sayTime = random(9, 18);
   }
@@ -1441,16 +1766,16 @@
   function draw(runner) {
     if (runner === player) {
       var pace = Math.abs(runner.vx) + Math.abs(runner.vy);
-      var talking = runner.emoteTime > 0 && !runner.thinking;
+      var talking = (runner.emoteTime > 0 && !runner.thinking) || runner.drumTime > 0;
       // The stride keeps time with the ground covered, so the feet do
       // not slide.
       var part = pace > 8 ? 1 + (Math.floor(runner.step / 0.8) % 4) : 0;
       drawPerson(
         part,
-        talking ? Math.floor(clock * 9) % 2 : 0,
+        talking && !(runner.drumTime > 0 && runner.emoteTime <= 0) ? Math.floor(clock * 9) % 2 : 0,
         // A wave of the cup with each phrase, and a sway of it in step.
         runner.moodTime > 0 && runner.mood === 1 ? 3 // held up high, in triumph
-          : talking && runner.drumming ? Math.floor(clock * 8) % 2 // tapping it out
+          : talking && (runner.drumming || runner.drumTime > 0) ? Math.floor(clock * 8) % 2 // tapping it out
           : talking ? (Math.floor(clock * 3.5) % 2) * 2 : part === 2 || part === 4 ? 1 : 0,
         Math.abs(runner.vx) > Math.abs(runner.vy),
         runner.moodTime > 0 ? runner.mood : 0
@@ -1495,6 +1820,9 @@
     }
     if (runner.hop > 0) {
       lift += Math.round(Math.sin(runner.hop * Math.PI) * 9);
+    }
+    if (runner === player && runner.drumTime > 0) {
+      lift -= runner.nod * 2; // nodding along
     }
     if (runner.asleep) {
       lift = 0;
@@ -1557,13 +1885,34 @@
           });
         }
       }
+      if (lastLand === "volcano" && sayTime > 6) {
+        sayTime = 6; // he says so more often there
+      }
       if (sayTime <= 0 && runner.emoteTime <= 0) {
         var whim = Math.random();
-        say(whim < 0.2 ? "anthem" : whim < 0.4 ? "cheese" : whim < 0.6 ? "drums" : "idle");
+        if (whim < 0.12 && Math.abs(runner.vx) + Math.abs(runner.vy) < 5) {
+          startDrums(random(5, 8)); // without a sound, unless he was asked before
+        } else {
+          say(state.health < 25 && whim < 0.7 ? "hungry" :
+            lastLand === "volcano" && whim < 0.75 ? "volcano" : whim < 0.3 ? "anthem" : whim < 0.48 ? "cheese" : whim < 0.64 ? "drums" : "idle");
+        }
       }
       var pace = keys.run ? 1.7 : 1;
+      if (state.health < 25) {
+        pace *= 0.6; // no strength in his legs
+      }
+      hurt(dt * (lastLand === "volcano" ? 2.2 : 0.25));
+      touch(dt);
       wantX = (kx / k) * 125 * pace;
       wantY = (ky / k) * 95 * pace;
+      if (runner.drumTime > 0) {
+        // Playing, until he is walked off.
+        if (kx !== 0 || ky !== 0) {
+          stopDrums(false);
+        } else {
+          drum(dt);
+        }
+      }
       pickUp();
     } else {
       if (pointer !== null) {
@@ -1829,6 +2178,14 @@
     for (j = 0; j < items.length; j++) {
       if (Math.abs(items[j].x - player.x) < 20 && Math.abs(items[j].y - player.y) < 16) {
         state.taken[items[j].key] = 1;
+        mapKey = null;
+        if (items[j].cheese) {
+          state.health = Math.min(100, state.health + 35);
+          showHealth();
+          say("ate");
+          save();
+          continue;
+        }
         state.balls += 2;
         say("found", "+2");
         showBag();
@@ -1925,6 +2282,84 @@
     });
   }
 
+  /* The map ------------------------------------------------------------------ */
+
+  // A small map of the country round about: the kinds of land, the lakes,
+  // the path, the houses, and the cheeses that have not been eaten. It is
+  // drawn again only when he has moved on, or eaten one.
+  var map = document.createElement("canvas");
+  map.width = 88;
+  map.height = 66;
+  map.className = "meadow-map";
+  meadow.appendChild(map);
+  var mapKey = null;
+  var MAP = 2 * TILE; // the pixels of the land to one pixel of the map
+
+  function drawMap() {
+    var cx = Math.floor(player.x / PIXEL / MAP);
+    var cy = Math.floor(player.y / PIXEL / MAP);
+    var key = cx + "," + cy + "," + field.clientWidth + "," + field.clientHeight;
+    if (key === mapKey) {
+      return;
+    }
+    mapKey = key;
+    var ctx = map.getContext("2d");
+    var w = map.width;
+    var h = map.height;
+    var x0 = cx - w / 2;
+    var y0 = cy - h / 2;
+    var i, j, land;
+    for (j = 0; j < h; j++) {
+      for (i = 0; i < w; i++) {
+        var lx = (x0 + i) * MAP + TILE;
+        var ly = (y0 + j) * MAP + TILE;
+        land = landAt(lx, ly);
+        ctx.fillStyle = lakeTile(Math.floor(lx / TILE), Math.floor(ly / TILE))
+          ? land.pool[2] : land.ground[0];
+        ctx.fillRect(i, j, 1, 1);
+      }
+    }
+    for (i = 0; i < w; i++) {
+      var py = Math.round(pathY((x0 + i) * MAP) / MAP - y0);
+      if (py >= 0 && py < h) {
+        ctx.fillStyle = landAt((x0 + i) * MAP, (y0 + py) * MAP).path[1];
+        ctx.fillRect(i, py, 1, 1);
+      }
+    }
+    var cell = PROP_CELL / MAP;
+    for (j = Math.floor(y0 / cell); j * cell < y0 + h; j++) {
+      for (i = Math.floor(x0 / cell); i * cell < x0 + w; i++) {
+        var prop = propIn(i, j);
+        if (prop !== null && prop.house) {
+          ctx.fillStyle = "#3a2416";
+          ctx.fillRect(Math.round(prop.x / PIXEL / MAP - x0) - 1, Math.round(prop.y / PIXEL / MAP - y0) - 1, 3, 3);
+          ctx.fillStyle = "#e0553f";
+          ctx.fillRect(Math.round(prop.x / PIXEL / MAP - x0), Math.round(prop.y / PIXEL / MAP - y0), 1, 1);
+        }
+      }
+    }
+    cell = ITEM_CELL / MAP;
+    for (j = Math.floor(y0 / cell); j * cell < y0 + h; j++) {
+      for (i = Math.floor(x0 / cell); i * cell < x0 + w; i++) {
+        var item = itemIn(i, j);
+        if (item !== null && item.cheese && !state.taken[item.key]) {
+          ctx.fillStyle = "#ffd400";
+          ctx.fillRect(Math.round(item.x / MAP - x0), Math.round(item.y / MAP - y0), 1, 1);
+        }
+      }
+    }
+    // What can be seen in the window, and where he is.
+    var vw = field.clientWidth / PIXEL / MAP;
+    var vh = field.clientHeight / PIXEL / MAP;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(Math.round(w / 2 - vw / 2) + 0.5, Math.round(h / 2 - vh * 0.62) + 0.5, Math.round(vw), Math.round(vh));
+    ctx.fillStyle = "#1b1b1b";
+    ctx.fillRect(w / 2 - 2, h / 2 - 2, 4, 4);
+    ctx.fillStyle = "#ff3b30";
+    ctx.fillRect(w / 2 - 1, h / 2 - 1, 2, 2);
+  }
+
   /* The window on the world ------------------------------------------------ */
 
   // The window follows the player, a little behind.
@@ -1939,6 +2374,7 @@
   function render() {
     drawGround();
     drawItems();
+    drawMap();
     placeProps();
     runners.forEach(draw);
     var land = landUnder(player).name;
@@ -2064,6 +2500,11 @@
       }
       return;
     }
+    if (active && (event.key === "b" || event.key === "B")) {
+      unlockAudio();
+      startDrums(9);
+      return;
+    }
     if (active && event.key === "Escape") {
       setBig(false);
     }
@@ -2096,6 +2537,11 @@
     idleTime = Math.min(idleTime, 0);
     travel();
   });
+  document.getElementById("drums").addEventListener("click", function () {
+    unlockAudio();
+    startDrums(9);
+    meadow.focus({ preventScroll: true });
+  });
   var pause = document.getElementById("pause");
   function showPaused() {
     pause.textContent = paused ? "Play" : "Pause";
@@ -2127,7 +2573,10 @@
   });
   document.getElementById("reset").addEventListener("click", function () {
     // Start again: back to the start, with an empty bag.
-    state = { x: 0, y: 0, balls: START_BALLS, caught: [], taken: {}, houses: {} };
+    state = {
+      x: 0, y: 0, balls: START_BALLS, health: 100, caught: [], taken: {}, houses: {},
+    };
+    showHealth();
     bag = [];
     player.x = 0;
     player.y = pathY(0) * PIXEL;
@@ -2160,6 +2609,14 @@
   player.tag.textContent = PLAYER_NAME;
   player.type = "Normal";
   player.frame = -1;
+  player.kit = document.createElement("canvas");
+  player.kit.width = 34;
+  player.kit.height = 20;
+  player.kit.className = "kit";
+  player.el.appendChild(player.kit);
+  player.drumTime = 0;
+  player.nod = 0;
+  drawKit(0, 0, 0);
   player.mood = 0;
   player.moodTime = 0;
   drawPerson(0, 0, 0, false, 0);
@@ -2172,6 +2629,7 @@
   player.emoteTime = 0;
   player.partner = null;
   player.mode = "player";
+  showHealth();
   player.swimming = false;
   player.caught = false;
   showBag();
