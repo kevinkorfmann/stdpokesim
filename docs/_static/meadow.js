@@ -721,9 +721,9 @@
   // could not care less), how fast it is, and whether it flies or floats,
   // and so crosses water.
   var TRAITS = {
-    Normal: ["curious", 1], Fire: ["bold", 1.1], Water: ["curious", 1],
+    Normal: ["curious", 1], Fire: ["curious", 1.1], Water: ["curious", 1],
     Grass: ["shy", 0.9], Electric: ["curious", 1.3], Ice: ["aloof", 0.85],
-    Fighting: ["bold", 1.15], Poison: ["bold", 0.9], Ground: ["aloof", 0.85],
+    Fighting: ["bold", 1.15], Poison: ["aloof", 0.9], Ground: ["aloof", 0.85],
     Flying: ["shy", 1.35], Psychic: ["shy", 0.95], Bug: ["shy", 1.05],
     Rock: ["aloof", 0.65], Ghost: ["curious", 0.9], Dragon: ["bold", 1.2],
     Dark: ["bold", 1.1], Steel: ["aloof", 0.7], Fairy: ["shy", 1],
@@ -867,12 +867,12 @@
     if (runner.mode === "charge") {
       if (d < 38) {
         // A shove, and off it goes.
-        player.vx += (dx / d) * 330;
-        player.vy += (dy / d) * 200;
+        player.vx += (dx / d) * 190;
+        player.vy += (dy / d) * 120;
         player.hop = 1;
         say("shoved");
         runner.hop = 0.7;
-        runner.cool = random(10, 18);
+        runner.cool = random(30, 50);
         wander(runner);
       } else if (d > 330) {
         runner.cool = 6;
@@ -903,7 +903,10 @@
         runner.followTime = random(5, 11);
       }
     } else if (runner.temper === "bold") {
-      if (d < 210 && runner.cool <= 0 && free(runner)) {
+      if (d < 150 && runner.cool <= 0 && free(runner) && Math.random() < 0.5) {
+        // Only now and then, and it thinks twice.
+        runner.cool = random(8, 16);
+      } else if (d < 150 && runner.cool <= 0 && free(runner)) {
         emote(runner, "!", 0.8);
         feel(2, 1.5); // he has seen it coming
         runner.hop = 1;
@@ -1191,6 +1194,10 @@
     volcano: ["Oh l\u00e0 l\u00e0, quelle chaleur !", "\u00c7a br\u00fble !"],
     desert: ["J'ai soif\u2026", "Du sable, encore du sable."],
     meadow: ["Ah, la campagne !", "Que c'est joli !"],
+    crowd: [
+      "Trop de monde !", "Laissez-moi respirer !", "Un \u00e0 la fois, s'il vous pla\u00eet !",
+      "Du calme, du calme\u2026", "C'est le m\u00e9tro ici ou quoi ?", "Oh l\u00e0 l\u00e0, quelle foule\u2026",
+    ],
     idle: [
       "Par le Sacr\u00e9-C\u0153ur !", "Sacr\u00e9-C\u0153ur, quelle journ\u00e9e\u2026",
       "Bon\u2026", "C'est la vie.", "O\u00f9 est mon caf\u00e9 ?", "Une baguette, peut-\u00eatre ?",
@@ -1203,7 +1210,8 @@
   var lastLand = null;
   var HAPPY = ["caught", "found", "house", "meadow"];
   var SCARED = ["shoved", "water", "volcano", "missed"];
-  // How he feels shows: 1 is happy, 2 is scared.
+  // How he feels shows: 1 is happy, 2 is scared, 3 is stressed.
+  var crowdCool = 4;
   function feel(mood, seconds) {
     player.mood = mood;
     player.moodTime = seconds;
@@ -1218,6 +1226,8 @@
       player.hops = kind === "caught" ? 2 : 1;
     } else if (SCARED.indexOf(kind) >= 0) {
       feel(2, 1.8);
+    } else if (kind === "crowd") {
+      feel(3, 3);
     }
     sayTime = random(9, 18);
   }
@@ -1232,7 +1242,7 @@
     }
     var shake = mood === 2 ? Math.floor(clock * 18) % 2 : 0;
     var key = frame + 5 * mouth + 10 * cup + 40 * (side ? 1 : 0) + 80 * mood + 240 * shake +
-      480 * (mood === 1 ? Math.floor(clock * 6) % 2 : 0);
+      480 * (mood === 1 || mood === 3 ? Math.floor(clock * 6) % 2 : 0);
     if (key === player.frame) {
       return;
     }
@@ -1332,6 +1342,27 @@
       px("#ffe97a", 17, 1 + shine, 1, 1);
       px("#ffe97a", 5, 6 - shine, 1, 1);
       px("#ffe97a", 18, 5 - shine, 1, 1);
+    } else if (mood === 3) {
+      // Stressed: eyebrows down in the middle, teeth gritted, eyes going
+      // from side to side, and sweat on both sides.
+      px(skin, 10, 3, 1, 1);
+      px(skin, 13, 3, 1, 1);
+      px("#6b4a35", 9, 2, 1, 1);
+      px("#6b4a35", 10, 3, 1, 1);
+      px("#6b4a35", 13, 3, 1, 1);
+      px("#6b4a35", 14, 2, 1, 1);
+      px("#fcfcfc", 9, 4, 2, 1);
+      px("#fcfcfc", 13, 4, 2, 1);
+      px("#2f2622", 9 + shine, 4, 1, 1);
+      px("#2f2622", 13 + shine, 4, 1, 1);
+      px(beard, 10, 7, 4, 2);
+      px("#fcfcfc", 10, 7, 4, 1);
+      px("#9a9a9a", 11, 7, 1, 1);
+      px("#9a9a9a", 13, 7, 1, 1);
+      px("#7fc4ee", 16, 1 + shine, 1, 2);
+      px("#7fc4ee", 7, 2 - shine, 1, 2);
+      px("#e9a08c", 9, 5, 1, 1);
+      px("#e9a08c", 14, 5, 1, 1);
     } else if (mood === 2) {
       // Scared: eyes wide, mouth open, and a drop of sweat.
       px(skin, 10, 3, 1, 1);
@@ -1476,6 +1507,26 @@
       var k = Math.sqrt(kx * kx + ky * ky) || 1;
       sayTime -= dt;
       runner.moodTime -= dt;
+      // Too many of them too close, and it gets to him. Those that were
+      // tagging along take the hint and give him some room.
+      crowdCool -= dt;
+      if (crowdCool <= 0) {
+        crowdCool = 0.5;
+        var crowd = runners.filter(function (other) {
+          return other !== player && !other.aquatic && !other.caught &&
+            Math.abs(other.x - player.x) < 120 && Math.abs(other.y - player.y) < 80;
+        });
+        if (crowd.length >= 5) {
+          crowdCool = 9;
+          say("crowd");
+          crowd.forEach(function (other) {
+            if (other.mode === "follow" || other.mode === "charge" || other.mode === "idle") {
+              other.cool = random(12, 20);
+              flee(other, player.x, player.y, 0.9, 70);
+            }
+          });
+        }
+      }
       if (sayTime <= 0 && runner.emoteTime <= 0) {
         say("idle");
       }
