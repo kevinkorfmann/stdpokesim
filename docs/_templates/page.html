@@ -29,7 +29,7 @@
 </p>
 <script id="runner-data" type="application/json">{{ meadow_runners }}</script>
 <script>window.STDPOKESIM_CATALOG = "{{ pathto('catalog_gen0') }}";</script>
-<script src="{{ pathto('_static/meadow.js', 1) }}" defer></script>
+<script src="{{ pathto('_static/meadow.js', 1) }}?v={{ meadow_version }}" defer></script>
 {% endif %}
 {{ super() }}
 {# The bar on the right, on screens that are wide enough for it: the

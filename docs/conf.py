@@ -291,7 +291,14 @@ def _meadow_context():
                 ],
             }
         )
+    # A new address for the script whenever it changes, so that nobody is
+    # served an old copy of it with a new page.
+    import hashlib
+    import pathlib
+
+    script = pathlib.Path(__file__).parent / "_static" / "meadow.js"
     return {
+        "meadow_version": hashlib.sha1(script.read_bytes()).hexdigest()[:8],
         "meadow_runners": json.dumps(runners, ensure_ascii=True),
         "scenario_bar": scenarios,
     }
