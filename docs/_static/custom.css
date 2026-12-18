@@ -200,3 +200,49 @@ figure.pokesprite figcaption {
     float: right;
 }
 
+/* The bar on the right of every page, in the space that the theme leaves
+   empty on a wide screen: the scenarios, with links to species. */
+.scenario-bar {
+    display: none;
+}
+@media screen and (min-width: 1400px) {
+    .scenario-bar {
+        display: block;
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 1100px;
+        width: 270px;
+        padding: 24px 18px;
+        overflow-y: auto;
+        font-size: 13px;
+        line-height: 1.45;
+        background: #fcfcfc;
+        border-left: 1px solid #e1e4e5;
+    }
+    .scenario-bar .scenario-bar-title {
+        margin: 0 0 12px;
+        font-family: "Roboto Slab", "ff-tisa-web-pro", "Georgia", Arial, sans-serif;
+        font-weight: 700;
+        font-size: 16px;
+    }
+    .scenario-bar ul,
+    .rst-content .scenario-bar ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .scenario-bar li,
+    .rst-content .scenario-bar ul li {
+        margin: 0 0 12px;
+        list-style: none;
+    }
+    .scenario-bar .scenario-name {
+        display: block;
+        font-weight: 700;
+    }
+    .scenario-bar .scenario-species {
+        color: #737373;
+    }
+}
+

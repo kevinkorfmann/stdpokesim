@@ -23,4 +23,20 @@
 <script src="{{ pathto('_static/meadow.js', 1) }}" defer></script>
 {% endif %}
 {{ super() }}
+{# The bar on the right, on screens that are wide enough for it: the
+   scenarios that the models of the catalog describe, and some species. #}
+<aside class="scenario-bar" aria-label="Population genetic scenarios">
+  <p class="scenario-bar-title"><a href="{{ pathto('scenarios') }}">Scenarios</a></p>
+  <ul>
+    {% for item in scenario_bar %}
+    <li>
+      <a class="scenario-name" href="{{ pathto('scenarios') }}#{{ item.anchor }}">{{ item.title }}</a>
+      <span class="scenario-species">
+        {% for sp in item.species %}<a href="{{ pathto('catalog_gen' ~ sp.generation) }}#sec_catalog_{{ sp.id }}">{{ sp.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %},
+        <a href="{{ pathto('scenarios') }}#{{ item.anchor }}">all {{ item.count }}</a>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+</aside>
 {% endblock %}

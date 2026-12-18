@@ -257,7 +257,28 @@ def _meadow_context():
         [p.name, p.id, p.generation, p.animated_sprite_url or p.sprite_url, p.type1]
         for p in pokedex.POKEMON
     ]
-    return {"meadow_runners": json.dumps(runners, ensure_ascii=True)}
+    # The scenarios in the bar on the right of every page, each with a few
+    # species to go to.
+    from maintenance import main as maint
+
+    scenarios = []
+    for key, title, _, species in maint.scenario_groups():
+        scenarios.append(
+            {
+                "anchor": "scenario-" + key.split("_")[0].lower(),
+                "title": title,
+                "count": len(species),
+                # One species from each of the first few generations.
+                "species": [
+                    {"name": q.name, "id": q.id.lower(), "generation": q.generation}
+                    for q in species[:: max(1, len(species) // 4)][:4]
+                ],
+            }
+        )
+    return {
+        "meadow_runners": json.dumps(runners, ensure_ascii=True),
+        "scenario_bar": scenarios,
+    }
 
 
 html_context.update(_meadow_context())

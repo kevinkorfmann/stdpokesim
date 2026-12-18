@@ -67,6 +67,30 @@ of the species.
      - Scenario
      - Species
      - For example
+   * - ``IsolationMigration_2``
+     - Isolation with migration
+     - 104
+     - :ref:`Charmeleon <sec_catalog_ChaFer>`, :ref:`Blastoise <sec_catalog_BlaBom>`, :ref:`Kakuna <sec_catalog_KakImm>`
+   * - ``SecondaryContact_2``
+     - Secondary contact after isolation
+     - 76
+     - :ref:`Metapod <sec_catalog_MetInd>`, :ref:`Weedle <sec_catalog_WeeAcu>`, :ref:`Pidgeotto <sec_catalog_PidCri>`
+   * - ``SteppingStone_5``
+     - Stepping stones along a line of routes
+     - 111
+     - :ref:`Venusaur <sec_catalog_VenFlo>`, :ref:`Charizard <sec_catalog_ChaPyr>`, :ref:`Nidoran (female) <sec_catalog_NidFem>`
+   * - ``IslandFounder_2``
+     - Founding of an island population
+     - 112
+     - :ref:`Squirtle <sec_catalog_SquTes>`, :ref:`Caterpie <sec_catalog_CatVir>`, :ref:`Butterfree <sec_catalog_ButPap>`
+   * - ``GhostIntrogression_3``
+     - Introgression from an unsampled lineage
+     - 97
+     - :ref:`Bulbasaur <sec_catalog_BulSem>`, :ref:`Wartortle <sec_catalog_WarAur>`, :ref:`Ekans <sec_catalog_EkaSer>`
+   * - ``SerialFounder_4``
+     - Range expansion by serial founder events
+     - 113
+     - :ref:`Pidgeot <sec_catalog_PidVel>`, :ref:`Raichu <sec_catalog_RaiFul>`, :ref:`Clefable <sec_catalog_CleSal>`
    * - ``Admixture_3``
      - Recent admixture between two diverged populations
      - 103
@@ -75,34 +99,12 @@ of the species.
      - Recurrent bottlenecks
      - 99
      - :ref:`Ivysaur <sec_catalog_IvyHed>`, :ref:`Charmander <sec_catalog_ChaCau>`, :ref:`Pidgey <sec_catalog_PidCol>`
-   * - ``GhostIntrogression_3``
-     - Introgression from an unsampled lineage
-     - 97
-     - :ref:`Bulbasaur <sec_catalog_BulSem>`, :ref:`Wartortle <sec_catalog_WarAur>`, :ref:`Ekans <sec_catalog_EkaSer>`
-   * - ``IslandFounder_2``
-     - Founding of an island population
-     - 112
-     - :ref:`Squirtle <sec_catalog_SquTes>`, :ref:`Caterpie <sec_catalog_CatVir>`, :ref:`Butterfree <sec_catalog_ButPap>`
-   * - ``IsolationMigration_2``
-     - Isolation with migration
-     - 104
-     - :ref:`Charmeleon <sec_catalog_ChaFer>`, :ref:`Blastoise <sec_catalog_BlaBom>`, :ref:`Kakuna <sec_catalog_KakImm>`
    * - ``RapidGrowth_1``
      - Recent exponential growth
      - 90
      - :ref:`Sandshrew <sec_catalog_SanAre>`, :ref:`Golbat <sec_catalog_GolSan>`, :ref:`Vileplume <sec_catalog_VilRaf>`
-   * - ``SecondaryContact_2``
-     - Secondary contact after isolation
-     - 76
-     - :ref:`Metapod <sec_catalog_MetInd>`, :ref:`Weedle <sec_catalog_WeeAcu>`, :ref:`Pidgeotto <sec_catalog_PidCri>`
-   * - ``SerialFounder_4``
-     - Range expansion by serial founder events
-     - 113
-     - :ref:`Pidgeot <sec_catalog_PidVel>`, :ref:`Raichu <sec_catalog_RaiFul>`, :ref:`Clefable <sec_catalog_CleSal>`
-   * - ``SteppingStone_5``
-     - Stepping stones along a line of routes
-     - 111
-     - :ref:`Venusaur <sec_catalog_VenFlo>`, :ref:`Charizard <sec_catalog_ChaPyr>`, :ref:`Nidoran (female) <sec_catalog_NidFem>`
+
+The :ref:`sec_scenarios` page lists every species for each of them.
 
 Other things that vary between species:
 

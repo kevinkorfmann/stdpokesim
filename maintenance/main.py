@@ -860,6 +860,105 @@ def render_generation_page(gen):
     return out + "\n"
 
 
+# What each scenario is for, for the scenarios page of the documentation.
+SCENARIO_USES = {
+    "IsolationMigration_2": "Estimating split times and migration rates; "
+    "telling ongoing gene flow from shared ancestry.",
+    "SecondaryContact_2": "Telling recent gene flow after isolation from "
+    "continuous migration; hybrid zones and barriers to gene flow.",
+    "SteppingStone_5": "Isolation by distance; spatial structure, clines and "
+    "the effect of structure on methods that assume a single population.",
+    "IslandFounder_2": "Founder effects and exponential growth; the loss of "
+    "diversity on islands; dating a colonisation.",
+    "GhostIntrogression_3": "Detecting archaic introgression without a "
+    "reference; D statistics and their relatives.",
+    "SerialFounder_4": "Range expansions; the decline of diversity with "
+    "distance from the origin; allele surfing.",
+    "Admixture_3": "Admixture proportions and dates; local ancestry "
+    "inference; f3 and f4 statistics.",
+    "BoomBust_1": "Inferring the history of population size from a single "
+    "population, when it is anything but smooth.",
+    "RapidGrowth_1": "The excess of rare variants under recent growth; "
+    "inferring growth rates from the site frequency spectrum.",
+}
+
+
+def scenario_groups():
+    """
+    Returns the list of (key, title, what it is for, species) for each
+    scenario, and for the two kinds of default model that are scenarios in
+    their own right, in the order of the scenarios page.
+    """
+    found = {}
+    for p in pokedex.POKEMON:
+        spec = lore.scenario(p, species_parameters(p))
+        if spec is not None:
+            key = spec["id"][: -len(p.gen.suffix)]
+            found.setdefault(key, (spec["description"], []))[1].append(p)
+    groups = [
+        (key, found[key][0], SCENARIO_USES[key], found[key][1]) for key in SCENARIO_USES
+    ]
+    groups.append(
+        (
+            "AncientSamples",
+            "Ancient samples",
+            "Using samples from different times; the fossil species have a "
+            "Revived and an Ancient population, a severe founder event "
+            "between them, and samples from before it.",
+            [p for p in pokedex.POKEMON if p.category == "fossil"],
+        )
+    )
+    groups.append(
+        (
+            "Relict",
+            "Recent collapse to a tiny population",
+            "Conservation genetics: inbreeding, runs of homozygosity and "
+            "drift in a population of a few dozen. These are the default "
+            "models of the legendary species.",
+            [p for p in pokedex.POKEMON if p.category == "legendary"],
+        )
+    )
+    return groups
+
+
+def render_scenarios_page():
+    """
+    Returns the page of the documentation that lists the species by the
+    scenario that their models describe.
+    """
+    out = f".. {HEADER}\n\n.. _sec_scenarios:\n\n" + _heading("Scenarios") + "\n"
+    out += textwrap.dedent("""\
+        The species of the catalog, by the kind of history that their
+        demographic models describe. Besides its default model, nearly
+        every species has one of nine classic scenarios of population
+        genetics, with times and migration rates scaled to its population
+        size, so that the scenario leaves a signal that can be seen in
+        data. Pick the question you are interested in, and then a species;
+        the model IDs end in the suffix of the generation of the species,
+        as in ``SteppingStone_5E99``.
+
+        Pikachu (:ref:`PikVol <sec_catalog_PikVol>`) is not in these lists:
+        it has several models of its own, with growth, migration and
+        admixture.
+
+        """)
+    for key, title, use, species in scenario_groups():
+        out += f".. _scenario-{key.split('_')[0].lower()}:\n\n"
+        out += _heading(title, "=") + "\n"
+        if "_" in key:
+            out += f"``{key}`` · "
+        out += f"{len(species)} species. {use}\n\n"
+        for gen in pokedex.GENERATIONS.values():
+            links = ", ".join(
+                f":ref:`{p.name} <sec_catalog_{p.id}>`"
+                for p in species
+                if p.generation == gen.number
+            )
+            if links != "":
+                out += f"**{gen.region}:** {links}\n\n"
+    return out
+
+
 def render_catalog_page():
     """
     Returns the front page of the catalog, with a list of the generations.
@@ -929,13 +1028,7 @@ def render_catalog_page():
              - Species
              - For example
         """)
-    found = {}
-    for p in pokedex.POKEMON:
-        spec = lore.scenario(p, species_parameters(p))
-        if spec is not None:
-            key = spec["id"][: -len(p.gen.suffix)]
-            found.setdefault(key, (spec["description"], []))[1].append(p)
-    for key, (description, species) in sorted(found.items()):
+    for key, description, _, species in scenario_groups()[: len(SCENARIO_USES)]:
         examples = ", ".join(
             f":ref:`{p.name} <sec_catalog_{p.id}>`" for p in species[:3]
         )
@@ -943,6 +1036,7 @@ def render_catalog_page():
             f"   * - ``{key}``\n     - {description}\n"
             f"     - {len(species)}\n     - {examples}\n"
         )
+    out += "\nThe :ref:`sec_scenarios` page lists every species for each of them.\n"
     out += textwrap.dedent("""
         Other things that vary between species:
 
@@ -1192,6 +1286,7 @@ def generate():
     files[QC / "__init__.py"] = init
     files[SPECIES_TABLE] = render_species_table()
     files[DOCS / "catalog.rst"] = render_catalog_page()
+    files[DOCS / "scenarios.rst"] = render_scenarios_page()
     for gen in pokedex.GENERATIONS.values():
         files[DOCS / f"catalog_gen{gen.number}.rst"] = render_generation_page(gen)
     return files

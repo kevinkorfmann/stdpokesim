@@ -27,6 +27,7 @@ species of the nine generations. Start with the
    :caption: Catalog:
 
    Overview <catalog>
+   scenarios
    catalog_gen1
    catalog_gen2
    catalog_gen3
