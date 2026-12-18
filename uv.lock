@@ -2530,6 +2530,7 @@ dev = [
     { name = "sphinxcontrib-programoutput" },
 ]
 docs = [
+    { name = "black" },
     { name = "demesdraw" },
     { name = "matplotlib" },
     { name = "setuptools-scm" },
@@ -2612,6 +2613,7 @@ dev = [
     { name = "sphinxcontrib-programoutput" },
 ]
 docs = [
+    { name = "black" },
     { name = "demesdraw" },
     { name = "matplotlib" },
     { name = "setuptools-scm" },

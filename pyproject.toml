@@ -89,6 +89,8 @@ docs = [
     "setuptools_scm",
     "matplotlib",
     "demesdraw",
+    # The configuration of the docs imports the generator of the catalog.
+    "black",
 ]
 
 lint = [
