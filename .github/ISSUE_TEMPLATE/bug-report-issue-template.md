@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: A problem with stdpopsim
+about: A problem with stdpokesim
 title:
 labels:
 assignees: ''

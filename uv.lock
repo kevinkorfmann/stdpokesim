@@ -2487,7 +2487,7 @@ wheels = [
 ]
 
 [[package]]
-name = "stdpopsim"
+name = "stdpokesim"
 source = { editable = "." }
 dependencies = [
     { name = "appdirs" },

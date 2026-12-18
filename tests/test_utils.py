@@ -12,8 +12,8 @@ import numpy as np
 import scipy.stats
 import pytest
 
-from stdpopsim import utils
-from stdpopsim import Chromosome, Genome
+from stdpokesim import utils
+from stdpokesim import Chromosome, Genome
 
 
 class TestValidDemographicModelId:
@@ -130,7 +130,7 @@ class TestValidSpeciesId:
             assert not (utils.is_valid_species_id(bad_id))
 
     def test_good_ids(self):
-        bad_ids = ["CamCas", "HomSap"]
+        bad_ids = ["CamCas", "PikVol"]
         for bad_id in bad_ids:
             assert utils.is_valid_species_id(bad_id)
 
@@ -350,7 +350,7 @@ class TestUntar:
 
     def test_bad_tar_members(self):
         # Pretend we downloaded a tarball containing a FIFO or device file.
-        # There is no reasonable use for these types of files in stdpopsim,
+        # There is no reasonable use for these types of files in stdpokesim,
         # so their presence likely indicates a maliciously crafted tarball.
         # Creating a character or block special device file requires root
         # privileges, so we instead modify the ``type`` field of each file

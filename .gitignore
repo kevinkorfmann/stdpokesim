@@ -1,12 +1,12 @@
 __pycache__
-stdpopsim/_version.py
+stdpokesim/_version.py
 docs/_build
 docs/_ext
 docs/parameter_images
 .*.swp
 build
 dist
-stdpopsim.egg-info
+stdpokesim.egg-info
 .coverage
 htmlcov
 _test_cache

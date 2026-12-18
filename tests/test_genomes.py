@@ -5,26 +5,26 @@ Tests for classes that hold information about genomic region to be simulated.
 import numpy as np
 import pytest
 import msprime
-import stdpopsim
+import stdpokesim
 
 
 class TestContig(object):
 
-    example_dfe = stdpopsim.DFE(
+    example_dfe = stdpokesim.DFE(
         id="abc",
         description="example DFE",
         long_description="test test beep boop beep",
         proportions=[0.3, 0.7],
-        mutation_types=[stdpopsim.MutationType() for _ in range(2)],
+        mutation_types=[stdpokesim.MutationType() for _ in range(2)],
     )
 
     def test_dfe_and_dme_initalization(self):
         chr_id = "chr2"
-        species = stdpopsim.get_species("HomSap")
-        genmap = "HapMapII_GRCh38"
+        species = stdpokesim.get_species("PikVol")
+        genmap = "ViridianLD_PikVol1"
         chrom = species.get_contig(chr_id, genetic_map=genmap)
         with pytest.raises(ValueError, match="Cannot specify both"):
-            stdpopsim.Contig(
+            stdpokesim.Contig(
                 recombination_map=chrom.recombination_map,
                 mutation_rate=1e-8,
                 dfe_list=[self.example_dfe],
@@ -33,10 +33,10 @@ class TestContig(object):
 
     def test_dfe_list_deletion_upon_initalization(self):
         chr_id = "chr2"
-        species = stdpopsim.get_species("HomSap")
-        genmap = "HapMapII_GRCh38"
+        species = stdpokesim.get_species("PikVol")
+        genmap = "ViridianLD_PikVol1"
         chrom = species.get_contig(chr_id, genetic_map=genmap)
-        contig = stdpopsim.Contig(
+        contig = stdpokesim.Contig(
             recombination_map=chrom.recombination_map,
             mutation_rate=1e-8,
             dfe_list=[self.example_dfe],
@@ -46,10 +46,10 @@ class TestContig(object):
 
     def test_dfe_list_setter(self):
         chr_id = "chr2"
-        species = stdpopsim.get_species("HomSap")
-        genmap = "HapMapII_GRCh38"
+        species = stdpokesim.get_species("PikVol")
+        genmap = "ViridianLD_PikVol1"
         chrom = species.get_contig(chr_id, genetic_map=genmap)
-        contig = stdpopsim.Contig(
+        contig = stdpokesim.Contig(
             recombination_map=chrom.recombination_map,
             mutation_rate=1e-8,
             dfe_list=[self.example_dfe],
@@ -65,22 +65,22 @@ class TestContig(object):
 
     def test_dfe_list_aliasing(self):
         chr_id = "chr2"
-        species = stdpopsim.get_species("HomSap")
-        genmap = "HapMapII_GRCh38"
+        species = stdpokesim.get_species("PikVol")
+        genmap = "ViridianLD_PikVol1"
         chrom = species.get_contig(chr_id, genetic_map=genmap)
-        example_dfe2 = stdpopsim.DFE(
+        example_dfe2 = stdpokesim.DFE(
             id="abc2",
             description="another example DFE",
             long_description="test test beep boop beep again",
             proportions=[0.8, 0.2],
-            mutation_types=[stdpopsim.MutationType() for _ in range(2)],
+            mutation_types=[stdpokesim.MutationType() for _ in range(2)],
         )
 
         list_of_dfe_lists = [[], [self.example_dfe], [self.example_dfe, example_dfe2]]
 
         for dfe_list in list_of_dfe_lists:
 
-            contig = stdpopsim.Contig(
+            contig = stdpokesim.Contig(
                 recombination_map=chrom.recombination_map,
                 mutation_rate=1e-8,
                 dfe_list=dfe_list,
@@ -88,14 +88,14 @@ class TestContig(object):
             assert contig.dfe_list == contig.dme_list
 
     def test_dfe_breakpoints(self):
-        contig = stdpopsim.Contig.basic_contig(length=100)
+        contig = stdpokesim.Contig.basic_contig(length=100)
         dfe_res1, dfe_res2 = contig.dfe_breakpoints()
         dme_res1, dme_res2 = contig.dme_breakpoints()
         np.testing.assert_equal(dfe_res1, dme_res1, strict=True)
         np.testing.assert_equal(dfe_res2, dme_res2, strict=True)
 
     def test_clear_dfes(self):
-        contig = stdpopsim.Contig.basic_contig(length=100)
+        contig = stdpokesim.Contig.basic_contig(length=100)
         contig.add_dme(np.array([[10, 30], [50, 100]]), self.example_dfe)
         assert len(contig.dme_list) > 0
         assert len(contig.interval_list) > 0
@@ -104,9 +104,9 @@ class TestContig(object):
         assert len(contig.interval_list) == 0
 
     def test_add_dfe(self):
-        contig = stdpopsim.Contig.basic_contig(length=100)
+        contig = stdpokesim.Contig.basic_contig(length=100)
         contig.add_dfe(np.array([[10, 30], [50, 100]]), self.example_dfe)
-        contig_dme = stdpopsim.Contig.basic_contig(length=100)
+        contig_dme = stdpokesim.Contig.basic_contig(length=100)
         contig_dme.add_dme(np.array([[10, 30], [50, 100]]), self.example_dfe)
         assert np.allclose(contig.interval_list, contig_dme.interval_list)
         assert contig.dme_list[0].id == contig_dme.dme_list[0].id
@@ -121,25 +121,25 @@ class TestContig(object):
                 assert dme_labels[k] == j
 
     def test_default_gc(self):
-        contig = stdpopsim.Contig.basic_contig(length=42)
+        contig = stdpokesim.Contig.basic_contig(length=42)
         assert contig.gene_conversion_fraction is None
         assert contig.gene_conversion_length is None
         assert contig.bacterial_recombination is False
 
     def test_gc_errors(self):
         # should not error
-        contig = stdpopsim.Contig.basic_contig(
+        contig = stdpokesim.Contig.basic_contig(
             length=100, bacterial_recombination=True, gene_conversion_length=14
         )
         assert contig.bacterial_recombination is True
-        contig = stdpopsim.Contig.basic_contig(
+        contig = stdpokesim.Contig.basic_contig(
             length=100, gene_conversion_fraction=1.0, gene_conversion_length=14
         )
         assert contig.gene_conversion_fraction == 1.0
         assert contig.gene_conversion_length == 14
         # can't set gc fraction for bacterial recomb
         with pytest.raises(ValueError, match="Cannot set.*bacterial recomb"):
-            _ = stdpopsim.Contig.basic_contig(
+            _ = stdpokesim.Contig.basic_contig(
                 length=100,
                 bacterial_recombination=True,
                 gene_conversion_fraction=0.4,
@@ -147,16 +147,16 @@ class TestContig(object):
             )
         # must set gc length for bacterial recomb
         with pytest.raises(ValueError, match="Must set.*bacterial recomb"):
-            _ = stdpopsim.Contig.basic_contig(length=100, bacterial_recombination=True)
+            _ = stdpokesim.Contig.basic_contig(length=100, bacterial_recombination=True)
         # must set gc length and fraction together otherwise
         with pytest.raises(ValueError, match="without setting"):
-            _ = stdpopsim.Contig.basic_contig(length=100, gene_conversion_fraction=0.4)
+            _ = stdpokesim.Contig.basic_contig(length=100, gene_conversion_fraction=0.4)
         with pytest.raises(ValueError, match="without setting"):
-            _ = stdpopsim.Contig.basic_contig(length=100, gene_conversion_length=14)
+            _ = stdpokesim.Contig.basic_contig(length=100, gene_conversion_length=14)
         # gc_frac must be between 0 and 1 (inclusive)
         for bad_frac in [-0.1, 1.1]:
             with pytest.raises(ValueError, match="must be between 0 and 1"):
-                _ = stdpopsim.Contig.basic_contig(
+                _ = stdpokesim.Contig.basic_contig(
                     length=100,
                     gene_conversion_fraction=bad_frac,
                     gene_conversion_length=14,
@@ -164,26 +164,26 @@ class TestContig(object):
         # gc_length must be at least 1
         for bad_len in [-0.1, -10]:
             with pytest.raises(ValueError, match="must be greater than 1"):
-                _ = stdpopsim.Contig.basic_contig(
+                _ = stdpokesim.Contig.basic_contig(
                     length=100,
                     gene_conversion_fraction=0.8,
                     gene_conversion_length=bad_len,
                 )
 
     def test_gc_length_error(self):
-        sp = stdpopsim.get_species("StrAga")
+        sp = stdpokesim.get_species("DitMut")
         with pytest.raises(ValueError, match="shorter than the gene conv"):
-            _ = sp.get_contig(length=100000)
+            _ = sp.get_contig(length=100)
 
     def test_default_dme(self):
-        contig = stdpopsim.Contig.basic_contig(length=100)
+        contig = stdpokesim.Contig.basic_contig(length=100)
         assert len(contig.dme_list) == 1
         assert len(contig.interval_list) == 1
         assert contig.dme_list[0].id == "neutral"
         assert np.all(contig.interval_list[0] == np.array([[0, contig.length]]))
 
     def test_add_dme_errors(self):
-        contig = stdpopsim.Contig.basic_contig(length=100)
+        contig = stdpokesim.Contig.basic_contig(length=100)
         # bad intervals
         with pytest.raises(ValueError):
             contig.add_dme(np.array([10, 20]), self.example_dfe)
@@ -191,11 +191,11 @@ class TestContig(object):
             contig.add_dme("abc", self.example_dfe)
 
     def test_dme_breakpoints(self):
-        contig = stdpopsim.Contig.basic_contig(length=100)
+        contig = stdpokesim.Contig.basic_contig(length=100)
         contig.clear_dmes()
-        mt = stdpopsim.MutationType()
+        mt = stdpokesim.MutationType()
         for j in range(3):
-            dme = stdpopsim.DFE(
+            dme = stdpokesim.DFE(
                 id=str(j),
                 description="test",
                 long_description="test test",
@@ -212,13 +212,13 @@ class TestContig(object):
 
     def test_add_dme(self):
         for clear in (True, False):
-            contig = stdpopsim.Contig.basic_contig(length=100)
+            contig = stdpokesim.Contig.basic_contig(length=100)
             if clear:
                 contig.clear_dmes()
             props = [0.3, 0.7]
-            mt = [stdpopsim.MutationType() for _ in props]
+            mt = [stdpokesim.MutationType() for _ in props]
             dmes = [
-                stdpopsim.DFE(
+                stdpokesim.DFE(
                     id=str(j),
                     description="test",
                     long_description="test test",
@@ -261,16 +261,16 @@ class TestContig(object):
             [[0, int(0.2 * L)]],
             ([0, int(0.2 * L)], [int(0.6 * L), L]),
         ):
-            contig = stdpopsim.Contig.basic_contig(length=L)
+            contig = stdpokesim.Contig.basic_contig(length=L)
             contig.add_dme(intervals=intervals, DME=self.example_dfe)
             np.testing.assert_array_equal(intervals, contig.interval_list[1])
         with pytest.raises(ValueError, match="must be a numpy array"):
-            stdpopsim.utils._check_intervals_validity([[0, 1]])
+            stdpokesim.utils._check_intervals_validity([[0, 1]])
 
     def test_is_neutral(self):
         for neutral in (True, False):
             for dist in ("f", "e"):
-                contig = stdpopsim.Contig.basic_contig(length=100)
+                contig = stdpokesim.Contig.basic_contig(length=100)
                 contig.clear_dmes()
                 props = [0.3, 0.7]
                 if neutral:
@@ -278,13 +278,13 @@ class TestContig(object):
                 else:
                     s = 0.1
                 mt = [
-                    stdpopsim.MutationType(
+                    stdpokesim.MutationType(
                         distribution_type=dist, distribution_args=[s]
                     )
                     for _ in props
                 ]
                 dmes = [
-                    stdpopsim.DFE(
+                    stdpokesim.DFE(
                         id=str(j),
                         description="test",
                         long_description="test test",
@@ -302,7 +302,7 @@ class TestContig(object):
                 assert contig.is_neutral is (neutral and dist == "f")
 
     def test_chromosome_segment(self):
-        species = stdpopsim.get_species("AnaPla")
+        species = stdpokesim.get_species("BulSem")
         chrom = species.genome.chromosomes[1]
         length = chrom.length
         for interval in [(0, 1341), (5020, 12850), (4249, length), (0, length)]:
@@ -317,14 +317,14 @@ class TestContig(object):
     def test_not_simulated_outside_region(self):
         # test that when left, right are specified
         # we legit don't simulate anything outside that region
-        species = stdpopsim.get_species("AraTha")
-        model = stdpopsim.PiecewiseConstantSize(100)
+        species = stdpokesim.get_species("BulSem")
+        model = stdpokesim.PiecewiseConstantSize(100)
         samples = {"pop_0": 50}
 
         left, right = 100000, 900000
         contig = species.get_contig("1", left=left, right=right)
 
-        engine = stdpopsim.get_engine("msprime")
+        engine = stdpokesim.get_engine("msprime")
         ts = engine.simulate(
             model,
             contig,
@@ -348,8 +348,8 @@ class TestContig(object):
         chr_id = "chr2"
         left = 1000001
         right = 3000000
-        species = stdpopsim.get_species("HomSap")
-        genmap = "HapMapII_GRCh38"
+        species = stdpokesim.get_species("PikVol")
+        genmap = "ViridianLD_PikVol1"
         contig = species.get_contig(chr_id, left=left, right=right, genetic_map=genmap)
         chrom = species.get_contig(chr_id, genetic_map=genmap)
         assert contig.recombination_map.get_rate(
@@ -377,7 +377,7 @@ class TestContig(object):
             (left + offset, left + 2 * offset),
             (right - offset, right),
         ]
-        species = stdpopsim.get_species("HomSap")
+        species = stdpokesim.get_species("PikVol")
         contig_inclusion = species.get_contig(
             chromosome=chr_id,
             left=left,
@@ -401,7 +401,7 @@ class TestContig(object):
 
     def test_generic_contig_origin(self):
         length = 42
-        contig = stdpopsim.Contig.basic_contig(length=length)
+        contig = stdpokesim.Contig.basic_contig(length=length)
         chromosome, left, right = contig.coordinates
         assert chromosome is None
         assert left == 0
@@ -410,7 +410,7 @@ class TestContig(object):
 
     def test_add_single_site_coordinate_system(self):
         chrom = "chr2"
-        species = stdpopsim.get_species("HomSap")
+        species = stdpokesim.get_species("PikVol")
         interval = [100000, 200000]
         original_sweep_coord = 100100
         bad_sweep_coord = original_sweep_coord - interval[0]
@@ -429,11 +429,11 @@ class TestContig(object):
             )
 
     def test_original_coordinates(self):
-        species = stdpopsim.get_species("AnaPla")
+        species = stdpokesim.get_species("BulSem")
         contig = species.get_contig("2", left=10000, right=392342)
         c, x, y = contig.coordinates
         with pytest.warns(
-            stdpopsim.DeprecatedFeatureWarning, match="no longer shifted"
+            stdpokesim.DeprecatedFeatureWarning, match="no longer shifted"
         ):
             oc, ox, oy = contig.original_coordinates
         assert c == oc
@@ -442,7 +442,7 @@ class TestContig(object):
 
     def test_add_dme_coordinate_system(self):
         chrom = "chr2"
-        species = stdpopsim.get_species("HomSap")
+        species = stdpokesim.get_species("PikVol")
         contig_interval = [200000, 300000]
         original_dme_interval = np.array([[190000, 210000], [290000, 310000]])
         bad_dme_interval = np.array([[0, 10000], [90000, 100000]])
@@ -464,7 +464,7 @@ class TestContig(object):
 
     def test_dme_breakpoints_coordinate_system(self):
         chrom = "chr2"
-        species = stdpopsim.get_species("HomSap")
+        species = stdpokesim.get_species("PikVol")
         contig_interval = [200000, 300000]
         dme_interval = [[190000, 210000], [290000, 310000]]
         contig = species.get_contig(
@@ -479,16 +479,16 @@ class TestContig(object):
             assert x == y
 
         with pytest.warns(
-            stdpopsim.DeprecatedFeatureWarning, match="relative_coordinates argument"
+            stdpokesim.DeprecatedFeatureWarning, match="relative_coordinates argument"
         ):
             ob, _ = contig.dme_breakpoints(relative_coordinates=True)
         for x, y in zip(breakpoints, ob):
             assert x == y
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.DeprecatedFeatureWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.DeprecatedFeatureWarning")
     def test_chromosome_segment_fails_with_length_multiplier(self):
         chrom = "chr2"
-        species = stdpopsim.get_species("HomSap")
+        species = stdpokesim.get_species("PikVol")
         with pytest.raises(ValueError, match="specifying left or right"):
             species.get_contig(
                 chrom,
@@ -498,7 +498,7 @@ class TestContig(object):
             )
 
     def test_no_chromosome_segment_with_generic_contig(self):
-        species = stdpopsim.get_species("HomSap")
+        species = stdpokesim.get_species("PikVol")
         interval = [200000, 300000]
         with pytest.raises(ValueError, match="coordinates with generic contig"):
             species.get_contig(
@@ -508,7 +508,7 @@ class TestContig(object):
 
     def test_chromosome_segment_exceeds_length(self):
         chr_id = "chr22"
-        species = stdpopsim.get_species("HomSap")
+        species = stdpokesim.get_species("PikVol")
         for interval in [[50e6, 80e6], [80e6, 100e6], [-1, 10e6]]:
             with pytest.raises(ValueError, match="the length of"):
                 species.get_contig(
@@ -518,41 +518,41 @@ class TestContig(object):
                 )
 
     def test_basic_contig_is_diploid(self):
-        contig = stdpopsim.Contig.basic_contig(length=1000)
+        contig = stdpokesim.Contig.basic_contig(length=1000)
         assert contig.ploidy == 2
 
     def test_species_property_default(self):
-        contig = stdpopsim.Contig.basic_contig(length=1000)
+        contig = stdpokesim.Contig.basic_contig(length=1000)
         assert contig.species.separate_sexes is False
 
     def test_species_property(self):
-        species = stdpopsim.get_species("AnaPla")
+        species = stdpokesim.get_species("BulSem")
         contig = species.get_contig("chr2")
         assert contig.species == species
 
 
 class TestGeneConversion(object):
     def test_mean_gene_conversion(self):
-        dro_mel = stdpopsim.get_species("DroMel")
-        contig = dro_mel.get_contig(length=1000, use_species_gene_conversion=False)
+        pik_vol = stdpokesim.get_species("PikVol")
+        contig = pik_vol.get_contig(length=1000, use_species_gene_conversion=False)
         assert contig.gene_conversion_fraction is None
         assert contig.gene_conversion_length is None
-        contig = dro_mel.get_contig(length=1000, use_species_gene_conversion=True)
-        mean_gc = dro_mel.genome.mean_gene_conversion_fraction
+        contig = pik_vol.get_contig(length=1000, use_species_gene_conversion=True)
+        mean_gc = pik_vol.genome.mean_gene_conversion_fraction
         assert np.isclose(mean_gc, contig.gene_conversion_fraction)
 
     def test_no_mean_gene_conversion(self):
-        # this will need to be changed if we add GC rates to AnaPla
-        ana_pla = stdpopsim.get_species("AnaPla")
-        contig = ana_pla.get_contig(length=1000, use_species_gene_conversion=True)
-        mean_gc = ana_pla.genome.mean_gene_conversion_fraction
+        # this will need to be changed if we add GC rates to SquTes
+        squ_tes = stdpokesim.get_species("SquTes")
+        contig = squ_tes.get_contig(length=1000, use_species_gene_conversion=True)
+        mean_gc = squ_tes.genome.mean_gene_conversion_fraction
         assert mean_gc == 0.0
         assert contig.gene_conversion_fraction is None
 
     def test_modifiying_gene_conversion(self):
-        esc_col = stdpopsim.get_species("EscCol")
-        assert esc_col.genome.mean_gene_conversion_fraction == 0
-        contig = esc_col.get_contig(chromosome="Chromosome")
+        dit_mut = stdpokesim.get_species("DitMut")
+        assert dit_mut.genome.mean_gene_conversion_fraction == 0
+        contig = dit_mut.get_contig(chromosome="1")
         assert contig.bacterial_recombination is True
         assert contig.gene_conversion_fraction is None
         assert contig.gene_conversion_length > 0
@@ -564,14 +564,12 @@ class TestGeneConversion(object):
         assert contig.gene_conversion_length == 1
 
     def test_use_species_gene_conversion_errors(self):
-        esc_col = stdpopsim.get_species("EscCol")
+        dit_mut = stdpokesim.get_species("DitMut")
         with pytest.raises(ValueError, match="with bacterial recombination"):
-            _ = esc_col.get_contig(
-                chromosome="Chromosome", use_species_gene_conversion=True
-            )
+            _ = dit_mut.get_contig(chromosome="1", use_species_gene_conversion=True)
 
     def test_use_species_gene_conversion_unnamed_contig_undefined_gc(self):
-        species = stdpopsim.get_species("AnaPla")
+        species = stdpokesim.get_species("SquTes")
         contig = species.get_contig("1")
         assert contig.gene_conversion_fraction is None
         assert contig.gene_conversion_length is None
@@ -582,7 +580,7 @@ class TestGeneConversion(object):
         assert contig.bacterial_recombination is False
 
     def test_get_species_contig_rates(self):
-        species = stdpopsim.get_species("AnaPla")
+        species = stdpokesim.get_species("SquTes")
         chrom = species.genome.chromosomes[0]
         gc_frac = 0.7
         gc_len = 123
@@ -604,10 +602,10 @@ class TestGeneConversion(object):
         assert np.isclose(
             contig.recombination_map.mean_rate, chrom.recombination_rate / (1 - gc_frac)
         )
-        species = stdpopsim.get_species("HomSap")
+        species = stdpokesim.get_species("PikVol")
         with pytest.raises(
             ValueError, match="Cannot use recombination rate with genetic map"
         ):
             _ = species.get_contig(
-                "chr22", genetic_map="HapMapII_GRCh38", recombination_rate=1e-8
+                "chr22", genetic_map="ViridianLD_PikVol1", recombination_rate=1e-8
             )

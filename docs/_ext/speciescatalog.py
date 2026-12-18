@@ -22,8 +22,10 @@ from docutils import nodes
 from sphinx.util.docutils import SphinxDirective
 from sphinx.util import logging
 
-import stdpopsim
+import stdpokesim
 import os
+
+from maintenance import pokedex
 
 logger = logging.getLogger(__name__)
 
@@ -87,6 +89,30 @@ class SpeciesCatalogDirective(SphinxDirective):
 
         return field_list
 
+    def species_sprite(self, species):
+        """
+        A small picture of the species. The picture is not part of this
+        repository: the page loads the sprite of the generation in which
+        the species was introduced from Pokemon Database, and links to and
+        credits its source.
+        """
+        p = pokedex.BY_ID[species.id]
+        games = p.gen.games.replace(",", "").replace("_", " ")
+        games = games.replace(" and ", " & ")
+        figure = nodes.figure(classes=["pokesprite"])
+        link = nodes.reference(refuri=p.page_url)
+        link += nodes.image(uri=p.sprite_url, alt=f"{p.name} sprite")
+        figure += link
+        caption = nodes.caption()
+        caption += nodes.Text(
+            f"#{p.dex:04d} {p.name}, generation {p.gen.numeral} ({games}). "
+            "Sprite from "
+        )
+        caption += nodes.reference(text="Pokémon Database", refuri=p.page_url)
+        caption += nodes.Text("; © Nintendo/Game Freak.")
+        figure += caption
+        return figure
+
     def species_summary(self, species):
         data = [
             ("ID", species.id, None),
@@ -98,7 +124,7 @@ class SpeciesCatalogDirective(SphinxDirective):
                 [
                     citation
                     for citation in species.citations
-                    if stdpopsim.CiteReason.GEN_TIME in citation.reasons
+                    if stdpokesim.CiteReason.GEN_TIME in citation.reasons
                 ],
             ),
             ("Ploidy", species.ploidy, None),
@@ -109,7 +135,7 @@ class SpeciesCatalogDirective(SphinxDirective):
                 [
                     citation
                     for citation in species.citations
-                    if stdpopsim.CiteReason.POP_SIZE in citation.reasons
+                    if stdpokesim.CiteReason.POP_SIZE in citation.reasons
                 ],
             ),
         ]
@@ -530,11 +556,6 @@ class SpeciesCatalogDirective(SphinxDirective):
         section += nodes.title(text=dfe.id)
         section += nodes.paragraph(text=dfe.description)
         section += nodes.paragraph(text=dfe.long_description)
-        if dfe.qc_dfe is None:
-            msg = "This DFE has not undergone QC."
-            field = nodes.warning()
-            field += nodes.paragraph(text=msg)
-            section += field
         section += nodes.rubric(text="Citations")
         section += self.citation_list(dfe)
         section += nodes.rubric(text="DFE parameters")
@@ -712,11 +733,12 @@ class SpeciesCatalogDirective(SphinxDirective):
 
     def run(self):
         # species:
-        species = stdpopsim.get_species(self.arguments[0])
+        species = stdpokesim.get_species(self.arguments[0])
         sid = f"sec_catalog_{species.id}"
         species_target = self.get_target(sid.lower())
         section = nodes.section(ids=[sid], names=[sid])
         section += nodes.title(text=species.name)
+        section += self.species_sprite(species)
         section += self.species_summary(species)
         # genomes:
         genome_section = nodes.section(ids=[f"sec_catalog_{species.id}_genome"])
@@ -729,7 +751,7 @@ class SpeciesCatalogDirective(SphinxDirective):
                     [
                         citation
                         for citation in species.genome.citations
-                        if stdpopsim.CiteReason.ASSEMBLY in citation.reasons
+                        if stdpokesim.CiteReason.ASSEMBLY in citation.reasons
                     ],
                 )
             ]

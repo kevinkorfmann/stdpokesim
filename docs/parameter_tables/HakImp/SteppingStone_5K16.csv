@@ -1,0 +1,19 @@
+Population size,"5,000",Route1 pop. size
+Population size,"5,000",Route2 pop. size
+Population size,"5,000",Route3 pop. size
+Population size,"5,000",Route4 pop. size
+Population size,"5,000",Route5 pop. size
+Migration rate (per gen.),0.00044,Route1-Route2 migration rate
+Migration rate (per gen.),0.00044,Route2-Route3 migration rate
+Migration rate (per gen.),0.00044,Route3-Route4 migration rate
+Migration rate (per gen.),0.00044,Route4-Route5 migration rate
+Epoch Time (gen.),"8,253",Route2 splits from Route1
+Epoch Time (gen.),"8,253",Route3 splits from Route1
+Epoch Time (gen.),"8,253",Route4 splits from Route1
+Epoch Time (gen.),"8,253",Route5 splits from Route1
+Migration rate (per gen.),0,"Route1-Route2 migration rate before 8,253 gen. ago"
+Migration rate (per gen.),0,"Route2-Route3 migration rate before 8,253 gen. ago"
+Migration rate (per gen.),0,"Route3-Route4 migration rate before 8,253 gen. ago"
+Migration rate (per gen.),0,"Route4-Route5 migration rate before 8,253 gen. ago"
+Population size,"25,000","Route1 pop. size before 8,253 gen. ago"
+Generation time (yrs.),74.0,Generation time

@@ -4,7 +4,7 @@ Test python package versioning
 
 from packaging.version import Version
 
-from stdpopsim import _version
+from stdpokesim import _version
 
 
 class TestPythonVersion:

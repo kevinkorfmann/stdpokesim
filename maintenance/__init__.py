@@ -1,7 +1,3 @@
 """
-Code used for internal maintenance tasks.
+Code used for internal maintenance tasks: generating the catalog.
 """
-
-from .ensembl import *  # noqa
-from .ncbi import *  # noqa
-from .annotation_maint import *  # noqa

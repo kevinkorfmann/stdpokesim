@@ -16,8 +16,8 @@ import pytest
 import tskit
 import msprime
 
-import stdpopsim
-import stdpopsim.cli
+import stdpokesim
+import stdpokesim.cli
 from .test_cli import capture_output
 
 slim_path = os.environ.get("SLIM", "slim")
@@ -25,7 +25,7 @@ slim_path = os.environ.get("SLIM", "slim")
 
 def count_mut_types(ts):
     selection_coeffs = [
-        stdpopsim.selection_coeff_from_mutation(ts, mut) for mut in ts.mutations()
+        stdpokesim.selection_coeff_from_mutation(ts, mut) for mut in ts.mutations()
     ]
     num_neutral = sum([s == 0 for s in selection_coeffs])
     return [num_neutral, abs(len(selection_coeffs) - num_neutral)]
@@ -33,10 +33,10 @@ def count_mut_types(ts):
 
 class TestAPI:
     def test_bad_params(self):
-        engine = stdpopsim.get_engine("slim")
-        species = stdpopsim.get_species("HomSap")
+        engine = stdpokesim.get_engine("slim")
+        species = stdpokesim.get_species("PikVol")
         contig = species.get_contig("chr1")
-        model = stdpopsim.PiecewiseConstantSize(species.population_size)
+        model = stdpokesim.PiecewiseConstantSize(species.population_size)
         samples = {"pop_0": 5}
 
         for scaling_factor in (0, -1, -1e-6):
@@ -60,10 +60,10 @@ class TestAPI:
                 )
 
     def test_bad_samples(self):
-        engine = stdpopsim.get_engine("slim")
-        species = stdpopsim.get_species("HomSap")
+        engine = stdpokesim.get_engine("slim")
+        species = stdpokesim.get_species("PikVol")
         contig = species.get_contig("chr1")
-        model = stdpopsim.PiecewiseConstantSize(species.population_size)
+        model = stdpokesim.PiecewiseConstantSize(species.population_size)
         samples = [1, 2, ["foo"]]
         with pytest.raises(ValueError, match="Samples must be a dict"):
             engine.simulate(
@@ -94,16 +94,16 @@ class TestAPI:
                 dry_run=True,
             )
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.filterwarnings(
         "ignore:.*model has mutation rate.*but this simulation used.*"
     )
     def test_script_generation(self):
-        engine = stdpopsim.get_engine("slim")
-        species = stdpopsim.get_species("HomSap")
+        engine = stdpokesim.get_engine("slim")
+        species = stdpokesim.get_species("PikVol")
         contig = species.get_contig("chr1")
 
-        model = stdpopsim.PiecewiseConstantSize(species.population_size)
+        model = stdpokesim.PiecewiseConstantSize(species.population_size)
         samples = {"pop_0": 5}
         out, _ = capture_output(
             engine.simulate,
@@ -114,16 +114,11 @@ class TestAPI:
         )
         assert "community.registerLateEvent" in out
 
-        model = species.get_demographic_model("AncientEurasia_9K19")
-        samples = {
-            "Mbuti": 5,
-            "LBK": 10,
-            "Sardinian": 15,
-            "Loschbour": 20,
-            "MA1": 25,
-            "Han": 30,
-            "UstIshim": 35,
-        }
+        # A model with ancient samples.
+        model = stdpokesim.get_species("KabDom").get_demographic_model(
+            "DomeFossil_2O96"
+        )
+        samples = {"Revived": 5, "Ancient": 10}
         out, _ = capture_output(
             engine.simulate,
             demographic_model=model,
@@ -133,8 +128,8 @@ class TestAPI:
         )
         assert "community.registerLateEvent" in out
 
-        model = species.get_demographic_model("AmericanAdmixture_4B18")
-        samples = {"AFR": 10, "EUR": 10, "ASIA": 10}
+        model = species.get_demographic_model("VermilionAdmixture_4O96")
+        samples = {"Viridian": 10, "PowerPlant": 10, "Pallet": 10}
         out, _ = capture_output(
             engine.simulate,
             demographic_model=model,
@@ -146,10 +141,10 @@ class TestAPI:
 
     @pytest.mark.filterwarnings("ignore: Genetic map.*is longer than chromosome length")
     def test_recombination_map(self):
-        engine = stdpopsim.get_engine("slim")
-        species = stdpopsim.get_species("HomSap")
-        contig = species.get_contig("chr21", genetic_map="HapMapII_GRCh37")
-        model = stdpopsim.PiecewiseConstantSize(100)
+        engine = stdpokesim.get_engine("slim")
+        species = stdpokesim.get_species("PikVol")
+        contig = species.get_contig("chr21", genetic_map="OakCrosses_PikVol1")
+        model = stdpokesim.PiecewiseConstantSize(100)
         samples = {"pop_0": 5}
         engine.simulate(
             demographic_model=model,
@@ -158,12 +153,12 @@ class TestAPI:
             slim_burn_in=0.1,
         )
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_simulate(self):
-        engine = stdpopsim.get_engine("slim")
-        species = stdpopsim.get_species("AraTha")
+        engine = stdpokesim.get_engine("slim")
+        species = stdpokesim.get_species("BulSem")
         contig = species.get_contig(length=26976)
-        model = stdpopsim.PiecewiseConstantSize(species.population_size)
+        model = stdpokesim.PiecewiseConstantSize(species.population_size)
         samples = {"pop_0": 5}
         ts = engine.simulate(
             demographic_model=model,
@@ -175,12 +170,12 @@ class TestAPI:
         assert ts.num_samples == 10
         assert all(tree.num_roots <= 1 for tree in ts.trees(root_threshold=2))
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_simulate_verbosity(self):
-        engine = stdpopsim.get_engine("slim")
-        species = stdpopsim.get_species("AraTha")
+        engine = stdpokesim.get_engine("slim")
+        species = stdpokesim.get_species("BulSem")
         contig = species.get_contig(length=26976)
-        model = stdpopsim.PiecewiseConstantSize(species.population_size)
+        model = stdpokesim.PiecewiseConstantSize(species.population_size)
         samples = {"pop_0": 5}
         for v in [0, 1, 2, 3]:
             ts = engine.simulate(
@@ -194,29 +189,29 @@ class TestAPI:
             assert ts.num_samples == 10
             assert all(tree.num_roots <= 1 for tree in ts.trees(root_threshold=2))
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
-    @pytest.mark.filterwarnings("ignore::stdpopsim.DeprecatedFeatureWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.DeprecatedFeatureWarning")
     @pytest.mark.filterwarnings(
         "ignore:.*model has mutation rate.*but this simulation used.*"
     )
     def test_recap_and_rescale(self):
-        engine = stdpopsim.get_engine("slim")
-        species = stdpopsim.get_species("HomSap")
-        model = species.get_demographic_model("OutOfAfrica_3G09")
+        engine = stdpokesim.get_engine("slim")
+        species = stdpokesim.get_species("PikVol")
+        model = species.get_demographic_model("OutOfViridian_3O96")
         samples_deprecated = model.get_samples(10, 10, 10)
-        samples_dict = {"YRI": 5, "CEU": 5, "CHB": 5}
+        samples_dict = {"Viridian": 5, "PowerPlant": 5, "Pallet": 5}
         for samples in [samples_deprecated, samples_dict]:
             for proportion, seed in zip((0, 1), (1234, 2345)):
                 contig = species.get_contig(length=50818)
                 # need selected mutations so that SLiM produces some
                 contig.add_dme(
                     intervals=np.array([[0, contig.length / 2]], dtype="int"),
-                    DME=stdpopsim.DFE(
+                    DME=stdpokesim.DFE(
                         id="test",
                         description="test",
                         long_description="test",
                         mutation_types=[
-                            stdpopsim.MutationType(
+                            stdpokesim.MutationType(
                                 distribution_type="n",
                                 distribution_args=[0, 0.01],
                             )
@@ -263,7 +258,7 @@ class TestAPI:
                 assert tables1.edges == tables2.edges
                 assert tables1.mutations == tables2.mutations
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.usefixtures("tmp_path")
     def test_recap_and_rescale_on_external_slim_run(self, tmp_path):
         # _SLiMEngine.simulate() adds metadata after SLiM is run.  If we
@@ -272,10 +267,10 @@ class TestAPI:
         # still runs in this case.
         treefile = tmp_path / "foo.trees"
         scriptfile = tmp_path / "slim.script"
-        engine = stdpopsim.get_engine("slim")
-        species = stdpopsim.get_species("HomSap")
+        engine = stdpokesim.get_engine("slim")
+        species = stdpokesim.get_species("PikVol")
         contig = species.get_contig(length=2489564)
-        model = stdpopsim.PiecewiseConstantSize(species.population_size)
+        model = stdpokesim.PiecewiseConstantSize(species.population_size)
         samples = {"pop_0": 5}
         seed = 1024
         out, _ = capture_output(
@@ -326,10 +321,10 @@ class TestAPI:
         # is actually the value recorded in metadata (whether it is or
         # differs by 1 or 2 depends on the stages in which the simulation
         # is set up and written out; see pyslim:#308
-        engine = stdpopsim.get_engine("slim")
-        species = stdpopsim.get_species("AnaPla")
+        engine = stdpokesim.get_engine("slim")
+        species = stdpokesim.get_species("BulSem")
         contig = species.get_contig(length=1e3)
-        model = stdpopsim.PiecewiseConstantSize(100)
+        model = stdpokesim.PiecewiseConstantSize(100)
         samples = {"pop_0": 10}
         ts = engine.simulate(
             demographic_model=model,
@@ -346,23 +341,23 @@ class TestAPI:
         )
 
     def test_assert_version_bounds(self):
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         with mock.patch(
-            "stdpopsim.slim_engine._SLiMEngine.get_version", return_value="3.4"
+            "stdpokesim.slim_engine._SLiMEngine.get_version", return_value="3.4"
         ):
             with pytest.raises(RuntimeError):
                 engine._assert_version_bounds("3.5", None, engine.slim_path())
             with pytest.raises(RuntimeError):
                 engine._assert_version_bounds("4.0", None, None)
         with mock.patch(
-            "stdpopsim.slim_engine._SLiMEngine.get_version", return_value="5.0"
+            "stdpokesim.slim_engine._SLiMEngine.get_version", return_value="5.0"
         ):
             with pytest.raises(RuntimeError):
                 engine._assert_version_bounds(None, "5.0", engine.slim_path())
             with pytest.raises(RuntimeError):
                 engine._assert_version_bounds(None, "5.0", None)
         with mock.patch(
-            "stdpopsim.slim_engine._SLiMEngine.get_version", return_value="4.0"
+            "stdpokesim.slim_engine._SLiMEngine.get_version", return_value="4.0"
         ):
             engine._assert_version_bounds("3.5", None, engine.slim_path())
             engine._assert_version_bounds("3.6", None, None)
@@ -376,10 +371,10 @@ class TestAPI:
         # these have been converted to nucleotides. When it's possible to set
         # the stacking policy to "l" in SLiMMutationModel, this test will break
         # and can be removed.
-        engine = stdpopsim.get_engine("slim")
-        species = stdpopsim.get_species("HomSap")
+        engine = stdpokesim.get_engine("slim")
+        species = stdpokesim.get_species("PikVol")
         contig = species.get_contig(length=10)
-        model = stdpopsim.PiecewiseConstantSize(100)
+        model = stdpokesim.PiecewiseConstantSize(100)
         samples = {"pop_0": 5}
         contig.mutation_rate = 1e-2
         while True:
@@ -395,26 +390,26 @@ class TestAPI:
                 break
         count_mut_types(ts)
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_allele_codes(self):
-        engine = stdpopsim.get_engine("slim")
-        species = stdpopsim.get_species("AraTha")
+        engine = stdpokesim.get_engine("slim")
+        species = stdpokesim.get_species("BulSem")
         contig = species.get_contig("5", left=0, right=100000)
         contig.add_dme(
             intervals=[[0, contig.length // 2]],
-            DME=stdpopsim.DFE(
+            DME=stdpokesim.DFE(
                 id="test",
                 description="test",
                 long_description="test",
                 mutation_types=[
-                    stdpopsim.MutationType(
+                    stdpokesim.MutationType(
                         distribution_type="n",
                         distribution_args=[0, 0.01],
                     )
                 ],
             ),
         )
-        model = stdpopsim.PiecewiseConstantSize(species.population_size)
+        model = stdpokesim.PiecewiseConstantSize(species.population_size)
         samples = {"pop_0": 5}
         # nucleotides
         ts = engine.simulate(
@@ -443,21 +438,22 @@ class TestAPI:
 class TestCLI:
     def docmd(self, _cmd):
         cmd = (f"-q -e slim --slim-burn-in 0 {_cmd} -l 0.001 -c chr1 -s 1234").split()
-        return capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+        return capture_output(stdpokesim.cli.stdpokesim_main, cmd)
 
     def test_script_generation(self):
-        out, _ = self.docmd("--slim-script HomSap pop_0:5")
+        out, _ = self.docmd("--slim-script PikVol pop_0:5")
         assert "community.registerLateEvent" in out
 
-        # msprime.MassMigration demographic events, with proportion<1.0
-        # low level migration
-        out, _ = self.docmd("--slim-script HomSap -d AncientEurasia_9K19 Mbuti:5")
+        # ancient samples
+        out, _ = self.docmd("--slim-script KabDom -d DomeFossil_2O96 Ancient:5")
         assert "community.registerLateEvent" in out
         # simultaneous mass migrations, with proportions summing to 1.0
-        out, _ = self.docmd("--slim-script HomSap -d AmericanAdmixture_4B18 AFR:5")
+        out, _ = self.docmd(
+            "--slim-script PikVol -d VermilionAdmixture_4O96 Viridian:5"
+        )
         assert "community.registerLateEvent" in out
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.filterwarnings("ignore:.*has only.*individuals alive")
     @pytest.mark.usefixtures("tmp_path")
     def test_simulate(self, tmp_path):
@@ -465,7 +461,7 @@ class TestCLI:
         slim_path = os.environ.get("SLIM", "slim")
         fname = tmp_path / "sim1.trees"
         self.docmd(
-            f"--slim-scaling-factor 20 --slim-path {slim_path} HomSap "
+            f"--slim-scaling-factor 20 --slim-path {slim_path} PikVol "
             f"pop_0:5 -o {fname}"
         )
         ts = tskit.load(fname)
@@ -478,7 +474,7 @@ class TestCLI:
             os.environ["SLIM"] = saved_slim_env
 
         fname = tmp_path / "sim2.trees"
-        self.docmd(f"--slim-scaling-factor 20 HomSap pop_0:5 -o {fname}")
+        self.docmd(f"--slim-scaling-factor 20 PikVol pop_0:5 -o {fname}")
         ts = tskit.load(fname)
         assert ts.num_samples == 10
 
@@ -486,10 +482,10 @@ class TestCLI:
         fname = tmp_path / "sim3.trees"
         cmd = (
             "-q -e slim --slim-scaling-factor 20 --slim-burn-in 0 "
-            f"HomSap -o {fname} -l 0.001 -c chr1 -s 1234 "
-            "-d OutOfAfrica_3G09 YRI:0 CEU:0 CHB:4"
+            f"PikVol -o {fname} -l 0.001 -c chr1 -s 1234 "
+            "-d OutOfViridian_3O96 Viridian:0 PowerPlant:0 Pallet:4"
         ).split()
-        capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+        capture_output(stdpokesim.cli.stdpokesim_main, cmd)
         ts = tskit.load(fname)
         assert ts.num_populations == 3
         observed_counts = [0, 0, 0]
@@ -506,75 +502,75 @@ class TestCLI:
         assert n_mut_types[0] > 0
         assert n_mut_types[1] > 0
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.usefixtures("tmp_path")
     def test_dfe_no_demography(self, tmp_path):
         fname = tmp_path / "sim1.trees"
         cmd = (
             f"-q -e slim --slim-scaling-factor 20 --slim-path {slim_path} "
-            f"HomSap -c chr22 -l 0.02 -o {fname} --dfe Gamma_K17 -s 24 "
+            f"PikVol -c chr22 -l 0.02 -o {fname} --dfe Gamma_O96 -s 24 "
             f"pop_0:5"
         ).split()
-        capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+        capture_output(stdpokesim.cli.stdpokesim_main, cmd)
         ts = tskit.load(fname)
         self.verify_slim_sim(ts, num_samples=10)
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.usefixtures("tmp_path")
     def test_dfe_no_interval(self, tmp_path):
         fname = tmp_path / "sim1.trees"
         cmd = (
             f"-q -e slim --slim-scaling-factor 20 --slim-path {slim_path} "
-            f"HomSap -c chr22 -l 0.01 -o {fname} --dfe Gamma_K17 -s 984 "
+            f"PikVol -c chr22 -l 0.01 -o {fname} --dfe Gamma_O96 -s 984 "
             f"pop_0:5"
         ).split()
-        capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+        capture_output(stdpokesim.cli.stdpokesim_main, cmd)
         ts = tskit.load(fname)
         self.verify_slim_sim(ts, num_samples=10)
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.usefixtures("tmp_path")
     def test_dfe_interval(self, tmp_path):
         fname = tmp_path / "sim1.trees"
         cmd = (
             f"-q -e slim --slim-scaling-factor 20 --slim-path {slim_path} "
-            f"HomSap -c chr22 -l 0.01 -o {fname} --dfe Gamma_K17 -s 984 "
+            f"PikVol -c chr22 -l 0.01 -o {fname} --dfe Gamma_O96 -s 984 "
             f"--dfe-interval 1000,100000 pop_0:5"
         ).split()
-        capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+        capture_output(stdpokesim.cli.stdpokesim_main, cmd)
         ts = tskit.load(fname)
         self.verify_slim_sim(ts, num_samples=10)
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.filterwarnings("ignore:.*has only.*individuals alive")
     @pytest.mark.usefixtures("tmp_path")
     def test_dfe_demography(self, tmp_path):
         fname = tmp_path / "sim1.trees"
         cmd = (
             f"-q -e slim --slim-scaling-factor 20 --slim-path {slim_path} "
-            f"HomSap -c chr22 -l 0.01 -o {fname} "
-            "-d OutOfAfrica_3G09 --dfe Gamma_K17 -s 148 "
-            "--dfe-interval 1000,100000 YRI:5"
+            f"PikVol -c chr22 -l 0.01 -o {fname} "
+            "-d OutOfViridian_3O96 --dfe Gamma_O96 -s 148 "
+            "--dfe-interval 1000,100000 Viridian:5"
         ).split()
-        capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+        capture_output(stdpokesim.cli.stdpokesim_main, cmd)
         ts = tskit.load(fname)
         self.verify_slim_sim(ts, num_samples=10)
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.usefixtures("tmp_path")
     def test_dfe_annotation(self, tmp_path):
         fname = tmp_path / "sim1.trees"
         cmd = (
             f"-q -e slim --slim-scaling-factor 20 --slim-path {slim_path} "
-            f"HomSap -c chr22 -o {fname} --dfe Gamma_K17 -s 913 "
-            "--dfe-annotation ensembl_havana_104_CDS pop_0:5"
+            f"PikVol -c chr22 -o {fname} --dfe Gamma_O96 -s 913 "
+            "--dfe-annotation pokedex_1_CDS pop_0:5"
         ).split()
-        capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+        capture_output(stdpokesim.cli.stdpokesim_main, cmd)
         ts = tskit.load(fname)
         self.verify_slim_sim(ts, num_samples=10)
 
     # tmp_path is a pytest fixture
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_dfe_bed_file(self, tmp_path):
         lines = [
             "\t".join(["chr22", "100000", "145000"]),
@@ -587,34 +583,34 @@ class TestCLI:
         fname = tmp_path / "sim.trees"
         cmd = (
             f"-q -e slim --slim-scaling-factor 20 --slim-path {slim_path} "
-            f"HomSap -c chr22 -s 1234 -l 0.01 -o {fname} --dfe Gamma_K17 -s 183 "
+            f"PikVol -c chr22 -s 1234 -l 0.01 -o {fname} --dfe Gamma_O96 -s 183 "
             f"--dfe-bed-file {tmp_path / 'ex.bed'} pop_0:5"
         ).split()
-        capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+        capture_output(stdpokesim.cli.stdpokesim_main, cmd)
         ts = tskit.load(fname)
         self.verify_slim_sim(ts, num_samples=10)
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.usefixtures("tmp_path")
     def test_chromosomal_segment(self, tmp_path):
         fname = tmp_path / "sim1.trees"
         left = 101024
         right = 200111
-        sp = "HomSap"
+        sp = "PikVol"
         chrom = "chr22"
         cmd = (
             f"-q -e slim --slim-scaling-factor 20 --slim-path {slim_path} "
             f"{sp} -c {chrom} --left {left} --right {right} -o {fname} "
-            f"--dfe Gamma_K17 -s 24 pop_0:5"
+            f"--dfe Gamma_O96 -s 24 pop_0:5"
         ).split()
-        capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+        capture_output(stdpokesim.cli.stdpokesim_main, cmd)
         ts = tskit.load(fname)
-        species = stdpopsim.get_species(sp)
+        species = stdpokesim.get_species(sp)
         contig = species.get_contig(chrom)
         assert ts.sequence_length == contig.length
         self.verify_slim_sim(ts, num_samples=10)
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.usefixtures("tmp_path")
     def test_chromosomal_segment_with_dfe_interval(self, tmp_path):
         fname = tmp_path / "sim1.trees"
@@ -622,26 +618,26 @@ class TestCLI:
         right = 200111
         dfe_left = left - 5000
         dfe_right = left + 90000
-        sp = "HomSap"
+        sp = "PikVol"
         chrom = "chr21"
         cmd = (
             f"-q -e slim --slim-scaling-factor 20 --slim-path {slim_path} "
             f"{sp} -c {chrom} --left {left} --right {right} -o {fname} "
-            f"--dfe Gamma_K17 -s 984 --dfe-interval {dfe_left},{dfe_right} "
+            f"--dfe Gamma_O96 -s 984 --dfe-interval {dfe_left},{dfe_right} "
             f"pop_0:5"
         ).split()
-        capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+        capture_output(stdpokesim.cli.stdpokesim_main, cmd)
         ts = tskit.load(fname)
-        species = stdpopsim.get_species(sp)
+        species = stdpokesim.get_species(sp)
         contig = species.get_contig(chrom)
         assert ts.sequence_length == contig.length
         self.verify_slim_sim(ts, num_samples=10)
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_chromosomal_segment_with_dfe_bed_file(self, tmp_path):
         left = 101024
         right = 300111
-        sp = "HomSap"
+        sp = "PikVol"
         chrom = "chr19"
         lines = [
             "\t".join(["chr22", "100000", "145000"]),
@@ -655,38 +651,38 @@ class TestCLI:
         cmd = (
             f"-q -e slim --slim-scaling-factor 20 --slim-path {slim_path} "
             f"{sp} -c {chrom} -s 1234 --left {left} --right {right} -o {fname} "
-            f"--dfe Gamma_K17 -s 183 --dfe-bed-file {tmp_path / 'ex.bed'} "
+            f"--dfe Gamma_O96 -s 183 --dfe-bed-file {tmp_path / 'ex.bed'} "
             f"pop_0:5"
         ).split()
-        capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+        capture_output(stdpokesim.cli.stdpokesim_main, cmd)
         ts = tskit.load(fname)
-        species = stdpopsim.get_species(sp)
+        species = stdpokesim.get_species(sp)
         contig = species.get_contig(chrom)
         assert ts.sequence_length == contig.length
         self.verify_slim_sim(ts, num_samples=10)
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.usefixtures("tmp_path")
     def test_chromosomal_segment_with_dfe_annotation(self, tmp_path):
-        left = 37500000
-        right = 48000000
-        sp = "HomSap"
+        left = 7500000
+        right = 12000000
+        sp = "PikVol"
         chrom = "chr18"
         fname = tmp_path / "sim1.trees"
         cmd = (
             f"-q -e slim --slim-scaling-factor 20 --slim-path {slim_path} "
             f"{sp} -c {chrom} --left {left} --right {right} -o {fname} "
-            f"--dfe Gamma_K17 -s 913 --dfe-annotation ensembl_havana_104_CDS "
+            f"--dfe Gamma_O96 -s 913 --dfe-annotation pokedex_1_CDS "
             f"pop_0:5"
         ).split()
-        capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+        capture_output(stdpokesim.cli.stdpokesim_main, cmd)
         ts = tskit.load(fname)
-        species = stdpopsim.get_species(sp)
+        species = stdpokesim.get_species(sp)
         contig = species.get_contig(chrom)
         assert ts.sequence_length == contig.length
         self.verify_slim_sim(ts, num_samples=10)
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.usefixtures("tmp_path")
     def test_errors(self, tmp_path):
         lines = [
@@ -700,8 +696,8 @@ class TestCLI:
         fname = tmp_path / "sim.trees"
         base_cmd = (
             f"-q -e slim --slim-scaling-factor 20 --slim-path {slim_path} "
-            f"HomSap -c chr22 -s 1234 -l 0.01 -o {fname} "
-            f"-d OutOfAfrica_3G09 YRI:5 "
+            f"PikVol -c chr22 -s 1234 -l 0.01 -o {fname} "
+            f"-d OutOfViridian_3O96 Viridian:5 "
         )
 
         # Intervals but no DFE
@@ -709,62 +705,62 @@ class TestCLI:
         with pytest.raises(
             SystemExit, match="interval has been assigned " "without a DFE"
         ):
-            capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+            capture_output(stdpokesim.cli.stdpokesim_main, cmd)
 
         # Annotation but no DFE
-        cmd = (base_cmd + "--dfe-annotation ensembl_havana_104_exons").split()
+        cmd = (base_cmd + "--dfe-annotation pokedex_1_exons").split()
         with pytest.raises(
             SystemExit, match="A DFE annotation has been assigned without a DFE."
         ):
-            capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+            capture_output(stdpokesim.cli.stdpokesim_main, cmd)
 
         # bed file but no DFE
         cmd = (base_cmd + f"--dfe-bed-file {tmp_path / 'ex.bed'}").split()
         with pytest.raises(
             SystemExit, match="A DFE bed file has been assigned without a DFE."
         ):
-            capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+            capture_output(stdpokesim.cli.stdpokesim_main, cmd)
 
         # annotation and dfe interval
         cmd = (
-            base_cmd + "--dfe Gamma_K17 "
+            base_cmd + "--dfe Gamma_O96 "
             "--dfe-interval 999,1000 "
-            "--dfe-annotation ensembl_havana_104_exons"
+            "--dfe-annotation pokedex_1_exons"
         ).split()
         with pytest.raises(
             SystemExit, match="A DFE annotation and a DFE interval have been"
         ):
-            capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+            capture_output(stdpokesim.cli.stdpokesim_main, cmd)
 
         # bed file and interval
         cmd = (
-            base_cmd + "--dfe Gamma_K17 "
+            base_cmd + "--dfe Gamma_O96 "
             "--dfe-interval 999,1000 "
             f"--dfe-bed-file {tmp_path / 'ex.bed'}"
         ).split()
         with pytest.raises(
             SystemExit, match="A DFE bed file and a DFE interval have been"
         ):
-            capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+            capture_output(stdpokesim.cli.stdpokesim_main, cmd)
 
         # bed file and annotation
         cmd = (
-            base_cmd + "--dfe Gamma_K17 "
+            base_cmd + "--dfe Gamma_O96 "
             f"--dfe-bed-file {tmp_path / 'ex.bed'} "
-            "--dfe-annotation ensembl_havana_104_exons"
+            "--dfe-annotation pokedex_1_exons"
         ).split()
         with pytest.raises(SystemExit, match="A DFE bed file and a DFE annotation"):
-            capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+            capture_output(stdpokesim.cli.stdpokesim_main, cmd)
 
         # keep mutation ids as alleles without slim engine
         cmd = (
-            f"-q -e msprime HomSap -c chr22 -s 1234 -l 0.01 -o {fname} "
-            f"-d OutOfAfrica_3G09 --keep-mutation-ids-as-alleles YRI:5"
+            f"-q -e msprime PikVol -c chr22 -s 1234 -l 0.01 -o {fname} "
+            f"-d OutOfViridian_3O96 --keep-mutation-ids-as-alleles Viridian:5"
         ).split()
         with pytest.raises(SystemExit, match="only applies to the SLiM engine"):
-            capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+            capture_output(stdpokesim.cli.stdpokesim_main, cmd)
 
-    @mock.patch("stdpopsim.slim_engine._SLiMEngine.get_version", return_value="5.99")
+    @mock.patch("stdpokesim.slim_engine._SLiMEngine.get_version", return_value="5.99")
     @pytest.mark.usefixtures("tmp_path")
     def test_dry_run(self, _mocked_get_version, tmp_path):
         fname = tmp_path / "sim1.trees"
@@ -776,12 +772,12 @@ class TestCLI:
             proc.returncode = 0
             proc.stdout = io.StringIO()
             proc.stderr = io.StringIO()
-            self.docmd(f"HomSap pop_0:5 --dry-run -o {fname}")
+            self.docmd(f"PikVol pop_0:5 --dry-run -o {fname}")
         mocked_popen.assert_called_once()
         slim_path = os.environ.get("SLIM", "slim")
         assert slim_path in mocked_popen.call_args[0][0]
         fname = tmp_path / "sim2.trees"
-        self.docmd(f"HomSap pop_0:5 --dry-run -o {fname}")
+        self.docmd(f"PikVol pop_0:5 --dry-run -o {fname}")
         assert not os.path.isfile(fname)
 
     def test_bad_slim_environ_var(self):
@@ -789,7 +785,7 @@ class TestCLI:
 
         os.environ["SLIM"] = "nonexistent"
         with pytest.raises(FileNotFoundError):
-            self.docmd("HomSap pop_0:5")
+            self.docmd("PikVol pop_0:5")
 
         if saved_slim_env is None:
             del os.environ["SLIM"]
@@ -800,7 +796,7 @@ class TestCLI:
         saved_slim_env = os.environ.get("SLIM")
 
         with pytest.raises(FileNotFoundError):
-            self.docmd("--slim-path nonexistent HomSap pop_0:5")
+            self.docmd("--slim-path nonexistent PikVol pop_0:5")
 
         if saved_slim_env is None:
             del os.environ["SLIM"]
@@ -814,24 +810,24 @@ class TestWarningsAndErrors:
     """
 
     def triplet_diploid(self):
-        engine = stdpopsim.get_engine("slim")
-        species = stdpopsim.get_species("HomSap")
+        engine = stdpokesim.get_engine("slim")
+        species = stdpokesim.get_species("PikVol")
         contig = species.get_contig(length=50818)
         return engine, species, contig
 
     def triplet_haploid(self):
-        engine = stdpopsim.get_engine("slim")
-        species = stdpopsim.get_species("EscCol")
+        engine = stdpokesim.get_engine("slim")
+        species = stdpokesim.get_species("DitMut")
         contig = species.get_contig(length=4642)
         return engine, species, contig
 
-    @pytest.mark.filterwarnings("error::stdpopsim.SLiMOddSampleWarning")
+    @pytest.mark.filterwarnings("error::stdpokesim.SLiMOddSampleWarning")
     @pytest.mark.filterwarnings(
         "ignore:.*model has mutation rate.*but this simulation used.*"
     )
     def test_no_odd_sample_warning_for_even_samples(self):
         engine, species, contig = self.triplet_haploid()
-        model = stdpopsim.PiecewiseConstantSize(100)
+        model = stdpokesim.PiecewiseConstantSize(100)
         samples = {"pop_0": 4}
         engine.simulate(
             demographic_model=model,
@@ -842,9 +838,9 @@ class TestWarningsAndErrors:
 
     def test_odd_sample_warning(self):
         engine, species, contig = self.triplet_haploid()
-        model = stdpopsim.PiecewiseConstantSize(100)
+        model = stdpokesim.PiecewiseConstantSize(100)
         samples = {"pop_0": 5}
-        with pytest.warns(stdpopsim.SLiMOddSampleWarning):
+        with pytest.warns(stdpokesim.SLiMOddSampleWarning):
             engine.simulate(
                 demographic_model=model,
                 contig=contig,
@@ -852,9 +848,9 @@ class TestWarningsAndErrors:
                 dry_run=True,
             )
 
-        model = stdpopsim.IsolationWithMigration(100, 100, 100, 100, 0.1, 0.1)
+        model = stdpokesim.IsolationWithMigration(100, 100, 100, 100, 0.1, 0.1)
         samples = {"pop1": 2, "pop2": 5}
-        with pytest.warns(stdpopsim.SLiMOddSampleWarning):
+        with pytest.warns(stdpokesim.SLiMOddSampleWarning):
             engine.simulate(
                 demographic_model=model,
                 contig=contig,
@@ -862,14 +858,14 @@ class TestWarningsAndErrors:
                 dry_run=True,
             )
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_bad_population_size_addSubPop_warning(self):
         engine, species, contig = self.triplet_diploid()
-        model = stdpopsim.PiecewiseConstantSize(100)
+        model = stdpokesim.PiecewiseConstantSize(100)
         samples = {"pop_0": 1}
 
         with pytest.warns(
-            stdpopsim.UnspecifiedSLiMWarning, match="has only.*individuals alive"
+            stdpokesim.UnspecifiedSLiMWarning, match="has only.*individuals alive"
         ):
             engine.simulate(
                 demographic_model=model,
@@ -879,13 +875,13 @@ class TestWarningsAndErrors:
                 dry_run=True,
             )
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_no_populations_in_generation1_error(self):
         engine, species, contig = self.triplet_diploid()
-        model = stdpopsim.PiecewiseConstantSize(100)
+        model = stdpokesim.PiecewiseConstantSize(100)
         samples = {"pop_0": 1}
 
-        with pytest.raises(stdpopsim.SLiMException, match="is zero at tick 1"):
+        with pytest.raises(stdpokesim.SLiMException, match="is zero at tick 1"):
             engine.simulate(
                 demographic_model=model,
                 contig=contig,
@@ -894,15 +890,15 @@ class TestWarningsAndErrors:
                 dry_run=True,
             )
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_bad_population_size_addSubpopSplit_warning(self):
         engine, species, contig = self.triplet_diploid()
-        model = stdpopsim.IsolationWithMigration(
+        model = stdpokesim.IsolationWithMigration(
             NA=1000, N1=100, N2=1000, T=1000, M12=0, M21=0
         )
         samples = {"pop1": 1}
         with pytest.warns(
-            stdpopsim.UnspecifiedSLiMWarning, match="has only.*individuals alive"
+            stdpokesim.UnspecifiedSLiMWarning, match="has only.*individuals alive"
         ):
             engine.simulate(
                 demographic_model=model,
@@ -912,15 +908,15 @@ class TestWarningsAndErrors:
                 dry_run=True,
             )
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.filterwarnings("ignore:.*has only.*individuals alive")
     def test_bad_population_size_addSubpopSplit_error(self):
         engine, species, contig = self.triplet_diploid()
-        model = stdpopsim.IsolationWithMigration(
+        model = stdpokesim.IsolationWithMigration(
             NA=1000, N1=100, N2=1000, T=1000, M12=0, M21=0
         )
         samples = {"pop1": 1}
-        with pytest.raises(stdpopsim.SLiMException):
+        with pytest.raises(stdpokesim.SLiMException):
             engine.simulate(
                 demographic_model=model,
                 contig=contig,
@@ -929,13 +925,13 @@ class TestWarningsAndErrors:
                 dry_run=True,
             )
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_bad_population_size_setSubpopulationSize_warning(self):
         engine, species, contig = self.triplet_diploid()
-        model = stdpopsim.PiecewiseConstantSize(100, (1000, 1000))
+        model = stdpokesim.PiecewiseConstantSize(100, (1000, 1000))
         samples = {"pop_0": 1}
         with pytest.warns(
-            stdpopsim.UnspecifiedSLiMWarning, match="has only.*individuals alive"
+            stdpokesim.UnspecifiedSLiMWarning, match="has only.*individuals alive"
         ):
             engine.simulate(
                 demographic_model=model,
@@ -945,13 +941,13 @@ class TestWarningsAndErrors:
                 dry_run=True,
             )
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.filterwarnings("ignore:.*has only.*individuals alive")
     def test_bad_population_size_setSubpopulationSize_error(self):
         engine, species, contig = self.triplet_diploid()
-        model = stdpopsim.PiecewiseConstantSize(100, (1000, 1000))
+        model = stdpokesim.PiecewiseConstantSize(100, (1000, 1000))
         samples = {"pop_0": 1}
-        with pytest.raises(stdpopsim.SLiMException):
+        with pytest.raises(stdpokesim.SLiMException):
             engine.simulate(
                 demographic_model=model,
                 contig=contig,
@@ -960,13 +956,13 @@ class TestWarningsAndErrors:
                 dry_run=True,
             )
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_sample_size_too_big_error(self):
         engine, species, contig = self.triplet_diploid()
-        model = stdpopsim.PiecewiseConstantSize(1000)
+        model = stdpokesim.PiecewiseConstantSize(1000)
         samples = {"pop_0": 150}
 
-        with pytest.raises(stdpopsim.SLiMException):
+        with pytest.raises(stdpokesim.SLiMException):
             engine.simulate(
                 demographic_model=model,
                 contig=contig,
@@ -981,8 +977,8 @@ class TestWarningsAndErrors:
         Used for testing that growth rates are handled appropriately.
         """
         r = math.log(N0 / N1) / T
-        pop_0 = stdpopsim.models.Population(id="pop_0", description="")
-        return stdpopsim.DemographicModel(
+        pop_0 = stdpokesim.models.Population(id="pop_0", description="")
+        return stdpokesim.DemographicModel(
             id="exp_decline",
             description="exp_decline",
             long_description="exp_decline",
@@ -1002,13 +998,13 @@ class TestWarningsAndErrors:
             ],
         )
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_bad_population_size_exp_decline_warning(self):
         engine, species, contig = self.triplet_diploid()
         model = self.exp_decline()
         samples = {"pop_0": 1}
         with pytest.warns(
-            stdpopsim.UnspecifiedSLiMWarning, match="has only.*individuals alive"
+            stdpokesim.UnspecifiedSLiMWarning, match="has only.*individuals alive"
         ):
             engine.simulate(
                 demographic_model=model,
@@ -1018,13 +1014,13 @@ class TestWarningsAndErrors:
                 dry_run=True,
             )
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.filterwarnings("ignore:.*has only.*individuals alive")
     def test_bad_population_size_exp_decline_error(self):
         engine, species, contig = self.triplet_diploid()
         model = self.exp_decline()
         samples = {"pop_0": 1}
-        with pytest.raises(stdpopsim.SLiMException):
+        with pytest.raises(stdpokesim.SLiMException):
             engine.simulate(
                 demographic_model=model,
                 contig=contig,
@@ -1033,14 +1029,14 @@ class TestWarningsAndErrors:
                 dry_run=False,
             )
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.filterwarnings("ignore:.*has only.*individuals alive")
     def test_sample_size_too_big_exp_decline_error(self):
         engine, species, contig = self.triplet_diploid()
         model = self.exp_decline()
         samples = {"pop_0": 15}
 
-        with pytest.raises(stdpopsim.SLiMException):
+        with pytest.raises(stdpokesim.SLiMException):
             engine.simulate(
                 demographic_model=model,
                 contig=contig,
@@ -1049,10 +1045,10 @@ class TestWarningsAndErrors:
                 dry_run=True,
             )
 
-    @pytest.mark.filterwarnings("error::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("error::stdpokesim.SLiMScalingFactorWarning")
     def test_no_warning_when_not_scaling(self):
         engine, species, contig = self.triplet_diploid()
-        model = stdpopsim.PiecewiseConstantSize(10000)
+        model = stdpokesim.PiecewiseConstantSize(10000)
         samples = {"pop_0": 50}
         engine.simulate(
             demographic_model=model,
@@ -1080,9 +1076,9 @@ class TestWarningsAndErrors:
     @pytest.mark.parametrize("scaling_factor", [2, 4.3])
     def test_warning_when_scaling(self, scaling_factor):
         engine, species, contig = self.triplet_diploid()
-        model = stdpopsim.PiecewiseConstantSize(10000)
+        model = stdpokesim.PiecewiseConstantSize(10000)
         samples = {"pop_0": 50}
-        with pytest.warns(stdpopsim.SLiMScalingFactorWarning):
+        with pytest.warns(stdpokesim.SLiMScalingFactorWarning):
             engine.simulate(
                 demographic_model=model,
                 contig=contig,
@@ -1098,16 +1094,16 @@ class TestSlimAvailable:
     """
 
     def test_parser_has_options(self):
-        parser = stdpopsim.cli.stdpopsim_cli_parser()
+        parser = stdpokesim.cli.stdpokesim_cli_parser()
         with mock.patch("sys.exit", autospec=True):
             _, stderr = capture_output(parser.parse_args, ["--help"])
 
 
 def get_test_contig(
-    spp="HomSap",
+    spp="PikVol",
     length=50818,
 ):
-    species = stdpopsim.get_species(spp)
+    species = stdpokesim.get_species(spp)
     contig = species.get_contig(length=length)
     return contig
 
@@ -1121,7 +1117,7 @@ class PiecewiseConstantSizeMixin(object):
     N1 = 500  # ancestral size
     T = 500  # generations since size change occurred
     T_mut = 300  # introduce a mutation at this generation
-    model = stdpopsim.PiecewiseConstantSize(N0, (T, N1))
+    model = stdpokesim.PiecewiseConstantSize(N0, (T, N1))
     model.generation_time = 1
     samples = {"pop_0": 50}
     contig = get_test_contig()
@@ -1174,10 +1170,10 @@ class TestRecombinationMap(PiecewiseConstantSizeMixin):
 
     @pytest.mark.parametrize("Q", [1, 12])
     def test_chr1(self, Q):
-        engine = stdpopsim.get_engine("slim")
-        species = stdpopsim.get_species("HomSap")
-        contig = species.get_contig("chr1", genetic_map="HapMapII_GRCh38")
-        model = stdpopsim.PiecewiseConstantSize(100)
+        engine = stdpokesim.get_engine("slim")
+        species = stdpokesim.get_species("PikVol")
+        contig = species.get_contig("chr1", genetic_map="ViridianLD_PikVol1")
+        model = stdpokesim.PiecewiseConstantSize(100)
         samples = {"pop_0": 5}
         ts = engine.simulate(
             demographic_model=model,
@@ -1192,15 +1188,15 @@ class TestRecombinationMap(PiecewiseConstantSizeMixin):
     def test_off_by_one(self):
         # make an extreme example that tests whether we've got the endpoints
         # of recombination rates right
-        engine = stdpopsim.get_engine("slim")
-        species = stdpopsim.get_species("AraTha")
+        engine = stdpokesim.get_engine("slim")
+        species = stdpokesim.get_species("BulSem")
         contig = species.get_contig("5")
         midpoint = int(contig.length / 2)
         contig.recombination_map = msprime.RateMap(
             position=np.array([0.0, midpoint, midpoint + 1, contig.length]),
             rate=np.array([0.0, 0.1, 0.0]),
         )
-        model = stdpopsim.PiecewiseConstantSize(100)
+        model = stdpokesim.PiecewiseConstantSize(100)
         samples = {"pop_0": 5}
         ts = engine.simulate(
             demographic_model=model,
@@ -1216,18 +1212,18 @@ class TestRecombinationMap(PiecewiseConstantSizeMixin):
     def test_not_simulated_outside_region(self):
         # test that when left, right are specified
         # we legit don't simulate anything outside that region
-        species = stdpopsim.get_species("AraTha")
-        model = stdpopsim.PiecewiseConstantSize(100)
+        species = stdpokesim.get_species("PikVol")
+        model = stdpokesim.PiecewiseConstantSize(100)
         samples = {"pop_0": 50}
 
         left, right = 100000, 900000
         contig = species.get_contig("1", left=left, right=right)
-        dfe = species.get_dfe("GammaAdditive_H18")
-        exons = species.get_annotations("araport_11_exons")
+        dfe = species.get_dfe("Gamma_O96")
+        exons = species.get_annotations("pokedex_1_exons")
         exon_intervals = exons.get_chromosome_annotations("1")
         contig.add_dme(intervals=exon_intervals, DME=dfe)
 
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         ts = engine.simulate(
             model,
             contig,
@@ -1260,14 +1256,14 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
         "lp": ([-5, 0.2],),
         "ln": ([-5, 0.2],),
     }
-    example_mut_types = [("f", stdpopsim.MutationType())] + [
-        (t, stdpopsim.MutationType(distribution_type=t, distribution_args=p))
+    example_mut_types = [("f", stdpokesim.MutationType())] + [
+        (t, stdpokesim.MutationType(distribution_type=t, distribution_args=p))
         for t, params in mut_params.items()
         for p in params
     ]
     for dcl, dcb in [([0.0, 1.0], [0.0]), ([-0.2, 1.4, 0.5], [-0.1, 0.1])]:
         for t in ("f", "e", "n"):
-            mt = stdpopsim.MutationType(
+            mt = stdpokesim.MutationType(
                 distribution_type=t,
                 distribution_args=mut_params[t][0],
                 dominance_coeff_list=dcl,
@@ -1279,21 +1275,21 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
     def get_example_dfes(self):
         # this is in a function because scoping is weird
         example_dfes = [
-            stdpopsim.dfe.neutral_dfe(),
-            stdpopsim.DFE(
+            stdpokesim.dfe.neutral_dfe(),
+            stdpokesim.DFE(
                 id="simple",
                 description="just one mut type",
                 long_description="🐺 🦊 🐕 🦝 🦮 🐩",
                 mutation_types=[self.example_mut_types[4][1]],
             ),
-            stdpopsim.DFE(
+            stdpokesim.DFE(
                 id="less_simple",
                 description="two mutation types",
                 long_description="🦕 🦖 🐳 🐋 🐬 🦭🐠 🐡 🦈 🐙",
                 proportions=[0.5, 0.5],
                 mutation_types=[m for _, m in self.example_mut_types[2:4]],
             ),
-            stdpopsim.DFE(
+            stdpokesim.DFE(
                 id="everything",
                 description="all of them",
                 long_description="this has one of each distribution type",
@@ -1313,7 +1309,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
         # make theta = 40
         contig.mutation_rate = 20 / (1000 * contig.recombination_map.sequence_length)
         dfes = [
-            stdpopsim.DFE(
+            stdpokesim.DFE(
                 id=str(j),
                 description=f"mut_{j}",
                 long_description=f"mut_{j}",
@@ -1327,12 +1323,12 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
             interval = [breaks[j], breaks[j + 1]]
             print(j, interval)
             contig.add_dme(intervals=np.array([interval], dtype="int"), DME=dfe)
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         ts = engine.simulate(
             demographic_model=self.model,
             contig=contig,
             samples=self.samples,
-            seed=124,
+            seed=2,
             verbosity=3,
         )
         for j, (t, mt) in enumerate(self.example_mut_types):
@@ -1393,7 +1389,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
         # also verify any bits not covered by DFEs have no mutations
         empty_intervals = np.array([[0, int(contig.length)]], dtype="int")
         for intervals in contig.interval_list:
-            empty_intervals = stdpopsim.utils.mask_intervals(
+            empty_intervals = stdpokesim.utils.mask_intervals(
                 empty_intervals,
                 intervals,
             )
@@ -1419,7 +1415,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
                     first_mt = False
             return prop_list
 
-        for i, dfe in enumerate(ts.metadata["stdpopsim"]["DFEs"]):
+        for i, dfe in enumerate(ts.metadata["stdpokesim"]["DFEs"]):
             if dfe["id"] == "recapitation":
                 continue
             ge = self.slim_metadata_key0(ge_types, str(i))
@@ -1449,12 +1445,14 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
             for m in ts.mutations()
             for x in m.metadata["mutation_list"]
         )
-        metadata_ids = [x["id"] for x in ts.metadata["stdpopsim"]["DFEs"]]
+        metadata_ids = [x["id"] for x in ts.metadata["stdpokesim"]["DFEs"]]
         slim_mt_info = ts.metadata["SLiM"]["user_metadata"]["mutationTypes"][0]
         has_recap = metadata_ids[-1] == "recapitation"
         slim_to_mt_map = {}
-        assert len(contig.dme_list) + has_recap == len(ts.metadata["stdpopsim"]["DFEs"])
-        for dfe, ts_metadata in zip(contig.dme_list, ts.metadata["stdpopsim"]["DFEs"]):
+        assert len(contig.dme_list) + has_recap == len(
+            ts.metadata["stdpokesim"]["DFEs"]
+        )
+        for dfe, ts_metadata in zip(contig.dme_list, ts.metadata["stdpokesim"]["DFEs"]):
             assert dfe.id == ts_metadata["id"]
             assert len(dfe.mutation_types) == len(ts_metadata["mutation_types"])
             for mt, md in zip(dfe.mutation_types, ts_metadata["mutation_types"]):
@@ -1506,7 +1504,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
                         ge_index += 1
             assert ge_index == len(ge["mutationFractions"])
             # "+1" because SLiM's intervals are closed on both ends,
-            # stdpopsim's are closed on the left, open on the right
+            # stdpokesim's are closed on the left, open on the right
             slim_intervals = np.column_stack(
                 [
                     ge["intervalStarts"],
@@ -1546,7 +1544,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
         contig = get_test_contig()
         contig.clear_dmes()
         assert len(contig.dme_list) == 0
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         with pytest.raises(ValueError):
             _ = engine.simulate(
                 demographic_model=self.model,
@@ -1557,7 +1555,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
     def test_default_dfe(self):
         contig = get_test_contig()
         assert len(contig.dme_list) == 1
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         ts = engine.simulate(
             demographic_model=self.model,
             contig=contig,
@@ -1577,7 +1575,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
                 np.array([[10 * (j + 1), 100 * (10 - j)], [L / 2, L]], dtype="int"), dfe
             )
         assert len(contig.dme_list) == 1 + len(example_dfes)
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         ts = engine.simulate(
             demographic_model=self.model,
             contig=contig,
@@ -1595,7 +1593,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
         contig.add_dme(np.array([[0, contig.length]], dtype="int"), example_dfes[0])
         contig.add_dme(np.array([[0, contig.length]], dtype="int"), example_dfes[3])
         assert len(contig.dme_list) == 3
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         ts = engine.simulate(
             demographic_model=self.model,
             contig=contig,
@@ -1611,14 +1609,14 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
         # (maybe the same, maybe not)
         contig = get_test_contig()
         L = int(contig.length)
-        dfe0 = stdpopsim.DFE(
+        dfe0 = stdpokesim.DFE(
             id="dfe",
             description="the first one",
             long_description="hello world",
             proportions=[1.0],
             mutation_types=[self.example_mut_types[5][1]],
         )
-        dfe1 = stdpopsim.DFE(
+        dfe1 = stdpokesim.DFE(
             id="dfe",
             description="the second one",
             long_description="I'm different but have the same name! =( =(",
@@ -1630,7 +1628,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
         contig.add_dme(np.array([[0.45 * L, L]], dtype="int"), dfe1)
         contig.add_dme(np.array([[0.7 * L, 0.9 * L]], dtype="int"), dfe0)
         assert len(contig.dme_list) == 5
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         ts = engine.simulate(
             demographic_model=self.model,
             contig=contig,
@@ -1641,17 +1639,17 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
         self.verify_genomic_elements(contig, ts)
         self.verify_mutation_rates(contig, ts)
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_slim_produces_mutations(self):
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         contig = get_test_contig()
-        dfe = stdpopsim.DFE(
+        dfe = stdpokesim.DFE(
             id="test",
             description="non-neutral",
             long_description="",
             mutation_types=[
-                stdpopsim.MutationType(),
-                stdpopsim.MutationType(
+                stdpokesim.MutationType(),
+                stdpokesim.MutationType(
                     distribution_type="lp", distribution_args=[0.01, 0.2]
                 ),
             ],
@@ -1670,9 +1668,9 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
         )
         assert ts.num_sites > 0
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_no_neutral_mutations_are_simulated_by_slim(self):
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         contig = get_test_contig()
         contig.mutation_rate = 10 * contig.mutation_rate
         ts = engine.simulate(
@@ -1688,10 +1686,10 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
         assert ts.num_sites == 0
         self.verify_genomic_elements(contig, ts)
         self.verify_mutation_rates(contig, ts)
-        assert len(ts.metadata["stdpopsim"]["DFEs"]) == len(contig.dme_list)
+        assert len(ts.metadata["stdpokesim"]["DFEs"]) == len(contig.dme_list)
 
         contig.dme_list[0].mutation_types = [
-            stdpopsim.MutationType() for i in range(10)
+            stdpokesim.MutationType() for i in range(10)
         ]
         contig.dme_list[0].proportions = [1 / 10 for i in range(10)]
         ts = engine.simulate(
@@ -1708,9 +1706,9 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
         self.verify_genomic_elements(contig, ts)
         self.verify_mutation_rates(contig, ts)
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_neutral_dfe_slim_proportions(self):
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         contig = get_test_contig()
         Q = 10
         ts = engine.simulate(
@@ -1732,13 +1730,13 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
         )
         contig.add_dme(
             intervals=np.array([[0, contig.length]], dtype="int"),
-            DME=stdpopsim.DFE(
+            DME=stdpokesim.DFE(
                 id="neutral_sel",
                 description="neutral with some selected",
                 long_description="test",
                 mutation_types=[
-                    stdpopsim.MutationType(),
-                    stdpopsim.MutationType(
+                    stdpokesim.MutationType(),
+                    stdpokesim.MutationType(
                         distribution_type="e",
                         distribution_args=[-0.01],
                     ),
@@ -1767,13 +1765,13 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
 
     def test_warn_when_dfe_intervals_outside_contig(self):
         contig = get_test_contig()
-        dfe = stdpopsim.DFE(
+        dfe = stdpokesim.DFE(
             id="test",
             description="non-neutral",
             long_description="",
             mutation_types=[
-                stdpopsim.MutationType(),
-                stdpopsim.MutationType(
+                stdpokesim.MutationType(),
+                stdpokesim.MutationType(
                     distribution_type="lp", distribution_args=[0.01, 0.2]
                 ),
             ],
@@ -1786,7 +1784,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
     def test_chromosomal_segment(self):
         left = 100101
         right = 201024
-        species = stdpopsim.get_species("HomSap")
+        species = stdpokesim.get_species("PikVol")
         contig = species.get_contig("chr22", left=left, right=right)
         L = contig.length
         example_dfes = self.get_example_dfes()
@@ -1797,7 +1795,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
                 dfe,
             )
         assert len(contig.dme_list) == 1 + len(example_dfes)
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         ts = engine.simulate(
             demographic_model=self.model,
             contig=contig,
@@ -1812,7 +1810,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
     def test_dfe_clipping_to_segment(self):
         left = 100101
         right = 201024
-        homsap = stdpopsim.get_species("HomSap")
+        homsap = stdpokesim.get_species("PikVol")
 
         # check that default DFE is clipped to [left, right]
         contig = homsap.get_contig("chr22", left=left, right=right)
@@ -1822,7 +1820,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
         assert dfe_type[0] == dfe_type[2] == -1 and dfe_type[1] == 0
 
         # check that added DFE is clipped to [left, right]
-        dfe = homsap.get_dfe("Gamma_K17")
+        dfe = homsap.get_dfe("Gamma_O96")
         contig.add_dme(np.array([[0, contig.length]], dtype="int"), dfe)
         dfe_breaks, dfe_type = contig.dme_breakpoints()
         assert dfe_breaks.size == 4 and dfe_type.size == 3
@@ -1831,8 +1829,8 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
 
         # check that (not recapitated) simulation has no recombinations or mutations
         # in the "missing" flanks
-        engine = stdpopsim.get_engine("slim")
-        demogr = stdpopsim.PiecewiseConstantSize(1e3)
+        engine = stdpokesim.get_engine("slim")
+        demogr = stdpokesim.PiecewiseConstantSize(1e3)
         ts = engine.simulate(
             demographic_model=demogr,
             contig=contig,
@@ -1855,7 +1853,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
         emts = [emt for _, emt in self.example_mut_types[10:12]]
         for emt in emts:
             assert emt.dominance_coeff_list is not None
-        dfe0 = stdpopsim.DFE(
+        dfe0 = stdpokesim.DFE(
             id="dfe",
             description="the first one",
             long_description="hello world",
@@ -1865,7 +1863,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
         emts = [emt for _, emt in self.example_mut_types[12:15]]
         for emt in emts:
             assert emt.dominance_coeff_list is not None
-        dfe1 = stdpopsim.DFE(
+        dfe1 = stdpokesim.DFE(
             id="dfe",
             description="the second one",
             long_description="I'm different but have the same name! =( =(",
@@ -1877,7 +1875,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
         contig.add_dme(np.array([[0.45 * L, L]], dtype="int"), dfe1)
         contig.add_dme(np.array([[0.7 * L, 0.9 * L]], dtype="int"), dfe0)
         assert len(contig.dme_list) == 5
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         contig.mutation_rate *= 10
         ts = engine.simulate(
             demographic_model=self.model,
@@ -1886,10 +1884,10 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
             verbosity=3,  # to get metadata output
             seed=260,
         )
-        assert len(ts.metadata["stdpopsim"]["DFEs"]) == len(contig.dme_list) + 1
+        assert len(ts.metadata["stdpokesim"]["DFEs"]) == len(contig.dme_list) + 1
         # slim mutation type IDs with dominance coeff lists:
         mut_id_haslist = {}
-        for dfe in ts.metadata["stdpopsim"]["DFEs"]:
+        for dfe in ts.metadata["stdpokesim"]["DFEs"]:
             for mt in dfe["mutation_types"]:
                 haslist = (
                     "dominance_coeff_list" in mt
@@ -1912,7 +1910,7 @@ class TestGenomicElementTypes(PiecewiseConstantSizeMixin):
 class TestLogfile(PiecewiseConstantSizeMixin):
     # tmp_path is a pytest fixture
     def test_logfile(self, tmp_path):
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         logfile = tmp_path / "slim.log"
         _ = engine.simulate(
             demographic_model=self.model,
@@ -1937,13 +1935,13 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
         contig = get_test_contig()
         contig.add_single_site(id=self.mut_id, coordinate=100)
         extended_events = [
-            stdpopsim.DrawMutation(
+            stdpokesim.DrawMutation(
                 time=self.T_mut,
                 single_site_id=self.mut_id,
                 population="pop_0",
             ),
         ]
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         engine.simulate(
             demographic_model=self.model,
             contig=contig,
@@ -1957,18 +1955,18 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
         contig.add_single_site(id="recent", coordinate=100)
         contig.add_single_site(id="older", coordinate=101)
         extended_events = [
-            stdpopsim.DrawMutation(
+            stdpokesim.DrawMutation(
                 time=self.T_mut // 2,
                 single_site_id="recent",
                 population="pop_0",
             ),
-            stdpopsim.DrawMutation(
+            stdpokesim.DrawMutation(
                 time=self.T_mut,
                 single_site_id="older",
                 population="pop_0",
             ),
         ]
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         engine.simulate(
             demographic_model=self.model,
             contig=contig,
@@ -1981,18 +1979,18 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
         contig = get_test_contig()
         contig.add_single_site(id="mutant", coordinate=100)
         extended_events = [
-            stdpopsim.DrawMutation(
+            stdpokesim.DrawMutation(
                 time=self.T_mut // 2,
                 single_site_id="mutant",
                 population="pop_0",
             ),
-            stdpopsim.DrawMutation(
+            stdpokesim.DrawMutation(
                 time=self.T_mut,
                 single_site_id="mutant",
                 population="pop_0",
             ),
         ]
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         with pytest.raises(ValueError, match="maximum of one mutation is allowed"):
             engine.simulate(
                 demographic_model=self.model,
@@ -2003,10 +2001,10 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
             )
 
     def test_invalid_single_site_id(self):
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         for single_site_id in ["deleterious", "sweep"]:
             extended_events = [
-                stdpopsim.DrawMutation(
+                stdpokesim.DrawMutation(
                     time=self.T_mut,
                     single_site_id=single_site_id,
                     population="pop_0",
@@ -2023,7 +2021,7 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
 
     def test_no_mutation_types_defined(self):
         extended_events = [
-            stdpopsim.DrawMutation(
+            stdpokesim.DrawMutation(
                 time=self.T_mut,
                 single_site_id=self.mut_id,
                 population="pop_0",
@@ -2032,7 +2030,7 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
         contig = get_test_contig()
         contig.add_single_site(id=self.mut_id, coordinate=100)
         contig.dme_list[1].mutation_types = []
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         with pytest.raises(ValueError, match="must contain a single mutation type"):
             engine.simulate(
                 demographic_model=self.model,
@@ -2044,20 +2042,20 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
 
     def test_multiple_mutation_types_defined(self):
         extended_events = [
-            stdpopsim.DrawMutation(
+            stdpokesim.DrawMutation(
                 time=self.T_mut,
                 single_site_id="test",
                 population="pop_0",
             ),
         ]
         contig = get_test_contig()
-        mt = stdpopsim.MutationType(
+        mt = stdpokesim.MutationType(
             distribution_type="f",
             dominance_coeff=1.0,
             distribution_args=[0.0],
             convert_to_substitution=False,
         )
-        dfe = stdpopsim.DFE(
+        dfe = stdpokesim.DFE(
             id="test",
             mutation_types=[mt, mt],
             proportions=[0.5, 0.5],
@@ -2068,7 +2066,7 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
             intervals=np.array([[100, 101]], dtype="int"),
             DME=dfe,
         )
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         with pytest.raises(ValueError, match="must contain a single mutation type"):
             engine.simulate(
                 demographic_model=self.model,
@@ -2080,7 +2078,7 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
 
     def test_fitness_distribution_not_fixed(self):
         extended_events = [
-            stdpopsim.DrawMutation(
+            stdpokesim.DrawMutation(
                 time=self.T_mut,
                 single_site_id="test",
                 population="pop_0",
@@ -2088,14 +2086,14 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
         ]
         contig = get_test_contig()
         contig.add_single_site(id="test", coordinate=100)
-        mt = stdpopsim.MutationType(
+        mt = stdpokesim.MutationType(
             distribution_type="g",
             dominance_coeff=1.0,
             distribution_args=[1.0, 2.0],
             convert_to_substitution=False,
         )
         contig.dme_list[1].mutation_types[0] = mt
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         with pytest.raises(ValueError, match="instead of a fixed fitness coefficient"):
             engine.simulate(
                 demographic_model=self.model,
@@ -2107,20 +2105,20 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
 
     def test_multiple_intervals(self):
         extended_events = [
-            stdpopsim.DrawMutation(
+            stdpokesim.DrawMutation(
                 time=self.T_mut,
                 single_site_id="test",
                 population="pop_0",
             ),
         ]
         contig = get_test_contig()
-        mt = stdpopsim.MutationType(
+        mt = stdpokesim.MutationType(
             distribution_type="f",
             dominance_coeff=1.0,
             distribution_args=[0.0],
             convert_to_substitution=False,
         )
-        dfe = stdpopsim.DFE(
+        dfe = stdpokesim.DFE(
             id="test",
             mutation_types=[mt],
             proportions=[1.0],
@@ -2131,7 +2129,7 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
             intervals=np.array([[100, 101], [103, 104]], dtype="int"),
             DME=dfe,
         )
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         with pytest.raises(ValueError, match="refers to a DFE with intervals"):
             engine.simulate(
                 demographic_model=self.model,
@@ -2143,20 +2141,20 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
 
     def test_interval_too_large(self):
         extended_events = [
-            stdpopsim.DrawMutation(
+            stdpokesim.DrawMutation(
                 time=self.T_mut,
                 single_site_id="test",
                 population="pop_0",
             ),
         ]
         contig = get_test_contig()
-        mt = stdpopsim.MutationType(
+        mt = stdpokesim.MutationType(
             distribution_type="f",
             dominance_coeff=1.0,
             distribution_args=[0.0],
             convert_to_substitution=False,
         )
-        dfe = stdpopsim.DFE(
+        dfe = stdpokesim.DFE(
             id="test",
             mutation_types=[mt],
             proportions=[1.0],
@@ -2167,7 +2165,7 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
             intervals=np.array([[100, 102]], dtype="int"),
             DME=dfe,
         )
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         with pytest.raises(ValueError, match="refers to a DFE with intervals"):
             engine.simulate(
                 demographic_model=self.model,
@@ -2179,7 +2177,7 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
 
     def test_duplicate_mutation_ids(self):
         extended_events = [
-            stdpopsim.DrawMutation(
+            stdpokesim.DrawMutation(
                 time=self.T_mut,
                 single_site_id="test",
                 population="pop_0",
@@ -2188,7 +2186,7 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
         contig = get_test_contig()
         contig.add_single_site(id="test", coordinate=100)
         contig.add_single_site(id="test", coordinate=110)
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         with pytest.raises(ValueError, match="must exist and be uniquely labelled"):
             engine.simulate(
                 demographic_model=self.model,
@@ -2200,7 +2198,7 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
 
     def test_mutation_has_no_interval(self):
         extended_events = [
-            stdpopsim.DrawMutation(
+            stdpokesim.DrawMutation(
                 time=self.T_mut,
                 single_site_id="test",
                 population="pop_0",
@@ -2209,7 +2207,7 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
         contig = get_test_contig()
         contig.add_single_site(id="test", coordinate=100)
         contig.add_single_site(id="overlapping", coordinate=100)
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         with pytest.raises(ValueError, match="has no coordinate"):
             engine.simulate(
                 demographic_model=self.model,
@@ -2222,34 +2220,34 @@ class TestDrawMutation(PiecewiseConstantSizeMixin):
     def test_bad_time(self):
         for time in (-1,):
             with pytest.raises(ValueError):
-                stdpopsim.DrawMutation(
+                stdpokesim.DrawMutation(
                     time=time,
                     single_site_id="irrelevant",
                     population="pop_0",
                 )
         for time in (0, -1):
             with pytest.raises(ValueError):
-                stdpopsim.DrawMutation(
-                    time=stdpopsim.GenerationAfter(time),
+                stdpokesim.DrawMutation(
+                    time=stdpokesim.GenerationAfter(time),
                     single_site_id="irrelevant",
                     population="pop_0",
                 )
 
 
 class TestAlleleFrequencyConditioning(PiecewiseConstantSizeMixin):
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_drawn_mutation_not_lost(self):
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         ct = get_test_contig()
         ct.mutation_rate = 0.0
         ct.add_single_site(id="test", coordinate=100)
         extended_events = [
-            stdpopsim.DrawMutation(
+            stdpokesim.DrawMutation(
                 time=self.T_mut,
                 single_site_id="test",
                 population="pop_0",
             ),
-            stdpopsim.ConditionOnAlleleFrequency(
+            stdpokesim.ConditionOnAlleleFrequency(
                 start_time=0,
                 end_time=0,
                 single_site_id="test",
@@ -2270,19 +2268,19 @@ class TestAlleleFrequencyConditioning(PiecewiseConstantSizeMixin):
         )
         assert ts.num_mutations == 1
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_drawn_mutation_is_lost(self):
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         ct = get_test_contig()
         ct.mutation_rate = 0.0
         ct.add_single_site(id="test", coordinate=100)
         extended_events = [
-            stdpopsim.DrawMutation(
+            stdpokesim.DrawMutation(
                 time=self.T_mut,
                 single_site_id="test",
                 population="pop_0",
             ),
-            stdpopsim.ConditionOnAlleleFrequency(
+            stdpokesim.ConditionOnAlleleFrequency(
                 start_time=0,
                 end_time=0,
                 single_site_id="test",
@@ -2303,21 +2301,21 @@ class TestAlleleFrequencyConditioning(PiecewiseConstantSizeMixin):
         )
         assert ts.num_mutations == 0
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_drawn_mutation_meets_AF_threshold(self):
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         ct = get_test_contig()
         ct.mutation_rate = 0.0
         ct.add_single_site(id="test", coordinate=100)
         for af_threshold, seed in zip((0.01, 0.1, 0.2), (1, 2, 3)):
             extended_events = [
-                stdpopsim.DrawMutation(
+                stdpokesim.DrawMutation(
                     time=self.T_mut,
                     single_site_id="test",
                     population="pop_0",
                 ),
                 # Condition on desired AF at end of simulation.
-                stdpopsim.ConditionOnAlleleFrequency(
+                stdpokesim.ConditionOnAlleleFrequency(
                     start_time=0,
                     end_time=0,
                     single_site_id="test",
@@ -2358,7 +2356,7 @@ class TestAlleleFrequencyConditioning(PiecewiseConstantSizeMixin):
             ("<=", 1),
         ]:
             with pytest.raises(ValueError):
-                stdpopsim.ConditionOnAlleleFrequency(
+                stdpokesim.ConditionOnAlleleFrequency(
                     start_time=0,
                     end_time=0,
                     single_site_id="irrelevant",
@@ -2370,7 +2368,7 @@ class TestAlleleFrequencyConditioning(PiecewiseConstantSizeMixin):
     def test_bad_times(self):
         for start_time, end_time in [(-1, 0), (0, -1), (1, 100)]:
             with pytest.raises(ValueError):
-                stdpopsim.ConditionOnAlleleFrequency(
+                stdpokesim.ConditionOnAlleleFrequency(
                     start_time=start_time,
                     end_time=end_time,
                     single_site_id="irrelevant",
@@ -2380,7 +2378,7 @@ class TestAlleleFrequencyConditioning(PiecewiseConstantSizeMixin):
                 )
 
     def test_bad_GenerationAfter_times(self):
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         for start_time, end_time in [
             # Errors caught when the event is created.
             (-1, 0),
@@ -2394,13 +2392,13 @@ class TestAlleleFrequencyConditioning(PiecewiseConstantSizeMixin):
         ]:
             with pytest.raises(ValueError):
                 extended_events = [
-                    stdpopsim.DrawMutation(
+                    stdpokesim.DrawMutation(
                         time=self.T_mut,
                         single_site_id=self.mut_id,
                         population="pop_0",
                     ),
-                    stdpopsim.ConditionOnAlleleFrequency(
-                        start_time=stdpopsim.GenerationAfter(start_time),
+                    stdpokesim.ConditionOnAlleleFrequency(
+                        start_time=stdpokesim.GenerationAfter(start_time),
                         end_time=end_time,
                         single_site_id=self.mut_id,
                         population="pop_0",
@@ -2417,18 +2415,18 @@ class TestAlleleFrequencyConditioning(PiecewiseConstantSizeMixin):
                 )
 
     def test_op_id(self):
-        op_types = stdpopsim.ConditionOnAlleleFrequency.op_types
+        op_types = stdpokesim.ConditionOnAlleleFrequency.op_types
         for op in op_types:
-            id = stdpopsim.ConditionOnAlleleFrequency.op_id(op)
+            id = stdpokesim.ConditionOnAlleleFrequency.op_id(op)
             assert 0 <= id < len(op_types)
         for op in ("==", "=", "!=", {}, ""):
             with pytest.raises(ValueError):
-                id = stdpopsim.ConditionOnAlleleFrequency.op_id(op)
+                id = stdpokesim.ConditionOnAlleleFrequency.op_id(op)
 
     def test_no_drawn_mutation(self):
         extended_events = [
-            stdpopsim.ConditionOnAlleleFrequency(
-                start_time=stdpopsim.GenerationAfter(self.T_mut),
+            stdpokesim.ConditionOnAlleleFrequency(
+                start_time=stdpokesim.GenerationAfter(self.T_mut),
                 end_time=0,
                 single_site_id=self.mut_id,
                 population="pop_0",
@@ -2436,7 +2434,7 @@ class TestAlleleFrequencyConditioning(PiecewiseConstantSizeMixin):
                 allele_frequency=0,
             ),
         ]
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         with pytest.raises(ValueError, match="no mutation is drawn at this site"):
             engine.simulate(
                 demographic_model=self.model,
@@ -2448,25 +2446,25 @@ class TestAlleleFrequencyConditioning(PiecewiseConstantSizeMixin):
 
 
 class TestChangeMutationFitness(PiecewiseConstantSizeMixin):
-    # Testing stdpopsim.ChangeMutationFitness is challenging, because
+    # Testing stdpokesim.ChangeMutationFitness is challenging, because
     # the side-effects are not deterministic. But if we condition on fixation
     # of a drawn mutation, such a simulation will be very slow without strong
     # positive selection (because we effectively do rejection sampling on the
     # simulation until we get one that meets the allele frequency condition).
     # So if this test takes more than a few seconds to run, that's a good
     # indication that selection is not acting.
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_positive_mutation_meets_AF_threshold(self):
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         for af_threshold, seed in zip((0.5, 1), (1, 2)):
             extended_events = [
-                stdpopsim.DrawMutation(
+                stdpokesim.DrawMutation(
                     time=self.T_mut,
                     single_site_id=self.mut_id,
                     population="pop_0",
                 ),
-                stdpopsim.ChangeMutationFitness(
-                    start_time=stdpopsim.GenerationAfter(self.T_mut),
+                stdpokesim.ChangeMutationFitness(
+                    start_time=stdpokesim.GenerationAfter(self.T_mut),
                     end_time=0,
                     single_site_id=self.mut_id,
                     population="pop_0",
@@ -2475,8 +2473,8 @@ class TestChangeMutationFitness(PiecewiseConstantSizeMixin):
                 ),
                 # Condition on AF > 0, to restore() immediately if the
                 # allele is lost.
-                stdpopsim.ConditionOnAlleleFrequency(
-                    start_time=stdpopsim.GenerationAfter(self.T_mut),
+                stdpokesim.ConditionOnAlleleFrequency(
+                    start_time=stdpokesim.GenerationAfter(self.T_mut),
                     end_time=0,
                     single_site_id=self.mut_id,
                     population="pop_0",
@@ -2484,7 +2482,7 @@ class TestChangeMutationFitness(PiecewiseConstantSizeMixin):
                     allele_frequency=0,
                 ),
                 # Condition on desired AF at end of simulation.
-                stdpopsim.ConditionOnAlleleFrequency(
+                stdpokesim.ConditionOnAlleleFrequency(
                     start_time=0,
                     end_time=0,
                     single_site_id=self.mut_id,
@@ -2506,14 +2504,14 @@ class TestChangeMutationFitness(PiecewiseConstantSizeMixin):
             assert ts.num_mutations == 1
             assert self.allele_frequency(ts) >= af_threshold
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_referenced_single_site_is_nonneutral(self):
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         contig = get_test_contig()
         contig.add_single_site("one", coordinate=100)
         contig.add_single_site("two", coordinate=101)
         extended_events = [
-            stdpopsim.DrawMutation(
+            stdpokesim.DrawMutation(
                 time=self.T_mut,
                 single_site_id="one",
                 population="pop_0",
@@ -2526,24 +2524,24 @@ class TestChangeMutationFitness(PiecewiseConstantSizeMixin):
             extended_events=extended_events,
             seed=543,
         )
-        referenced_dfe = ts.metadata["stdpopsim"]["DFEs"][1]
+        referenced_dfe = ts.metadata["stdpokesim"]["DFEs"][1]
         assert referenced_dfe["id"] == "one"
         assert referenced_dfe["mutation_types"][0]["is_neutral"] is False
-        unreferenced_dfe = ts.metadata["stdpopsim"]["DFEs"][2]
+        unreferenced_dfe = ts.metadata["stdpokesim"]["DFEs"][2]
         assert unreferenced_dfe["id"] == "two"
         assert unreferenced_dfe["mutation_types"][0]["is_neutral"] is True
 
     def test_no_drawn_mutation(self):
         extended_events = [
-            stdpopsim.ChangeMutationFitness(
-                start_time=stdpopsim.GenerationAfter(self.T_mut),
+            stdpokesim.ChangeMutationFitness(
+                start_time=stdpokesim.GenerationAfter(self.T_mut),
                 end_time=0,
                 single_site_id=self.mut_id,
                 selection_coeff=0.1,
                 dominance_coeff=0.5,
             ),
         ]
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         with pytest.raises(ValueError, match="no mutation is drawn at this site"):
             engine.simulate(
                 demographic_model=self.model,
@@ -2556,7 +2554,7 @@ class TestChangeMutationFitness(PiecewiseConstantSizeMixin):
     def test_bad_times(self):
         for start_time, end_time in [(-1, 0), (0, -1), (1, 100)]:
             with pytest.raises(ValueError):
-                stdpopsim.ChangeMutationFitness(
+                stdpokesim.ChangeMutationFitness(
                     start_time=start_time,
                     end_time=end_time,
                     single_site_id="irrelevant",
@@ -2566,11 +2564,11 @@ class TestChangeMutationFitness(PiecewiseConstantSizeMixin):
                 )
 
     def test_population_name(self):
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         for pop in ["not present", 0]:
             extended_events = [
-                stdpopsim.ChangeMutationFitness(
-                    start_time=stdpopsim.GenerationAfter(self.T_mut),
+                stdpokesim.ChangeMutationFitness(
+                    start_time=stdpokesim.GenerationAfter(self.T_mut),
                     end_time=0,
                     single_site_id=self.mut_id,
                     population=pop,
@@ -2588,7 +2586,7 @@ class TestChangeMutationFitness(PiecewiseConstantSizeMixin):
                 )
 
     def test_bad_GenerationAfter_times(self):
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         for start_time, end_time in [
             # Errors caught when the event is created.
             (-1, 0),
@@ -2602,13 +2600,13 @@ class TestChangeMutationFitness(PiecewiseConstantSizeMixin):
         ]:
             with pytest.raises(ValueError):
                 extended_events = [
-                    stdpopsim.DrawMutation(
+                    stdpokesim.DrawMutation(
                         time=self.T_mut,
                         single_site_id=self.mut_id,
                         population="pop_0",
                     ),
-                    stdpopsim.ChangeMutationFitness(
-                        start_time=stdpopsim.GenerationAfter(start_time),
+                    stdpokesim.ChangeMutationFitness(
+                        start_time=stdpokesim.GenerationAfter(start_time),
                         end_time=end_time,
                         single_site_id=self.mut_id,
                         population="pop_0",
@@ -2627,7 +2625,7 @@ class TestChangeMutationFitness(PiecewiseConstantSizeMixin):
 
 class TestExtendedEvents(PiecewiseConstantSizeMixin):
     def test_bad_extended_events(self):
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         for bad_ee in [
             msprime.PopulationParametersChange(time=0, initial_size=100),
             None,
@@ -2652,7 +2650,7 @@ class TestSelectiveSweep(PiecewiseConstantSizeMixin):
         model.add_population(initial_size=Ne, name="pop_1")
         model.set_migration_rate(source="pop_0", dest="pop_1", rate=migration_rate)
         model.set_migration_rate(source="pop_1", dest="pop_0", rate=migration_rate)
-        return stdpopsim.DemographicModel(
+        return stdpokesim.DemographicModel(
             id="🏝️",
             description="island model",
             long_description="for sweep tests",
@@ -2716,14 +2714,14 @@ class TestSelectiveSweep(PiecewiseConstantSizeMixin):
         ]:
             for end_generation_ago in [0, mutation_generation_ago // 4]:
                 logfile = tmp_path / "sweep.logfile"
-                engine = stdpopsim.get_engine("slim")
+                engine = stdpokesim.get_engine("slim")
                 contig = get_test_contig()
                 locus_id = "sweep"
                 contig.add_single_site(
                     id=locus_id,
                     coordinate=100,
                 )
-                extended_events = stdpopsim.selective_sweep(
+                extended_events = stdpokesim.selective_sweep(
                     single_site_id=locus_id,
                     population="pop_0",
                     mutation_generation_ago=mutation_generation_ago,
@@ -2758,14 +2756,14 @@ class TestSelectiveSweep(PiecewiseConstantSizeMixin):
         # condition on a difficult-to-reach frequency, i.e.
         min_freq = 3 * (mutation_generation_ago - start_generation_ago) / (2 * self.N0)
         logfile = tmp_path / "sweep_start_af.logfile"
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         contig = get_test_contig()
         locus_id = "sweep"
         contig.add_single_site(
             id=locus_id,
             coordinate=100,
         )
-        extended_events = stdpopsim.selective_sweep(
+        extended_events = stdpokesim.selective_sweep(
             single_site_id=locus_id,
             population="pop_0",
             mutation_generation_ago=mutation_generation_ago,
@@ -2806,14 +2804,14 @@ class TestSelectiveSweep(PiecewiseConstantSizeMixin):
         # condition on a difficult-to-reach frequency, i.e.
         min_freq = 3 * (mutation_generation_ago - end_generation_ago) / (2 * self.N0)
         logfile = tmp_path / "sweep_end_af.logfile"
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         contig = get_test_contig()
         locus_id = "sweep"
         contig.add_single_site(
             id=locus_id,
             coordinate=100,
         )
-        extended_events = stdpopsim.selective_sweep(
+        extended_events = stdpokesim.selective_sweep(
             single_site_id=locus_id,
             population="pop_0",
             mutation_generation_ago=mutation_generation_ago,
@@ -2848,7 +2846,7 @@ class TestSelectiveSweep(PiecewiseConstantSizeMixin):
 
     def test_sweep_with_negative_selection_coeff(self):
         with pytest.raises(ValueError, match="coefficient must be"):
-            stdpopsim.selective_sweep(
+            stdpokesim.selective_sweep(
                 single_site_id="irrelevant",
                 population="irrelevant",
                 mutation_generation_ago=1000,
@@ -2858,7 +2856,7 @@ class TestSelectiveSweep(PiecewiseConstantSizeMixin):
     def test_sweep_with_bad_AF_conditions(self):
         for start_freq, end_freq in zip([-0.1, 0.1], [0.1, -0.1]):
             with pytest.raises(ValueError, match="of the sweep must be in"):
-                stdpopsim.selective_sweep(
+                stdpokesim.selective_sweep(
                     single_site_id="irrelevant",
                     population="irrelevant",
                     mutation_generation_ago=1000,
@@ -2870,7 +2868,7 @@ class TestSelectiveSweep(PiecewiseConstantSizeMixin):
         with pytest.raises(
             ValueError, match="coincides with the introduction of the mutation"
         ):
-            stdpopsim.selective_sweep(
+            stdpokesim.selective_sweep(
                 single_site_id="irrelevant",
                 population="irrelevant",
                 mutation_generation_ago=1000,
@@ -2885,7 +2883,7 @@ class TestSelectiveSweep(PiecewiseConstantSizeMixin):
         start_generation_ago = 50
         end_generation_ago = 30
         logfile = tmp_path / "sweep_not_restricted.logfile"
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         model = self._get_island_model()
         contig = get_test_contig()
         locus_id = "sweep"
@@ -2893,7 +2891,7 @@ class TestSelectiveSweep(PiecewiseConstantSizeMixin):
             id=locus_id,
             coordinate=100,
         )
-        extended_events = stdpopsim.selective_sweep(
+        extended_events = stdpokesim.selective_sweep(
             single_site_id=locus_id,
             population="pop_1",
             mutation_generation_ago=mutation_generation_ago,
@@ -2943,7 +2941,7 @@ class TestSelectiveSweep(PiecewiseConstantSizeMixin):
         start_generation_ago = 50
         end_generation_ago = 30
         logfile = tmp_path / "sweep_restricted.logfile"
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         model = self._get_island_model()
         contig = get_test_contig()
         locus_id = "sweep"
@@ -2951,7 +2949,7 @@ class TestSelectiveSweep(PiecewiseConstantSizeMixin):
             id=locus_id,
             coordinate=100,
         )
-        extended_events = stdpopsim.selective_sweep(
+        extended_events = stdpokesim.selective_sweep(
             single_site_id=locus_id,
             population="pop_1",
             mutation_generation_ago=mutation_generation_ago,
@@ -2990,7 +2988,7 @@ class TestSelectiveSweep(PiecewiseConstantSizeMixin):
     @pytest.mark.usefixtures("tmp_path")
     def test_sweeps_at_multiple_sites(self, tmp_path):
         logfile = tmp_path / "sweep_multi.logfile"
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         contig = get_test_contig()
         model = self._get_island_model()
         mutation_generation_ago = 100
@@ -3007,7 +3005,7 @@ class TestSelectiveSweep(PiecewiseConstantSizeMixin):
                 id=locus_id,
                 coordinate=coord,
             )
-            extended_events += stdpopsim.selective_sweep(
+            extended_events += stdpokesim.selective_sweep(
                 single_site_id=locus_id,
                 population=pop,
                 mutation_generation_ago=mutation_generation_ago,
@@ -3039,17 +3037,17 @@ class TestSelectiveSweep(PiecewiseConstantSizeMixin):
     @pytest.mark.usefixtures("tmp_path")
     def test_sweep_with_background_selection(self, tmp_path):
         logfile = tmp_path / "sweep_bgs.logfile"
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         model = self._get_island_model()
         contig = get_test_contig()
         contig.add_dme(
             intervals=np.array([[0, contig.length // 2]], dtype="int"),
-            DME=stdpopsim.DFE(
+            DME=stdpokesim.DFE(
                 id="BGS",
                 description="deleterious",
                 long_description="mutations",
                 mutation_types=[
-                    stdpopsim.MutationType(
+                    stdpokesim.MutationType(
                         distribution_type="e",
                         distribution_args=[-0.01],
                     )
@@ -3062,7 +3060,7 @@ class TestSelectiveSweep(PiecewiseConstantSizeMixin):
             id=locus_id,
             coordinate=100,
         )
-        extended_events = stdpopsim.selective_sweep(
+        extended_events = stdpokesim.selective_sweep(
             single_site_id=locus_id,
             population="pop_1",
             mutation_generation_ago=mutation_generation_ago,
@@ -3100,22 +3098,22 @@ class TestSelectiveSweep(PiecewiseConstantSizeMixin):
 
 class TestSelectionCoeffFromMutation:
 
-    species = stdpopsim.get_species("HomSap")
-    model = stdpopsim.PiecewiseConstantSize(100)
+    species = stdpokesim.get_species("PikVol")
+    model = stdpokesim.PiecewiseConstantSize(100)
     samples = {"pop_0": 5}
-    dfe = stdpopsim.DFE(
+    dfe = stdpokesim.DFE(
         id="test",
         description="",
         long_description="",
         mutation_types=[
-            stdpopsim.MutationType(distribution_type="f", distribution_args=[-0.01]),
-            stdpopsim.MutationType(distribution_type="f", distribution_args=[0.0]),
+            stdpokesim.MutationType(distribution_type="f", distribution_args=[-0.01]),
+            stdpokesim.MutationType(distribution_type="f", distribution_args=[0.0]),
         ],
         proportions=[0.5, 0.5],
     )
 
     def test_stacked(self):
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         contig = self.species.get_contig(length=20, mutation_rate=1e-2)
         contig.add_dme(np.array([[0, contig.length // 2]]), self.dfe)
         while True:
@@ -3130,7 +3128,7 @@ class TestSelectionCoeffFromMutation:
             if any(is_stacked):
                 break
         selection_coeffs = [
-            stdpopsim.selection_coeff_from_mutation(ts, m) for m in ts.mutations()
+            stdpokesim.selection_coeff_from_mutation(ts, m) for m in ts.mutations()
         ]
         assert np.all(
             np.logical_or(
@@ -3140,7 +3138,7 @@ class TestSelectionCoeffFromMutation:
         )
 
     def test_msprime(self):
-        engine = stdpopsim.get_engine("msprime")
+        engine = stdpokesim.get_engine("msprime")
         contig = self.species.get_contig(length=20, mutation_rate=1e-2)
         while True:
             ts = engine.simulate(
@@ -3152,12 +3150,12 @@ class TestSelectionCoeffFromMutation:
             if ts.num_mutations > 0:
                 break
         selection_coeffs = [
-            stdpopsim.selection_coeff_from_mutation(ts, m) for m in ts.mutations()
+            stdpokesim.selection_coeff_from_mutation(ts, m) for m in ts.mutations()
         ]
         assert np.allclose(selection_coeffs, 0.0)
 
     def test_errors(self):
-        engine = stdpopsim.get_engine("msprime")
+        engine = stdpokesim.get_engine("msprime")
         contig = self.species.get_contig(length=20, mutation_rate=1e-2)
         while True:
             ts = engine.simulate(
@@ -3169,9 +3167,9 @@ class TestSelectionCoeffFromMutation:
             if ts.num_mutations > 0:
                 break
         with pytest.raises(ValueError, match="must be a"):
-            stdpopsim.selection_coeff_from_mutation("foo", next(ts.mutations()))
+            stdpokesim.selection_coeff_from_mutation("foo", next(ts.mutations()))
         with pytest.raises(ValueError, match="must be a"):
-            stdpopsim.selection_coeff_from_mutation(ts, "bar")
+            stdpokesim.selection_coeff_from_mutation(ts, "bar")
 
 
 class TestPopSizes:
@@ -3193,10 +3191,10 @@ class TestPopSizes:
     """
 
     def verify_pop_sizes(self, model, samples, generation_time=1, Q=1):
-        species = stdpopsim.get_species("HomSap")
+        species = stdpokesim.get_species("PikVol")
         contig = species.get_contig("chr17", left=1e7, right=1e7 + 1e4)
-        engine = stdpopsim.get_engine("slim")
-        sp_model = stdpopsim.DemographicModel(
+        engine = stdpokesim.get_engine("slim")
+        sp_model = stdpokesim.DemographicModel(
             id="test",
             description="foo",
             long_description="fooooooo",
@@ -3234,7 +3232,7 @@ class TestPopSizes:
                 )
             )
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.parametrize("generation_time", [1, 3])
     @pytest.mark.parametrize("Q", [1, 3])
     def test_pop_growth(self, generation_time, Q):
@@ -3244,7 +3242,7 @@ class TestPopSizes:
         samples = {"pop_0": int(300 / Q)}
         self.verify_pop_sizes(model, samples, generation_time=generation_time, Q=Q)
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.parametrize("generation_time", [1, 3])
     @pytest.mark.parametrize("Q", [1, 3])
     def test_pop_resize(self, generation_time, Q):
@@ -3255,7 +3253,7 @@ class TestPopSizes:
         samples = {"pop_0": int(300 / Q)}
         self.verify_pop_sizes(model, samples, generation_time=generation_time, Q=Q)
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.parametrize("generation_time", [1, 3])
     @pytest.mark.parametrize("Q", [1, 3])
     def test_pop_split(self, generation_time, Q):
@@ -3285,13 +3283,13 @@ class TestPloidy:
     - Check that individuals in tree sequence are haploid/diploid.
     """
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.usefixtures("caplog")
     def test_slim_population_size_haploid(self, caplog):
         N = 100
-        engine = stdpopsim.get_engine("slim")
-        contig = stdpopsim.Contig.basic_contig(length=1000, ploidy=1)
-        model = stdpopsim.PiecewiseConstantSize(N)
+        engine = stdpokesim.get_engine("slim")
+        contig = stdpokesim.Contig.basic_contig(length=1000, ploidy=1)
+        model = stdpokesim.PiecewiseConstantSize(N)
         with caplog.at_level(logging.DEBUG):
             engine.simulate(model, contig, samples={"pop_0": 2}, verbosity=2)
         log_str = " ".join([rec.getMessage() for rec in caplog.records])
@@ -3302,13 +3300,13 @@ class TestPloidy:
         (Nslim,) = match.groups()
         assert int(Nslim) == int(N / 2)
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     @pytest.mark.usefixtures("caplog")
     def test_slim_population_size_diploid(self, caplog):
         N = 100
-        engine = stdpopsim.get_engine("slim")
-        contig = stdpopsim.Contig.basic_contig(length=1000, ploidy=2)
-        model = stdpopsim.PiecewiseConstantSize(N)
+        engine = stdpokesim.get_engine("slim")
+        contig = stdpokesim.Contig.basic_contig(length=1000, ploidy=2)
+        model = stdpokesim.PiecewiseConstantSize(N)
         with caplog.at_level(logging.DEBUG):
             engine.simulate(model, contig, samples={"pop_0": 2}, verbosity=2, seed=9)
         log_str = " ".join([rec.getMessage() for rec in caplog.records])
@@ -3319,16 +3317,16 @@ class TestPloidy:
         (Nslim,) = match.groups()
         assert int(Nslim) == int(N)
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_recap_population_size(self):
         N = 100
-        model = stdpopsim.PiecewiseConstantSize(N)
+        model = stdpokesim.PiecewiseConstantSize(N)
         for ploidy in [1, 2]:
-            contig = stdpopsim.Contig.basic_contig(length=1000, ploidy=ploidy)
+            contig = stdpokesim.Contig.basic_contig(length=1000, ploidy=ploidy)
             sample_sets = model.get_sample_sets({"pop_0": 2}, ploidy=contig.ploidy)
-            rate_map = stdpopsim.get_slim_mutation_rate_map(contig)
+            rate_map = stdpokesim.get_slim_mutation_rate_map(contig)
             with open(os.devnull, "w") as scriptfile:
-                recap_epoch = stdpopsim.slim_makescript(
+                recap_epoch = stdpokesim.slim_makescript(
                     scriptfile,
                     "unused",
                     model,
@@ -3341,13 +3339,13 @@ class TestPloidy:
                 )
             assert int(recap_epoch.populations[0].start_size) == N
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_individual_ploidy(self):
         N = 100
-        model = stdpopsim.PiecewiseConstantSize(N)
-        engine = stdpopsim.get_engine("slim")
+        model = stdpokesim.PiecewiseConstantSize(N)
+        engine = stdpokesim.get_engine("slim")
         for ploidy in [1, 2]:
-            contig = stdpopsim.Contig.basic_contig(length=1000, ploidy=ploidy)
+            contig = stdpokesim.Contig.basic_contig(length=1000, ploidy=ploidy)
             ts = engine.simulate(model, contig, samples={"pop_0": 2}, seed=8)
             assert ts.num_individuals == 2
             assert ts.num_samples == 2 * ploidy
@@ -3356,11 +3354,11 @@ class TestPloidy:
 
     def test_haploidize_individuals(self):
         N = 100
-        model = stdpopsim.PiecewiseConstantSize(N)
-        engine = stdpopsim.get_engine("slim")
-        contig = stdpopsim.Contig.basic_contig(length=1000, ploidy=2)
+        model = stdpokesim.PiecewiseConstantSize(N)
+        engine = stdpokesim.get_engine("slim")
+        contig = stdpokesim.Contig.basic_contig(length=1000, ploidy=2)
         ts = engine.simulate(model, contig, samples={"pop_0": 3}, seed=7)
-        ts_hap = stdpopsim.utils.haploidize_individuals(ts)
+        ts_hap = stdpokesim.utils.haploidize_individuals(ts)
         assert ts_hap.num_individuals == ts.num_individuals * 2
         for i, j in zip(ts.samples(), ts_hap.samples()):
             assert i == j
@@ -3373,19 +3371,19 @@ class TestSpeciesProperties:
 
     def test_separate_sexes(self):
         N = 100
-        model = stdpopsim.PiecewiseConstantSize(N)
-        engine = stdpopsim.get_engine("slim")
-        for sp, ans in [("HomSap", True), ("AraTha", False)]:
-            species = stdpopsim.get_species(sp)
+        model = stdpokesim.PiecewiseConstantSize(N)
+        engine = stdpokesim.get_engine("slim")
+        for sp, ans in [("PikVol", True), ("MagMag", False)]:
+            species = stdpokesim.get_species(sp)
             contig = species.get_contig("chr1", left=1e7, right=1e7 + 1e4)
             ts = engine.simulate(model, contig, samples={"pop_0": 3}, seed=7)
             assert ts.metadata["SLiM"]["separate_sexes"] is ans
 
     def test_separate_sexes_default(self):
         N = 100
-        model = stdpopsim.PiecewiseConstantSize(N)
-        engine = stdpopsim.get_engine("slim")
-        contig1 = stdpopsim.Contig.basic_contig(length=1000, ploidy=2)
+        model = stdpokesim.PiecewiseConstantSize(N)
+        engine = stdpokesim.get_engine("slim")
+        contig1 = stdpokesim.Contig.basic_contig(length=1000, ploidy=2)
         ts = engine.simulate(model, contig1, samples={"pop_0": 3}, seed=7)
         # default
         assert ts.metadata["SLiM"]["separate_sexes"] is False
@@ -3394,6 +3392,6 @@ class TestSpeciesProperties:
         assert ts.metadata["SLiM"]["separate_sexes"] is True
         # check that each contig gets its own Species, so modifying one
         # doesn't change the other's properties
-        contig2 = stdpopsim.Contig.basic_contig(length=1000, ploidy=2)
+        contig2 = stdpokesim.Contig.basic_contig(length=1000, ploidy=2)
         ts = engine.simulate(model, contig2, samples={"pop_0": 3}, seed=7)
         assert ts.metadata["SLiM"]["separate_sexes"] is False

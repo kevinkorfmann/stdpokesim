@@ -1,0 +1,7 @@
+Population size,"37,000",Mainland pop. size
+Population size,"7,432",Island pop. size
+Growth rate (per gen.),0.0108,Island pop. growth rate
+Migration rate (per gen.),3.12e-05,Mainland-Island migration rate
+Epoch Time (gen.),436,Island splits from Mainland
+Migration rate (per gen.),0,Mainland-Island migration rate before 436 gen. ago
+Generation time (yrs.),160.0,Generation time

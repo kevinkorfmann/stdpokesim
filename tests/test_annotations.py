@@ -11,10 +11,9 @@ import pathlib
 import pytest
 import numpy as np
 import logging
-import stdpopsim
-from stdpopsim import utils
+import stdpokesim
+from stdpokesim import utils
 import tests
-import maintenance as maint
 
 # Here we download all the annotations in one go and store
 # then in the local cache directory, _test_cache. Tests are then run
@@ -28,7 +27,7 @@ saved_urls = {}
 
 def setup_module():
     destination = pathlib.Path("_test_cache/tarballs")
-    for an in stdpopsim.all_annotations():
+    for an in stdpokesim.all_annotations():
         key = an.id
         local_file = destination / (key + ".tar.gz")
         logging.info(f"key {key} local_file {local_file}")
@@ -51,19 +50,19 @@ def setup_module():
 
 
 def teardown_module():
-    for an in stdpopsim.all_annotations():
+    for an in stdpokesim.all_annotations():
         an.intervals_url = saved_urls[an.id]
         an._cache.url = an.intervals_url
 
 
-class AnnotationTestClass(stdpopsim.Annotation):
+class AnnotationTestClass(stdpokesim.Annotation):
     """
     A Annotation that we can instantiate to get an annotation for testing.
     """
 
     def __init__(self):
-        genome = stdpopsim.Genome(chromosomes=[])
-        _species = stdpopsim.Species(
+        genome = stdpokesim.Genome(chromosomes=[])
+        _species = stdpokesim.Species(
             id="TesSpe",
             ensembl_id="test_species",
             name="Test species",
@@ -117,7 +116,7 @@ class TestAnnotation(tests.CacheWritingTest):
 
     def test_cache_dirs(self):
         an = AnnotationTestClass()
-        cache_dir = stdpopsim.get_cache_dir() / "annotations" / an.species.id
+        cache_dir = stdpokesim.get_cache_dir() / "annotations" / an.species.id
         assert an.cache_path.parent == cache_dir
 
     def test_str(self):
@@ -132,7 +131,7 @@ class TestAnnotationDownload(tests.CacheWritingTest):
 
     def test_correct_url(self):
         an = AnnotationTestClass()
-        with mock.patch("stdpopsim.utils.download", autospec=True) as mocked_get:
+        with mock.patch("stdpokesim.utils.download", autospec=True) as mocked_get:
             # The destination file will be missing.
             with pytest.raises(FileNotFoundError):
                 an.download()
@@ -146,10 +145,8 @@ class TestAnnotationDownload(tests.CacheWritingTest):
             an.download()
 
     def test_download_over_cache(self):
-        # TODO: The HomSap annotations are huge. Once we include a smaller
-        # annotation set, we should instead use that, so tests are faster.
-        species = stdpopsim.get_species("HomSap")
-        an = species.get_annotations("ensembl_havana_104_CDS")
+        species = stdpokesim.get_species("PikVol")
+        an = species.get_annotations("pokedex_1_CDS")
         an.download()
         assert an.is_cached()
         an.download()
@@ -159,13 +156,13 @@ class TestAnnotationDownload(tests.CacheWritingTest):
 class TestGetChromosomeAnnotations(tests.CacheReadingTest):
     """
     Tests if we get chromosome level annotations
-    using the Ensembl_GRCh38 human GFF.
+    using the annotations bundled with the flagship species.
     """
 
     @classmethod
     def setup_class(cls):
-        species = stdpopsim.get_species("HomSap")
-        cls.an = species.get_annotations("ensembl_havana_104_exons")
+        species = stdpokesim.get_species("PikVol")
+        cls.an = species.get_annotations("pokedex_1_exons")
 
     def test_known_chromosome(self):
         cm = self.an.get_chromosome_annotations("21")
@@ -179,86 +176,3 @@ class TestGetChromosomeAnnotations(tests.CacheReadingTest):
         for bad_chrom in ["", "ABD", None]:
             with pytest.raises(ValueError):
                 self.an.get_chromosome_annotations(bad_chrom)
-
-
-class TestGetChromosomeAnnotationsDroMel(tests.CacheReadingTest):
-    """
-    Tests if we get chromosome level annotations
-    using the FlyBase_BDGP6.32.51_CDS GFF.
-    """
-
-    @classmethod
-    def setup_class(cls):
-        species = stdpopsim.get_species("DroMel")
-        cls.an = species.get_annotations("FlyBase_BDGP6.32.51_CDS")
-
-    def test_known_chromosome(self):
-        cm = self.an.get_chromosome_annotations("2L")
-        assert isinstance(cm, np.ndarray)
-
-    def test_known_chromosome_prefix(self):
-        cm = self.an.get_chromosome_annotations("chr2L")
-        assert isinstance(cm, np.ndarray)
-
-    def test_unknown_chromosome(self):
-        for bad_chrom in ["", "ABD", None]:
-            with pytest.raises(ValueError):
-                self.an.get_chromosome_annotations(bad_chrom)
-
-
-class TestGetChromosomeAnnotationsAraTha(tests.CacheReadingTest):
-    """
-    Tests if we get chromosome level annotations
-    using the ara GFF.
-    """
-
-    @classmethod
-    def setup_class(cls):
-        species = stdpopsim.get_species("AraTha")
-        cls.an = species.get_annotations("araport_11_exons")
-
-    def test_known_chromosome(self):
-        cm = self.an.get_chromosome_annotations("2")
-        assert isinstance(cm, np.ndarray)
-
-    def test_known_chromosome_prefix(self):
-        cm = self.an.get_chromosome_annotations("chr2")
-        assert isinstance(cm, np.ndarray)
-
-    def test_unknown_chromosome(self):
-        for bad_chrom in ["", "ABDEFG", None]:
-            with pytest.raises(ValueError):
-                self.an.get_chromosome_annotations(bad_chrom)
-
-
-class TestIntervalMerge:
-    """
-    Tests for the Annotation stuff.
-    """
-
-    def test_merged_static(self):
-        for closed in (True, False):
-            assert maint.merged([], closed=closed) == []
-            assert maint.merged([(10, 20), (15, 30)], closed=closed) == [(10, 30)]
-            assert maint.merged([(10, 20), (20, 30)], closed=closed) == [(10, 30)]
-            assert maint.merged([(10, 20), (22, 30)], closed=closed) == [
-                (10, 20),
-                (22, 30),
-            ]
-            assert maint.merged([(10, 20), (12, 16)], closed=closed) == [(10, 20)]
-            assert maint.merged([(12, 16), (10, 20), (13, 15)], closed=closed) == [
-                (10, 20)
-            ]
-
-        assert maint.merged([(10, 20), (21, 30)], closed=True) == [(10, 30)]
-        assert maint.merged([(10, 20), (21, 30)], closed=False) == [(10, 20), (21, 30)]
-
-    def test_merged_random(self):
-        rng = np.random.default_rng(1234)
-        for closed in (True, False):
-            # Check merging is idempotent.
-            for _ in range(100):
-                starts = rng.integers(1, 1000, size=100)
-                ends = starts + rng.integers(1, 100, size=len(starts))
-                merged_intervals = maint.merged(zip(starts, ends), closed=closed)
-                assert merged_intervals == maint.merged(merged_intervals, closed=closed)

@@ -3,7 +3,7 @@ Tests for infrastructure around traits.
 """
 
 import pytest
-import stdpopsim
+import stdpokesim
 import numpy as np
 import copy
 
@@ -40,24 +40,24 @@ def check_arg_copies(fun, args, check_arg):
 class TestTraitsModel:
 
     def test_make_traits_model(self):
-        tm = stdpopsim.TraitsModel([])
+        tm = stdpokesim.TraitsModel([])
         assert tm.traits == []
         assert tm.environments == []
         assert tm.fitness_functions == []
-        traits = [stdpopsim.Trait(id=u, type="additive") for u in "abc"]
-        tm = stdpopsim.TraitsModel(traits=traits)
+        traits = [stdpokesim.Trait(id=u, type="additive") for u in "abc"]
+        tm = stdpokesim.TraitsModel(traits=traits)
         assert tm.traits == traits
         assert tm.environments == []
         assert tm.fitness_functions == []
 
     def test_unique_trait_ids(self):
-        traits = [stdpopsim.Trait(id=u, type="additive") for u in "aba"]
+        traits = [stdpokesim.Trait(id=u, type="additive") for u in "aba"]
         with pytest.raises(ValueError, match="must be unique"):
-            stdpopsim.TraitsModel(traits=traits)
+            stdpokesim.TraitsModel(traits=traits)
 
     def test_add_fitness_function(self):
-        traits = [stdpopsim.Trait(id=u, type="additive") for u in "abc"]
-        tm = stdpopsim.TraitsModel(traits=traits)
+        traits = [stdpokesim.Trait(id=u, type="additive") for u in "abc"]
+        tm = stdpokesim.TraitsModel(traits=traits)
         fl = [
             {
                 "id": u,
@@ -76,8 +76,8 @@ class TestTraitsModel:
             assert ff.function_args == [0, 1]
 
     def test_add_fitness_function_errors(self):
-        traits = [stdpopsim.Trait(id=u, type="additive") for u in "abc"]
-        tm = stdpopsim.TraitsModel(traits=traits)
+        traits = [stdpokesim.Trait(id=u, type="additive") for u in "abc"]
+        tm = stdpokesim.TraitsModel(traits=traits)
         f = {
             "trait_ids": ["a"],
             "function_type": "gaussian",
@@ -91,8 +91,8 @@ class TestTraitsModel:
             tm.add_fitness_function(id="z", **f)
 
     def test_add_environment(self):
-        traits = [stdpopsim.Trait(id=u, type="additive") for u in "abc"]
-        tm = stdpopsim.TraitsModel(traits=traits)
+        traits = [stdpokesim.Trait(id=u, type="additive") for u in "abc"]
+        tm = stdpokesim.TraitsModel(traits=traits)
         el = [
             {
                 "id": u,
@@ -111,8 +111,8 @@ class TestTraitsModel:
             assert env.distribution_args == [0, 1]
 
     def test_add_environments_errors(self):
-        traits = [stdpopsim.Trait(id=u, type="additive") for u in "abc"]
-        tm = stdpopsim.TraitsModel(traits=traits)
+        traits = [stdpokesim.Trait(id=u, type="additive") for u in "abc"]
+        tm = stdpokesim.TraitsModel(traits=traits)
         e = {"trait_ids": ["a"], "distribution_type": "n", "distribution_args": [0, 1]}
         tm.add_environment(id="a", **e)
         with pytest.raises(ValueError, match="already exists"):
@@ -126,7 +126,7 @@ class TestEnvironment:
 
     def test_make_environment(self):
         # one trait
-        env = stdpopsim.Environment(
+        env = stdpokesim.Environment(
             id="abc",
             trait_ids=["height"],
             distribution_type="g",
@@ -138,7 +138,7 @@ class TestEnvironment:
         assert env.distribution_args == [1, 2]
         # three traits
         tids = ["height", "boop", "num_nostrils"]
-        env = stdpopsim.Environment(
+        env = stdpokesim.Environment(
             id="abc",
             trait_ids=tids,
             distribution_type="f",
@@ -158,31 +158,31 @@ class TestEnvironment:
             "distribution_type": "f",
             "distribution_args": [1, 2, 3],
         }
-        check_arg_copies(stdpopsim.Environment, args, "trait_ids")
-        check_arg_copies(stdpopsim.Environment, args, "distribution_args")
+        check_arg_copies(stdpokesim.Environment, args, "trait_ids")
+        check_arg_copies(stdpokesim.Environment, args, "distribution_args")
 
     def test_make_envionment_errors(self):
         with pytest.raises(TypeError, match="required keyword-only"):
-            stdpopsim.Environment()
+            stdpokesim.Environment()
         for bad_id in (123, [], None):
             with pytest.raises(ValueError, match="id must be a nonempty string"):
-                stdpopsim.Environment(
+                stdpokesim.Environment(
                     id=bad_id,
                     trait_ids=["foo"],
                     distribution_type="f",
                     distribution_args=[0],
                 )
         with pytest.raises(TypeError, match="required keyword-only"):
-            stdpopsim.Environment(
+            stdpokesim.Environment(
                 id="abc",
             )
         with pytest.raises(TypeError, match="required keyword-only"):
-            stdpopsim.Environment(
+            stdpokesim.Environment(
                 id="abc",
                 trait_ids=["abc"],
             )
         with pytest.raises(TypeError, match="required keyword-only"):
-            stdpopsim.Environment(
+            stdpokesim.Environment(
                 id="abc",
                 distribution_type="f",
                 distribution_args=[0],
@@ -194,7 +194,7 @@ class TestEnvironment:
             "distribution_type": "f",
             "distribution_args": [0],
         }
-        check_trait_ids_errors(stdpopsim.Environment, args)
+        check_trait_ids_errors(stdpokesim.Environment, args)
 
     def test_distribution_errors(self):
         args = {
@@ -207,18 +207,18 @@ class TestEnvironment:
         bad_args = args.copy()
         bad_args["distribution_type"] = 123
         with pytest.raises(ValueError, match="distribution_type must be str"):
-            stdpopsim.Environment(**bad_args)
+            stdpokesim.Environment(**bad_args)
 
         bad_args = args.copy()
         bad_args["distribution_type"] = "e"
         with pytest.raises(ValueError, match="not implemented as a multivariate"):
-            stdpopsim.Environment(**bad_args)
+            stdpokesim.Environment(**bad_args)
 
         bad_args = args.copy()
         for b in ([1, 2, 3, 4], []):
             bad_args["distribution_args"] = b
             with pytest.raises(ValueError, match="must be a list of length 3"):
-                stdpopsim.Environment(**bad_args)
+                stdpokesim.Environment(**bad_args)
 
     def test_mvn_errors(self):
         args = {
@@ -230,7 +230,7 @@ class TestEnvironment:
                 np.array([[1, 0.5, 0], [0.5, 2, 0], [0, 0, 3]]),
             ],
         }
-        f = stdpopsim.Environment(**args)
+        f = stdpokesim.Environment(**args)
         assert f.id == "abc"
         assert f.trait_ids == ["trait1", "trait2", "trait3"]
         assert f.distribution_type == "mvn"
@@ -238,12 +238,12 @@ class TestEnvironment:
         bad_args = args.copy()
         bad_args["distribution_args"] = [np.array([0]), np.array([1]), np.array([2])]
         with pytest.raises(ValueError, match="requires two parameters"):
-            stdpopsim.Environment(**bad_args)
+            stdpokesim.Environment(**bad_args)
 
         bad_args = args.copy()
         bad_args["distribution_args"] = [np.array([0, 1]), args["distribution_args"][1]]
         with pytest.raises(ValueError, match="must be 1 dimensional of length 3"):
-            stdpopsim.Environment(**bad_args)
+            stdpokesim.Environment(**bad_args)
 
         bad_args = args.copy()
         bad_args["distribution_args"] = [
@@ -251,7 +251,7 @@ class TestEnvironment:
             np.array([0, 1, 2]),
         ]
         with pytest.raises(ValueError, match="must be 2 dimensional"):
-            stdpopsim.Environment(**bad_args)
+            stdpokesim.Environment(**bad_args)
 
         bad_args = args.copy()
         bad_args["distribution_args"] = [
@@ -259,28 +259,28 @@ class TestEnvironment:
             np.array([[1, 1, 0], [1, 1, 1]]),
         ]
         with pytest.raises(ValueError, match="must be square.* with dimensions .3, 3."):
-            stdpopsim.Environment(**bad_args)
+            stdpokesim.Environment(**bad_args)
 
         bad_args = args.copy()
         S = args["distribution_args"][1]
         S[1, 2] = 10
         bad_args["distribution_args"] = [args["distribution_args"][0], S]
         with pytest.raises(ValueError, match="must be symmetric"):
-            stdpopsim.Environment(**bad_args)
+            stdpokesim.Environment(**bad_args)
 
         bad_args = args.copy()
         S = args["distribution_args"][1]
         S[1, 2] = S[2, 1] = 10
         bad_args["distribution_args"] = [args["distribution_args"][0], S]
         with pytest.raises(ValueError, match="is not positive definite"):
-            stdpopsim.Environment(**bad_args)
+            stdpokesim.Environment(**bad_args)
 
 
 class TestTrait:
 
     def test_make_trait(self):
         for t, ta in [("identity", []), ("threshold", [-1]), ("liability", [-2, 3])]:
-            tr = stdpopsim.Trait(
+            tr = stdpokesim.Trait(
                 id="num_bristles", type="additive", transform=t, transform_args=ta
             )
             assert tr.id == "num_bristles"
@@ -288,7 +288,7 @@ class TestTrait:
             assert tr.transform == t
             assert tr.transform_args == ta
 
-        tr = stdpopsim.Trait(
+        tr = stdpokesim.Trait(
             id="num_bristles", type="multiplicative", transform=t, transform_args=ta
         )
         assert tr.id == "num_bristles"
@@ -303,20 +303,20 @@ class TestTrait:
             "transform": "threshold",
             "transform_args": [2],
         }
-        check_arg_copies(stdpopsim.Trait, args, "transform_args")
+        check_arg_copies(stdpokesim.Trait, args, "transform_args")
 
     def test_make_trait_errors(self):
         with pytest.raises(TypeError, match="required .* argument"):
-            stdpopsim.Trait()
+            stdpokesim.Trait()
         for bad_id in (123, [], None):
             with pytest.raises(ValueError, match="id must be a nonempty string"):
-                stdpopsim.Trait(id=bad_id, type="additive")
+                stdpokesim.Trait(id=bad_id, type="additive")
         for bad_type in (123, [], None):
             with pytest.raises(ValueError, match="Unknown trait type"):
-                stdpopsim.Trait(id="foo", type=bad_type)
+                stdpokesim.Trait(id="foo", type=bad_type)
         for bad_transform in (123, [], None):
             with pytest.raises(ValueError, match="Transform .* unknown"):
-                stdpopsim.Trait(
+                stdpokesim.Trait(
                     id="foo",
                     type="additive",
                     transform=bad_transform,
@@ -324,7 +324,7 @@ class TestTrait:
                 )
         for bad_args in ("abc", 123):
             with pytest.raises(ValueError, match="transform_args must be"):
-                stdpopsim.Trait(
+                stdpokesim.Trait(
                     id="foo",
                     type="additive",
                     transform="identity",
@@ -334,14 +334,14 @@ class TestTrait:
     def test_type_errors(self):
         for bad_type in ("abc", 123, None, ""):
             with pytest.raises(ValueError, match="Unknown trait type"):
-                stdpopsim.Trait(
+                stdpokesim.Trait(
                     id="foo", type=bad_type, transform="identity", transform_args=[]
                 )
 
     def test_identity_errors(self):
         for bad_args in ([0], [-1]):
             with pytest.raises(ValueError, match="identity transform"):
-                stdpopsim.Trait(
+                stdpokesim.Trait(
                     id="foo",
                     type="additive",
                     transform="identity",
@@ -351,7 +351,7 @@ class TestTrait:
     def test_threshold_errors(self):
         for bad_args in (None, [], [-1, 2]):
             with pytest.raises(ValueError, match="threshold transform"):
-                stdpopsim.Trait(
+                stdpokesim.Trait(
                     id="foo",
                     type="additive",
                     transform="threshold",
@@ -361,20 +361,20 @@ class TestTrait:
     def test_liability_errors(self):
         for bad_args in (None, [], [1], [-1, 2, 3]):
             with pytest.raises(ValueError, match="liability transform"):
-                stdpopsim.Trait(
+                stdpokesim.Trait(
                     id="foo",
                     type="additive",
                     transform="liability",
                     transform_args=bad_args,
                 )
         with pytest.raises(ValueError, match="must be positive"):
-            stdpopsim.Trait(
+            stdpokesim.Trait(
                 id="foo", type="additive", transform="liability", transform_args=[0, -2]
             )
 
     def test_unknown_transform(self):
         with pytest.raises(ValueError, match="Transform .* unknown"):
-            stdpopsim.Trait(
+            stdpokesim.Trait(
                 id="foo", type="additive", transform="xyz", transform_args=[]
             )
 
@@ -382,7 +382,7 @@ class TestTrait:
 class TestFitnessFunction:
 
     def test_make_fitness_function(self):
-        f = stdpopsim.FitnessFunction(
+        f = stdpokesim.FitnessFunction(
             id="foo",
             trait_ids=["fitness"],
             function_type="gaussian",
@@ -395,9 +395,9 @@ class TestFitnessFunction:
 
     def test_make_fitness_function_errors(self):
         with pytest.raises(TypeError, match="required keyword-only arg"):
-            stdpopsim.FitnessFunction()
+            stdpokesim.FitnessFunction()
         with pytest.raises(ValueError, match="Unknown function type foo."):
-            stdpopsim.FitnessFunction(
+            stdpokesim.FitnessFunction(
                 id="ff", trait_ids=["fitness"], function_type="foo", function_args=[0]
             )
         args = {
@@ -409,12 +409,12 @@ class TestFitnessFunction:
         for bad_arg in [0, [], None, id]:
             args["function_type"] = bad_arg
             with pytest.raises(ValueError, match="must be a str"):
-                stdpopsim.FitnessFunction(**args)
+                stdpokesim.FitnessFunction(**args)
         args["function_type"] = "gaussian"
         for bad_id in (123, [], None):
             args["id"] = bad_id
             with pytest.raises(ValueError, match="id must be a nonempty string"):
-                stdpopsim.FitnessFunction(**args)
+                stdpokesim.FitnessFunction(**args)
 
     def test_trait_ids_errors(self):
         args = {
@@ -422,7 +422,7 @@ class TestFitnessFunction:
             "function_type": "gaussian",
             "function_args": [np.array([0]), np.array([[1]])],
         }
-        check_trait_ids_errors(stdpopsim.FitnessFunction, args)
+        check_trait_ids_errors(stdpokesim.FitnessFunction, args)
 
     def test_make_fitness_function_copies(self):
         args = {
@@ -431,8 +431,8 @@ class TestFitnessFunction:
             "function_type": "threshold",
             "function_args": [1, 2, 3],
         }
-        check_arg_copies(stdpopsim.FitnessFunction, args, "trait_ids")
-        check_arg_copies(stdpopsim.FitnessFunction, args, "function_args")
+        check_arg_copies(stdpokesim.FitnessFunction, args, "trait_ids")
+        check_arg_copies(stdpokesim.FitnessFunction, args, "function_args")
 
     def test_threshold_errors(self):
         args = {
@@ -441,26 +441,26 @@ class TestFitnessFunction:
             "function_type": "threshold",
             "function_args": [0.1, 0, 2],
         }
-        f = stdpopsim.FitnessFunction(**args)
+        f = stdpokesim.FitnessFunction(**args)
         assert f.id == "foo"
         assert f.trait_ids == ["trait1"]
         assert f.function_type == "threshold"
         args["function_args"] = [2, 3]
         with pytest.raises(ValueError, match="takes three arguments"):
-            stdpopsim.FitnessFunction(**args)
+            stdpokesim.FitnessFunction(**args)
         for bad_val in [-1, 10]:
             args["function_args"] = [bad_val, 5, 3]
             with pytest.raises(ValueError, match="must be between 0 and 1"):
-                stdpopsim.FitnessFunction(**args)
+                stdpokesim.FitnessFunction(**args)
         for bad_val in [
             -1,
         ]:
             args["function_args"] = [0.5, bad_val, 3]
             with pytest.raises(ValueError, match="must be nonnegative"):
-                stdpopsim.FitnessFunction(**args)
+                stdpokesim.FitnessFunction(**args)
             args["function_args"] = [0.5, 2, bad_val]
             with pytest.raises(ValueError, match="must be nonnegative"):
-                stdpopsim.FitnessFunction(**args)
+                stdpokesim.FitnessFunction(**args)
 
     def test_gaussian_errors(self):
         args = {
@@ -472,7 +472,7 @@ class TestFitnessFunction:
                 np.array([[1, 0.5, 0], [0.5, 2, 0], [0, 0, 3]]),
             ],
         }
-        f = stdpopsim.FitnessFunction(**args)
+        f = stdpokesim.FitnessFunction(**args)
         assert f.id == "foo"
         assert f.trait_ids == ["trait1", "trait2", "trait3"]
         assert f.function_type == "gaussian"
@@ -480,17 +480,17 @@ class TestFitnessFunction:
         bad_args = args.copy()
         bad_args["function_args"] = [np.array([0]), np.array([1]), np.array([2])]
         with pytest.raises(ValueError, match="requires two parameters"):
-            stdpopsim.FitnessFunction(**bad_args)
+            stdpokesim.FitnessFunction(**bad_args)
 
         bad_args = args.copy()
         bad_args["function_args"] = [np.array([0, 1]), args["function_args"][1]]
         with pytest.raises(ValueError, match="must be 1 dimensional of length 3"):
-            stdpopsim.FitnessFunction(**bad_args)
+            stdpokesim.FitnessFunction(**bad_args)
 
         bad_args = args.copy()
         bad_args["function_args"] = [args["function_args"][0], np.array([0, 1, 2])]
         with pytest.raises(ValueError, match="must be 2 dimensional"):
-            stdpopsim.FitnessFunction(**bad_args)
+            stdpokesim.FitnessFunction(**bad_args)
 
         # do we really want to require this?
         bad_args = args.copy()
@@ -499,7 +499,7 @@ class TestFitnessFunction:
             list(args["function_args"][1]),
         ]
         with pytest.raises(ValueError, match="is not a numpy array"):
-            stdpopsim.FitnessFunction(**bad_args)
+            stdpokesim.FitnessFunction(**bad_args)
 
         bad_args = args.copy()
         bad_args["function_args"] = [
@@ -507,18 +507,18 @@ class TestFitnessFunction:
             np.array([[1, 1, 0], [1, 1, 1]]),
         ]
         with pytest.raises(ValueError, match="must be square.* with dimensions .3, 3."):
-            stdpopsim.FitnessFunction(**bad_args)
+            stdpokesim.FitnessFunction(**bad_args)
 
         bad_args = args.copy()
         S = args["function_args"][1]
         S[1, 2] = 10
         bad_args["function_args"] = [args["function_args"][0], S]
         with pytest.raises(ValueError, match="must be symmetric"):
-            stdpopsim.FitnessFunction(**bad_args)
+            stdpokesim.FitnessFunction(**bad_args)
 
         bad_args = args.copy()
         S = args["function_args"][1]
         S[1, 2] = S[2, 1] = 10
         bad_args["function_args"] = [args["function_args"][0], S]
         with pytest.raises(ValueError, match="is not positive definite"):
-            stdpopsim.FitnessFunction(**bad_args)
+            stdpokesim.FitnessFunction(**bad_args)

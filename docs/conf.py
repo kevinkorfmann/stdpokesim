@@ -23,9 +23,9 @@ sys.path.append(os.path.abspath("./_ext"))
 
 # -- Project information -----------------------------------------------------
 
-project = "stdpopsim"
-copyright = f"2019-{datetime.datetime.now().year}, PopSim Consortium"
-author = "PopSim Consortium"
+project = "stdpokesim"
+author = "PopSim Consortium and stdpokesim contributors"
+copyright = f"2019-{datetime.datetime.now().year}, {author}"
 
 # get the release version from the setuptools_scm
 try:
@@ -101,8 +101,8 @@ html_theme = "sphinx_rtd_theme"
 #
 html_context = {
     "display_github": True,
-    "github_user": "popsim-consortium",
-    "github_repo": "stdpopsim",  # or "stdpopsim-docs" if .rst live there
+    "github_user": "kevinkorfmann",
+    "github_repo": "stdpokesim",
     "github_version": "main",  # the branch/tag to link to
     "conf_py_path": "/docs/",  # path in the repo to the docs root (relative)
     "version": version,
@@ -140,7 +140,7 @@ html_css_files = [
 # -- Options for HTMLHelp output ---------------------------------------------
 
 # Output file base name for HTML help builder.
-htmlhelp_basename = "stdpopsimdoc"
+htmlhelp_basename = "stdpokesimdoc"
 
 
 # -- Options for LaTeX output ------------------------------------------------
@@ -166,8 +166,8 @@ latex_elements = {
 latex_documents = [
     (
         index_doc,
-        "stdpopsim.tex",
-        "stdpopsim Documentation",
+        "stdpokesim.tex",
+        "stdpokesim Documentation",
         "PopSim Consortium",
         "manual",
     ),
@@ -178,7 +178,7 @@ latex_documents = [
 
 # One entry per manual page. List of tuples
 # (source start file, name, description, authors, manual section).
-man_pages = [(index_doc, "stdpopsim", "stdpopsim Documentation", [author], 1)]
+man_pages = [(index_doc, "stdpokesim", "stdpokesim Documentation", [author], 1)]
 
 
 # -- Options for Texinfo output ----------------------------------------------
@@ -189,10 +189,10 @@ man_pages = [(index_doc, "stdpopsim", "stdpopsim Documentation", [author], 1)]
 texinfo_documents = [
     (
         index_doc,
-        "stdpopsim",
-        "stdpopsim Documentation",
+        "stdpokesim",
+        "stdpokesim Documentation",
         author,
-        "stdpopsim",
+        "stdpokesim",
         "One line description of project.",
         "Miscellaneous",
     ),
@@ -235,4 +235,29 @@ intersphinx_mapping = {
 todo_include_todos = True
 
 # Github repo
-issues_github_path = "popsim-consortium/stdpopsim"
+issues_github_path = "kevinkorfmann/stdpokesim"
+
+# -- The meadow on the front page ---------------------------------------------
+
+
+def _meadow_context():
+    """
+    The list of species that run across the top of the front page: see
+    _templates/page.html and _static/meadow.js. The pictures are loaded by
+    the reader's browser from Pokemon Database; none are stored in this
+    repository.
+    """
+    import json
+
+    from maintenance import pokedex
+
+    # Name, ID, generation, the URL of the picture to show, and the type,
+    # which decides the kind of landscape the species turns up in.
+    runners = [
+        [p.name, p.id, p.generation, p.animated_sprite_url or p.sprite_url, p.type1]
+        for p in pokedex.POKEMON
+    ]
+    return {"meadow_runners": json.dumps(runners, ensure_ascii=True)}
+
+
+html_context.update(_meadow_context())

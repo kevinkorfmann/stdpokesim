@@ -25,8 +25,8 @@ matplotlib.use("Agg")  # don't try to use $DISPLAY
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.backends.backend_pdf import PdfPages  # noqa: E402
 
-import stdpopsim  # noqa: E402
-import stdpopsim.cli  # noqa: E402
+import stdpokesim  # noqa: E402
+import stdpokesim.cli  # noqa: E402
 
 
 def warning(msg):
@@ -40,7 +40,7 @@ def irradiate(contig, x=20):
     """
     Increase mutation rate by a factor of `x`.
     """
-    return stdpopsim.Contig(
+    return stdpokesim.Contig(
         recombination_map=contig.recombination_map,
         bacterial_recombination=contig.bacterial_recombination,
         gene_conversion_fraction=contig.gene_conversion_fraction,
@@ -56,13 +56,13 @@ def irradiate(contig, x=20):
 
 
 def _onepop_PC(engine_id, out_dir, seed, N0=1000, *size_changes, **sim_kwargs):
-    species = stdpopsim.get_species("CanFam")
-    contig = species.get_contig("chr35", right=265e3)  # ~265 kb
+    species = stdpokesim.get_species("PikVol")
+    contig = species.get_contig("chr25", right=265e3)  # ~265 kb
     contig = irradiate(contig)
-    model = stdpopsim.PiecewiseConstantSize(N0, *size_changes)
+    model = stdpokesim.PiecewiseConstantSize(N0, *size_changes)
     model.generation_time = species.generation_time
     samples = {"pop_0": 100}
-    engine = stdpopsim.get_engine(engine_id)
+    engine = stdpokesim.get_engine(engine_id)
     t0 = time.perf_counter()
     ts = engine.simulate(model, contig, samples, seed=seed, **sim_kwargs)
     t1 = time.perf_counter()
@@ -136,9 +136,9 @@ def onepop_bottleneck_slim3(out_dir, seed):
     )
 
 
-class _PiecewiseSize(stdpopsim.DemographicModel):
+class _PiecewiseSize(stdpokesim.DemographicModel):
     """
-    A copy of stdpopsim.PiecewiseConstantSize that permits growth rates.
+    A copy of stdpokesim.PiecewiseConstantSize that permits growth rates.
     """
 
     def __init__(self, N0, growth_rate, *args):
@@ -163,13 +163,13 @@ class _PiecewiseSize(stdpopsim.DemographicModel):
 
 def _onepop_expgrowth(engine_id, out_dir, seed, N0=5000, N1=500, T=1000, **sim_kwargs):
     growth_rate = -np.log(N1 / N0) / T
-    species = stdpopsim.get_species("DroMel")
-    contig = species.get_contig("chr2R", right=250e3)  # ~250 kb
+    species = stdpokesim.get_species("CatVir")
+    contig = species.get_contig("chr2", right=250e3)  # ~250 kb
     contig = irradiate(contig)
     model = _PiecewiseSize(N0, growth_rate, (T, N1, 0))
     model.generation_time = species.generation_time
     samples = {"pop_0": 100}
-    engine = stdpopsim.get_engine(engine_id)
+    engine = stdpokesim.get_engine(engine_id)
     t0 = time.perf_counter()
     ts = engine.simulate(model, contig, samples, seed=seed, **sim_kwargs)
     t1 = time.perf_counter()
@@ -222,10 +222,10 @@ def _twopop_IM(
     samples=None,
     **sim_kwargs,
 ):
-    species = stdpopsim.get_species("AraTha")
+    species = stdpokesim.get_species("BulSem")
     contig = species.get_contig("chr5", right=270e3)  # ~270 kb
     contig = irradiate(contig)
-    model = stdpopsim.IsolationWithMigration(NA=NA, N1=N1, N2=N2, T=T, M12=M12, M21=M21)
+    model = stdpokesim.IsolationWithMigration(NA=NA, N1=N1, N2=N2, T=T, M12=M12, M21=M21)
     if pulse is not None:
         model.model.events.append(pulse)
         model.model.events.sort(key=lambda x: x.time)
@@ -234,7 +234,7 @@ def _twopop_IM(
     model.generation_time = 3
     if samples is None:
         samples = {"pop1": 50, "pop2": 50, "ancestral": 0}
-    engine = stdpopsim.get_engine(engine_id)
+    engine = stdpokesim.get_engine(engine_id)
     t0 = time.perf_counter()
     ts = engine.simulate(model, contig, samples, seed=seed, **sim_kwargs)
     t1 = time.perf_counter()
@@ -358,58 +358,58 @@ def do_cmd(cmd, out_dir, seed):
     out_file = out_dir / f"{seed}.trees"
     full_cmd = cmd + f" -o {out_file} -s {seed}".split()
     t0 = time.perf_counter()
-    stdpopsim.cli.stdpopsim_main(full_cmd)
+    stdpokesim.cli.stdpokesim_main(full_cmd)
     t1 = time.perf_counter()
     assert os.path.exists(out_file)
     return out_file, t1 - t0
 
 
-_homsap_250k = " HomSap -c chr1 -l 0.001 "
+_pikvol_250k = " PikVol -c chr1 --right 250000 "
+_kabdom_250k = " KabDom -c 1 --right 250000 "
 
 
-def Africa_1T12_msprime1(out_dir, seed):
-    cmd = "-e msprime" + _homsap_250k + "-d Africa_1T12 100"
+def KantoDecline_1O96_msprime1(out_dir, seed):
+    cmd = "-e msprime" + _pikvol_250k + "-d KantoDecline_1O96 100"
     return do_cmd(cmd, out_dir, seed)
 
 
-def Africa_1T12_slim1(out_dir, seed):
-    cmd = "-e slim" + _homsap_250k + "-d Africa_1T12 100"
+def KantoDecline_1O96_slim1(out_dir, seed):
+    cmd = "-e slim" + _pikvol_250k + "-d KantoDecline_1O96 100"
     return do_cmd(cmd, out_dir, seed)
 
 
-def OutOfAfrica_3G09_msprime1(out_dir, seed):
+def OutOfViridian_3O96_msprime1(out_dir, seed):
     samples = 3 * " 33"
-    cmd = "-e msprime" + _homsap_250k + "-d OutOfAfrica_3G09" + samples
+    cmd = "-e msprime" + _pikvol_250k + "-d OutOfViridian_3O96" + samples
     return do_cmd(cmd, out_dir, seed)
 
 
-def OutOfAfrica_3G09_slim1(out_dir, seed):
+def OutOfViridian_3O96_slim1(out_dir, seed):
     samples = 3 * " 33"
-    cmd = "-e slim" + _homsap_250k + "-d OutOfAfrica_3G09" + samples
+    cmd = "-e slim" + _pikvol_250k + "-d OutOfViridian_3O96" + samples
     return do_cmd(cmd, out_dir, seed)
 
 
-def AmericanAdmixture_4B11_msprime1(out_dir, seed):
+def VermilionAdmixture_4O96_msprime1(out_dir, seed):
     samples = 4 * " 25"
-    cmd = "-e msprime" + _homsap_250k + "-d AmericanAdmixture_4B11" + samples
+    cmd = "-e msprime" + _pikvol_250k + "-d VermilionAdmixture_4O96" + samples
     return do_cmd(cmd, out_dir, seed)
 
 
-def AmericanAdmixture_4B11_slim1(out_dir, seed):
+def VermilionAdmixture_4O96_slim1(out_dir, seed):
     samples = 4 * " 25"
-    cmd = "-e slim" + _homsap_250k + "-d AmericanAdmixture_4B11" + samples
+    cmd = "-e slim" + _pikvol_250k + "-d VermilionAdmixture_4O96" + samples
     return do_cmd(cmd, out_dir, seed)
 
 
-def AncientEurasia_9K19_msprime1(out_dir, seed):
-    samples = 8 * " 12"
-    cmd = "-e msprime" + _homsap_250k + "-d AncientEurasia_9K19" + samples
+def DomeFossil_2O96_msprime1(out_dir, seed):
+    # A model with ancient samples.
+    cmd = "-e msprime" + _kabdom_250k + "-d DomeFossil_2O96 Revived:50 Ancient:50"
     return do_cmd(cmd, out_dir, seed)
 
 
-def AncientEurasia_9K19_slim1(out_dir, seed):
-    samples = 8 * " 12"
-    cmd = "-e slim" + _homsap_250k + "-d AncientEurasia_9K19" + samples
+def DomeFossil_2O96_slim1(out_dir, seed):
+    cmd = "-e slim" + _kabdom_250k + "-d DomeFossil_2O96 Revived:50 Ancient:50"
     return do_cmd(cmd, out_dir, seed)
 
 
@@ -589,14 +589,14 @@ _simulation_functions = [
     twopop_ancient_samples_msprime1,
     twopop_ancient_samples_slim1,
     twopop_ancient_samples_slim2,
-    Africa_1T12_msprime1,
-    Africa_1T12_slim1,
-    OutOfAfrica_3G09_msprime1,
-    OutOfAfrica_3G09_slim1,
-    AmericanAdmixture_4B11_msprime1,
-    AmericanAdmixture_4B11_slim1,
-    AncientEurasia_9K19_msprime1,
-    AncientEurasia_9K19_slim1,
+    KantoDecline_1O96_msprime1,
+    KantoDecline_1O96_slim1,
+    OutOfViridian_3O96_msprime1,
+    OutOfViridian_3O96_slim1,
+    VermilionAdmixture_4O96_msprime1,
+    VermilionAdmixture_4O96_slim1,
+    DomeFossil_2O96_msprime1,
+    DomeFossil_2O96_slim1,
 ]
 
 _stats_functions = [
@@ -628,10 +628,10 @@ _default_comparisons = [
     (twopop_pulse_migration_msprime1, twopop_pulse_migration_slim2),
     (twopop_ancient_samples_msprime1, twopop_ancient_samples_slim1),
     (twopop_ancient_samples_msprime1, twopop_ancient_samples_slim2),
-    (Africa_1T12_msprime1, Africa_1T12_slim1),
-    (OutOfAfrica_3G09_msprime1, OutOfAfrica_3G09_slim1),
-    (AmericanAdmixture_4B11_msprime1, AmericanAdmixture_4B11_slim1),
-    (AncientEurasia_9K19_msprime1, AncientEurasia_9K19_slim1),
+    (KantoDecline_1O96_msprime1, KantoDecline_1O96_slim1),
+    (OutOfViridian_3O96_msprime1, OutOfViridian_3O96_slim1),
+    (VermilionAdmixture_4O96_msprime1, VermilionAdmixture_4O96_slim1),
+    (DomeFossil_2O96_msprime1, DomeFossil_2O96_slim1),
 ]
 
 stats_functions = {f.__name__: f for f in _stats_functions}

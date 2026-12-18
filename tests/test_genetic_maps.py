@@ -11,8 +11,8 @@ import pathlib
 import msprime
 import pytest
 
-import stdpopsim
-from stdpopsim import utils
+import stdpokesim
+from stdpokesim import utils
 import tests
 
 # Here we download all the genetic map tarballs in one go and store
@@ -27,9 +27,9 @@ saved_urls = {}
 
 def setup_module():
     destination = pathlib.Path("_test_cache/tarballs")
-    for genetic_map in stdpopsim.all_genetic_maps():
+    for genetic_map in stdpokesim.all_genetic_maps():
         key = genetic_map.id
-        local_file = destination / (key + ".tar.gz")
+        local_file = destination / (key + ".tar")
         if not local_file.exists():
             cache_dir = local_file.parent
             cache_dir.mkdir(exist_ok=True, parents=True)
@@ -49,19 +49,19 @@ def setup_module():
 
 
 def teardown_module():
-    for genetic_map in stdpopsim.all_genetic_maps():
+    for genetic_map in stdpokesim.all_genetic_maps():
         genetic_map.url = saved_urls[genetic_map.id]
         genetic_map._cache.url = genetic_map.url
 
 
-class GeneticMapTestClass(stdpopsim.GeneticMap):
+class GeneticMapTestClass(stdpokesim.GeneticMap):
     """
     A genetic map that we can instantiate to get a genetic map for testing.
     """
 
     def __init__(self):
-        genome = stdpopsim.Genome(chromosomes=[])
-        _species = stdpopsim.Species(
+        genome = stdpokesim.Genome(chromosomes=[])
+        _species = stdpokesim.Species(
             id="TesSpe",
             ensembl_id="test_species",
             name="Test species",
@@ -137,7 +137,7 @@ class TestGeneticMap(tests.CacheWritingTest):
 
     def test_cache_dirs(self):
         gm = GeneticMapTestClass()
-        cache_dir = stdpopsim.get_cache_dir() / "genetic_maps" / gm.species.id / gm.id
+        cache_dir = stdpokesim.get_cache_dir() / "genetic_maps" / gm.species.id / gm.id
         assert gm.map_cache_dir == cache_dir
 
     def test_str(self):
@@ -152,23 +152,23 @@ class TestGeneticMapDownload(tests.CacheWritingTest):
 
     def test_correct_url(self):
         gm = GeneticMapTestClass()
-        with mock.patch("stdpopsim.utils.download", autospec=True) as mocked_get:
+        with mock.patch("stdpokesim.utils.download", autospec=True) as mocked_get:
             # The destination file will be missing.
             with pytest.raises(FileNotFoundError):
                 gm.download()
         mocked_get.assert_called_once_with(gm.url, mock.ANY)
 
     def test_download_over_cache(self):
-        species = stdpopsim.get_species("DroMel")
-        gm = species.get_genetic_map("ComeronCrossover_dm6")
+        species = stdpokesim.get_species("PikVol")
+        gm = species.get_genetic_map("OakCrosses_PikVol1")
         gm.download()
         assert gm.is_cached()
         gm.download()
         assert gm.is_cached()
 
     def test_multiple_threads_downloading(self):
-        species = stdpopsim.get_species("DroMel")
-        gm = species.get_genetic_map("ComeronCrossover_dm6")
+        species = stdpokesim.get_species("PikVol")
+        gm = species.get_genetic_map("OakCrosses_PikVol1")
         gm.download()
         saved = gm._cache.is_cached
         try:
@@ -187,26 +187,26 @@ class TestAllGeneticMaps(tests.CacheReadingTest):
     """
 
     def test_non_empty(self):
-        assert len(list(stdpopsim.all_genetic_maps())) > 0
+        assert len(list(stdpokesim.all_genetic_maps())) > 0
 
     def test_types(self):
-        for gm in stdpopsim.all_genetic_maps():
-            assert isinstance(gm, stdpopsim.GeneticMap)
+        for gm in stdpokesim.all_genetic_maps():
+            assert isinstance(gm, stdpokesim.GeneticMap)
 
     def test_ids(self):
-        for gm in stdpopsim.all_genetic_maps():
+        for gm in stdpokesim.all_genetic_maps():
             assert isinstance(gm.id, str)
             assert utils.is_valid_genetic_map_id(gm.id)
 
 
 class TestGetChromosomeMap(tests.CacheReadingTest):
     """
-    Tests if we get chromosome maps using the HapMapII_GRCh37 human map.
+    Tests if we get chromosome maps using the OakCrosses_PikVol1 map.
     """
 
     def test_warning_from_no_mapped_chromosome(self):
-        species = stdpopsim.get_species("HomSap")
-        genetic_map = species.get_genetic_map("HapMapII_GRCh37")
+        species = stdpokesim.get_species("PikVol")
+        genetic_map = species.get_genetic_map("OakCrosses_PikVol1")
         chrom = species.genome.get_chromosome("chrY")
         with pytest.warns(UserWarning, match="Genetic map not found"):
             cm = genetic_map.get_chromosome_map(chrom.id)
@@ -214,27 +214,16 @@ class TestGetChromosomeMap(tests.CacheReadingTest):
         assert chrom.length == cm.sequence_length
 
     def test_known_chromosome(self):
-        species = stdpopsim.get_species("CanFam")
-        genetic_map = species.get_genetic_map("Campbell2016_CanFam3_1")
+        species = stdpokesim.get_species("PikVol")
+        genetic_map = species.get_genetic_map("ViridianLD_PikVol1")
         chrom = species.genome.get_chromosome("1")
         cm = genetic_map.get_chromosome_map(chrom.id)
         assert isinstance(cm, msprime.RateMap)
         assert chrom.length == cm.sequence_length
 
-    def test_warning_for_long_genetic_map(self):
-        species = stdpopsim.get_species("HomSap")
-        genetic_map = species.get_genetic_map("HapMapII_GRCh37")
-        chrom = species.genome.get_chromosome("chr1")
-        with pytest.warns(
-            UserWarning, match="Genetic map.*is longer than chromosome length"
-        ):
-            cm = genetic_map.get_chromosome_map(chrom.id)
-        assert isinstance(cm, msprime.RateMap)
-        assert chrom.length < cm.sequence_length
-
     def test_unknown_chromosome(self):
-        species = stdpopsim.get_species("HomSap")
-        genetic_map = species.get_genetic_map("HapMapII_GRCh37")
+        species = stdpokesim.get_species("PikVol")
+        genetic_map = species.get_genetic_map("OakCrosses_PikVol1")
         for bad_chrom in ["", "ABD", None]:
             with pytest.raises(ValueError):
                 genetic_map.get_chromosome_map(bad_chrom)
@@ -242,7 +231,7 @@ class TestGetChromosomeMap(tests.CacheReadingTest):
     @pytest.mark.filterwarnings("ignore: Genetic map.*is longer than chromosome length")
     @pytest.mark.filterwarnings("error: Genetic map not found")
     def test_one_chrom_from_each_map(self):
-        for gm in stdpopsim.all_genetic_maps():
+        for gm in stdpokesim.all_genetic_maps():
             species = gm.species
             # Just load the first chromosome in the list.
             # There's no requirement that any given chromosome is actually
@@ -252,3 +241,34 @@ class TestGetChromosomeMap(tests.CacheReadingTest):
             # using the warnings filter).
             chrom = species.genome.chromosomes[0]
             gm.get_chromosome_map(chrom.id)
+
+
+class TestLongGeneticMap(tests.CacheWritingTest):
+    """
+    Tests that we warn when a genetic map is longer than its chromosome.
+    """
+
+    def test_warning_for_long_genetic_map(self, tmp_path):
+        species = stdpokesim.get_species("PikVol")
+        chrom = species.genome.get_chromosome("chr1")
+        map_file = tmp_path / "long_chr1.txt"
+        with open(map_file, "w") as f:
+            print("Chromosome\tPosition(bp)\tRate(cM/Mb)\tMap(cM)", file=f)
+            print("chr1\t1000\t1.0\t0.0", file=f)
+            print(f"chr1\t{chrom.length + 1000}\t0.0\t{chrom.length / 1e6}", file=f)
+        tarball = tmp_path / "long.tar"
+        with tarfile.open(tarball, mode="w") as tar_file:
+            tar_file.add(map_file, arcname=map_file.name)
+        genetic_map = stdpokesim.GeneticMap(
+            species=species,
+            id="TooLong_PikVol1",
+            url=tarball.as_uri(),
+            sha256=utils.sha256(tarball),
+            file_pattern="long_chr{id}.txt",
+        )
+        with pytest.warns(
+            UserWarning, match="Genetic map.*is longer than chromosome length"
+        ):
+            cm = genetic_map.get_chromosome_map(chrom.id)
+        assert isinstance(cm, msprime.RateMap)
+        assert chrom.length < cm.sequence_length

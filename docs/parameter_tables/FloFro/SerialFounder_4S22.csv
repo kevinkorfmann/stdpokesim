@@ -1,0 +1,11 @@
+Population size,"28,000",Origin pop. size
+Population size,"14,000",Step1 pop. size
+Population size,"9,333",Step2 pop. size
+Population size,"7,000",Step3 pop. size
+Population size,139,"Step3 pop. size before 1,541 gen. ago"
+Epoch Time (gen.),"1,712",Step3 splits from Step2
+Population size,139,"Step2 pop. size before 3,253 gen. ago"
+Epoch Time (gen.),"3,424",Step2 splits from Step1
+Population size,139,"Step1 pop. size before 4,965 gen. ago"
+Epoch Time (gen.),"5,136",Step1 splits from Origin
+Generation time (yrs.),1.4,Generation time

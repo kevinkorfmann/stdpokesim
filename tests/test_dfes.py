@@ -4,11 +4,11 @@ Tests for simulation dfe infrastructure
 
 import sys
 import pytest
-import stdpopsim
+import stdpokesim
 import textwrap
 import numpy as np
-from stdpopsim import dfe
-from stdpopsim import utils
+from stdpokesim import dfe
+from stdpokesim import utils
 
 from .test_traits import check_trait_ids_errors
 
@@ -33,7 +33,7 @@ class TestCreateMutationType:
         assert mt.trait_ids == ["fitness"]
 
     def test_bad_trait_ids(self):
-        check_trait_ids_errors(stdpopsim.MutationType, {})
+        check_trait_ids_errors(stdpokesim.MutationType, {})
 
     def test_Q_scaled_index(self):
         mut_params = {
@@ -365,7 +365,7 @@ class TestCreateMutationType:
         # making an mutation type should take a copy of its arguments;
         # test we aren't still referring to the original list
         args = [1, 2, 3]
-        mt = stdpopsim.MutationType(
+        mt = stdpokesim.MutationType(
             trait_ids=["a", "b", "c"],
             distribution_type="f",
             distribution_args=args,
@@ -383,9 +383,9 @@ class TestAllDFEs:
     """
 
     def test_non_empty(self):
-        assert len(list(stdpopsim.all_dfes())) > 0
+        assert len(list(stdpokesim.all_dfes())) > 0
 
-    @pytest.mark.parametrize("d", stdpopsim.all_dfes())
+    @pytest.mark.parametrize("d", stdpokesim.all_dfes())
     def test_all_instances(self, d):
         assert isinstance(d, dfe.DFE)
         assert len(d.id) > 0
@@ -543,12 +543,12 @@ class TestCreateDFE:
                 else:
                     svals = [0.0, 0.1]
                 mt = [
-                    stdpopsim.MutationType(
+                    stdpokesim.MutationType(
                         distribution_type=dist, distribution_args=[s]
                     )
                     for s in svals
                 ]
-                d = stdpopsim.DFE(
+                d = stdpokesim.DFE(
                     id=0,
                     description="test",
                     long_description="test test",
@@ -572,7 +572,7 @@ class TestCreateDFE:
             long_description=long_desc,
             mutation_types=[m1],
         )
-        contig = stdpopsim.Contig.basic_contig(
+        contig = stdpokesim.Contig.basic_contig(
             length=10000,
             mutation_rate=1e-6,
             ploidy=2,
@@ -581,9 +581,9 @@ class TestCreateDFE:
             intervals=np.array([[0, contig.length / 2]], dtype="int"),
             DME=d,
         )
-        model = stdpopsim.PiecewiseConstantSize(1000)
+        model = stdpokesim.PiecewiseConstantSize(1000)
         samples = {"pop_0": 1}
-        engine = stdpopsim.get_engine("msprime")
+        engine = stdpokesim.get_engine("msprime")
         with pytest.raises(ValueError, match="but you are using .* msprime"):
             _ = engine.simulate(
                 model,
@@ -598,16 +598,16 @@ class TestCreateDME:
     """
 
     def test_default_dme(self):
-        dme = stdpopsim.DistributionOfMutationEffects()
+        dme = stdpokesim.DistributionOfMutationEffects()
         assert dme.mutation_types == []
         assert dme.proportions == []
 
     def test_create_dme(self):
-        mt1 = stdpopsim.MutationType()
-        mt2 = stdpopsim.MutationType(
+        mt1 = stdpokesim.MutationType()
+        mt2 = stdpokesim.MutationType(
             trait_ids=["abc", "xyz"],
         )
-        mt3 = stdpopsim.MutationType(
+        mt3 = stdpokesim.MutationType(
             trait_ids=["abc", "xyz"],
             distribution_type="f",
             distribution_args=[1, 2],
@@ -617,7 +617,7 @@ class TestCreateDME:
             ([mt1, mt2, mt3], [0.5, 0.25, 0.25]),
             ([mt1, mt2, mt3], [1 / 3, 2 / 3, 0]),
         ]:
-            dme = stdpopsim.DistributionOfMutationEffects(
+            dme = stdpokesim.DistributionOfMutationEffects(
                 mutation_types=mts, proportions=props
             )
             assert dme.mutation_types == mts
@@ -626,8 +626,8 @@ class TestCreateDME:
     def test_mutation_types_proportions_errors(self):
         with pytest.raises(ValueError, match="mutation_types must be a list."):
             # mutation_types must be a list
-            stdpopsim.DistributionOfMutationEffects(
-                mutation_types=stdpopsim.MutationType(),
+            stdpokesim.DistributionOfMutationEffects(
+                mutation_types=stdpokesim.MutationType(),
                 proportions=[0.5, 0.5],
             )
 
@@ -636,8 +636,8 @@ class TestCreateDME:
             match="proportions and mutation_types must be lists of the same length.",
         ):
             # proportions and mutation_types must be the same length
-            stdpopsim.DistributionOfMutationEffects(
-                mutation_types=[stdpopsim.MutationType(), stdpopsim.MutationType()],
+            stdpokesim.DistributionOfMutationEffects(
+                mutation_types=[stdpokesim.MutationType(), stdpokesim.MutationType()],
                 proportions=[1.0],
             )
 
@@ -645,8 +645,8 @@ class TestCreateDME:
             ValueError, match="proportions must be nonnegative numbers."
         ):
             # proportions must be numbers
-            stdpopsim.DistributionOfMutationEffects(
-                mutation_types=[stdpopsim.MutationType(), stdpopsim.MutationType()],
+            stdpokesim.DistributionOfMutationEffects(
+                mutation_types=[stdpokesim.MutationType(), stdpokesim.MutationType()],
                 proportions=[True, "666"],
             )
 
@@ -654,15 +654,15 @@ class TestCreateDME:
             ValueError, match="proportions must be nonnegative numbers."
         ):
             # proportions must be positive
-            stdpopsim.DistributionOfMutationEffects(
-                mutation_types=[stdpopsim.MutationType(), stdpopsim.MutationType()],
+            stdpokesim.DistributionOfMutationEffects(
+                mutation_types=[stdpokesim.MutationType(), stdpokesim.MutationType()],
                 proportions=[-1, 0],
             )
 
         with pytest.raises(ValueError, match="proportions must sum to 1.0."):
             # proportions must sum 1.0
-            stdpopsim.DistributionOfMutationEffects(
-                mutation_types=[stdpopsim.MutationType(), stdpopsim.MutationType()],
+            stdpokesim.DistributionOfMutationEffects(
+                mutation_types=[stdpokesim.MutationType(), stdpokesim.MutationType()],
                 proportions=[1, 1],
             )
 
@@ -670,15 +670,15 @@ class TestCreateDME:
             ValueError, match="mutation_types must be a list of MutationType objects."
         ):
             # mutation_types must be a list of MutationType objects
-            stdpopsim.DistributionOfMutationEffects(
+            stdpokesim.DistributionOfMutationEffects(
                 mutation_types=["neutral"],
                 proportions=[1],
             )
 
-        m1 = stdpopsim.MutationType()
-        m2 = stdpopsim.MutationType()
+        m1 = stdpokesim.MutationType()
+        m2 = stdpokesim.MutationType()
         with pytest.raises(ValueError, match="must be lists of the same length"):
-            stdpopsim.DistributionOfMutationEffects(
+            stdpokesim.DistributionOfMutationEffects(
                 proportions=[],
                 mutation_types=[m1],
             )
@@ -692,19 +692,19 @@ class TestCreateDME:
             [0.8, 0.8],
         ]:
             with pytest.raises(ValueError):
-                stdpopsim.DistributionOfMutationEffects(
+                stdpokesim.DistributionOfMutationEffects(
                     proportions=bad_props,
                     mutation_types=[m1, m2],
                 )
         for bad_mut_types in ["abc", {}, [1.0, 2.0], [m1], m1, ["a", "b"]]:
             with pytest.raises(ValueError):
-                stdpopsim.DistributionOfMutationEffects(
+                stdpokesim.DistributionOfMutationEffects(
                     proportions=[0.6, 0.4],
                     mutation_types=bad_mut_types,
                 )
         for bad_sums in [[-0.4, 0.5], [0.6, 0.8], [139487135987, 0.0], [0.2, 0.3]]:
             with pytest.raises(ValueError):
-                stdpopsim.DistributionOfMutationEffects(
+                stdpokesim.DistributionOfMutationEffects(
                     proportions=bad_sums,
                     mutation_types=[m1, m2],
                 )
@@ -757,7 +757,7 @@ class TestRegisterQCDFE:
 
     def test_bad_qc_dfe(self):
         dfe = self.make_dfe("test")
-        for not_a_dfe in [None, 15, "Zigzag_1S14"]:
+        for not_a_dfe in [None, 15, "Zigzag_1O96"]:
             with pytest.raises(ValueError) as e_info:
                 dfe.register_qc(not_a_dfe)
             assert (
@@ -773,9 +773,9 @@ class DFETestMixin:
 
     dfe = None
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.SLiMScalingFactorWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.SLiMScalingFactorWarning")
     def test_simulation_runs(self):
-        contig = stdpopsim.Contig.basic_contig(
+        contig = stdpokesim.Contig.basic_contig(
             length=1_000_000,
             mutation_rate=1e-8,  # Ne=1e3 and length=1e6 so theta=40
             ploidy=2,
@@ -786,9 +786,9 @@ class DFETestMixin:
             DME=self.dfe,
         )
 
-        model = stdpopsim.PiecewiseConstantSize(1000)
+        model = stdpokesim.PiecewiseConstantSize(1000)
         samples = {"pop_0": 1}
-        engine = stdpopsim.get_engine("slim")
+        engine = stdpokesim.get_engine("slim")
         ts = engine.simulate(
             model, contig, samples, slim_scaling_factor=10, slim_burn_in=10, seed=42
         )
@@ -850,7 +850,7 @@ class QcdCatalogDFETestMixin(CatalogDFETestMixin):
 
 
 qc_test_classes = []
-for species in stdpopsim.all_species():
+for species in stdpokesim.all_species():
     for d in species.dfes:
         superclasses = []
         if d.qc_dfe is not None:

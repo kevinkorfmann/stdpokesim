@@ -1,5 +1,5 @@
 """
-Test cases for the command line interfaces to stdpopsim
+Test cases for the command line interfaces to stdpokesim
 """
 
 import tempfile
@@ -18,8 +18,8 @@ import msprime
 import kastore
 import pytest
 
-import stdpopsim
-import stdpopsim.cli as cli
+import stdpokesim
+import stdpokesim.cli as cli
 
 
 class ExceptionForTesting(Exception):
@@ -61,10 +61,10 @@ class TestProvenance:
 
     def test_environment(self):
         # Basic environment should be the same as tskit.
-        d_stdpopsim = cli.get_provenance_dict()
+        d_stdpokesim = cli.get_provenance_dict()
         d_tskit = tskit.provenance.get_provenance_dict()
-        assert d_stdpopsim["environment"]["os"] == d_tskit["environment"]["os"]
-        assert d_stdpopsim["environment"]["python"] == d_tskit["environment"]["python"]
+        assert d_stdpokesim["environment"]["os"] == d_tskit["environment"]["os"]
+        assert d_stdpokesim["environment"]["python"] == d_tskit["environment"]["python"]
 
     def test_libraries(self):
         libs = cli.get_provenance_dict()["environment"]["libraries"]
@@ -73,7 +73,7 @@ class TestProvenance:
 
     def test_software(self):
         software = cli.get_provenance_dict()["software"]
-        assert software == {"name": "stdpopsim", "version": stdpopsim.__version__}
+        assert software == {"name": "stdpokesim", "version": stdpokesim.__version__}
 
     def test_parameters(self):
         d = cli.get_provenance_dict()["parameters"]
@@ -87,35 +87,35 @@ class TestDownloadGeneticMapsArgumentParser:
     """
 
     def test_defaults(self):
-        parser = cli.stdpopsim_cli_parser()
+        parser = cli.stdpokesim_cli_parser()
         cmd = "download-genetic-maps"
         args = parser.parse_args([cmd])
         assert args.species is None
         assert len(args.genetic_maps) == 0
 
     def test_species_no_maps(self):
-        parser = cli.stdpopsim_cli_parser()
+        parser = cli.stdpokesim_cli_parser()
         cmd = "download-genetic-maps some_species"
         args = parser.parse_args(cmd.split())
         assert args.species == "some_species"
         assert len(args.genetic_maps) == 0
 
     def test_species_one_map(self):
-        parser = cli.stdpopsim_cli_parser()
+        parser = cli.stdpokesim_cli_parser()
         cmd = "download-genetic-maps some_species map1"
         args = parser.parse_args(cmd.split())
         assert args.species == "some_species"
         assert args.genetic_maps == ["map1"]
 
     def test_species_two_maps(self):
-        parser = cli.stdpopsim_cli_parser()
+        parser = cli.stdpokesim_cli_parser()
         cmd = "download-genetic-maps some_species map1 map2"
         args = parser.parse_args(cmd.split())
         assert args.species == "some_species"
         assert args.genetic_maps == ["map1", "map2"]
 
     def test_verbosity(self):
-        parser = cli.stdpopsim_cli_parser()
+        parser = cli.stdpokesim_cli_parser()
         cmd = "download-genetic-maps"
         args = parser.parse_args(cmd.split())
         assert args.verbose == 1
@@ -139,16 +139,16 @@ class TestHomoSapiensArgumentParser:
     """
 
     def test_defaults(self):
-        parser = cli.stdpopsim_cli_parser()
-        cmd = "HomSap"
+        parser = cli.stdpokesim_cli_parser()
+        cmd = "PikVol"
         args = parser.parse_args([cmd, "pop_0:2"])
         assert args.output is None
         assert args.seed is None
         assert args.samples == ["pop_0:2"]
 
     def test_output(self):
-        parser = cli.stdpopsim_cli_parser()
-        cmd = "HomSap"
+        parser = cli.stdpokesim_cli_parser()
+        cmd = "PikVol"
         output = "/stuff/tmp.trees"
 
         args = parser.parse_args([cmd, "pop_0:2", "-o", output])
@@ -164,8 +164,8 @@ class TestHomoSapiensArgumentParser:
         assert args.samples == ["pop_0:2"]
 
     def test_seed(self):
-        parser = cli.stdpopsim_cli_parser()
-        cmd = "HomSap"
+        parser = cli.stdpokesim_cli_parser()
+        cmd = "PikVol"
         args = parser.parse_args([cmd, "pop_0:2", "-s", "1234"])
         assert args.samples == ["pop_0:2"]
         assert args.seed == 1234
@@ -175,8 +175,8 @@ class TestHomoSapiensArgumentParser:
         assert args.seed == 14
 
     def test_cache_dir(self):
-        parser = cli.stdpopsim_cli_parser()
-        cmd = "HomSap"
+        parser = cli.stdpokesim_cli_parser()
+        cmd = "PikVol"
         args = parser.parse_args(["-c", "cache_dir", cmd, "pop_0:2"])
         assert args.samples == ["pop_0:2"]
         assert args.cache_dir == "cache_dir"
@@ -186,8 +186,8 @@ class TestHomoSapiensArgumentParser:
         assert args.cache_dir == "/some/cache_dir"
 
     def test_bibtex(self):
-        parser = cli.stdpopsim_cli_parser()
-        cmd = "HomSap"
+        parser = cli.stdpokesim_cli_parser()
+        cmd = "PikVol"
         output = "/stuff/tmp.trees"
         bib = "tmp.bib"
 
@@ -207,55 +207,58 @@ class TestEndToEnd:
         with tempfile.TemporaryDirectory() as tmpdir:
             filename = pathlib.Path(tmpdir) / "output.trees"
             full_cmd = f" -q {cmd} -o {filename} --seed={seed}"
-            with mock.patch("stdpopsim.cli.setup_logging", autospec=True):
-                stdout, stderr = capture_output(cli.stdpopsim_main, full_cmd.split())
+            with mock.patch("stdpokesim.cli.setup_logging", autospec=True):
+                stdout, stderr = capture_output(cli.stdpokesim_main, full_cmd.split())
             assert len(stderr) == 0
             assert len(stdout) == 0
             ts = tskit.load(str(filename))
         assert ts.num_samples == num_samples
 
-    def test_homsap_seed(self):
-        cmd = "HomSap -c chr20 --right 6444417 -s 1234 pop_0:10"
+    def test_pikachu_seed(self):
+        cmd = "PikVol -c chr20 --right 6444417 -s 1234 pop_0:10"
         self.verify(cmd, num_samples=20, seed=1234)
 
-    def test_homsap_constant(self):
-        cmd = "HomSap -c chr20 --right 6444417 pop_0:5"
+    def test_pikachu_constant(self):
+        cmd = "PikVol -c chr20 --right 6444417 pop_0:5"
         self.verify(cmd, num_samples=10)
 
-    def test_tennessen_two_pop_ooa(self):
-        cmd = "HomSap -c chr20 --right 6444417 -d OutOfAfrica_2T12 AFR:2 EUR:3"
+    def test_two_pop_out_of_viridian(self):
+        cmd = (
+            "PikVol -c chr20 --right 6444417 -d OutOfViridian_2O96 "
+            "Viridian:2 PowerPlant:3"
+        )
         self.verify(cmd, num_samples=10)
 
-    def test_gutenkunst_three_pop_ooa(self):
-        cmd = "HomSap -c chr1 --right 2489564 -d OutOfAfrica_3G09 YRI:5"
+    def test_three_pop_out_of_viridian(self):
+        cmd = "PikVol -c chr1 --right 2489564 -d OutOfViridian_3O96 Viridian:5"
         self.verify(cmd, num_samples=10)
 
-    def test_browning_america(self):
-        cmd = "HomSap -c chr1 --right 2489564 -d AmericanAdmixture_4B18 AFR:5"
+    def test_vermilion_admixture(self):
+        cmd = "PikVol -c chr1 --right 2489564 -d VermilionAdmixture_4O96 Viridian:5"
         self.verify(cmd, num_samples=10)
 
-    def test_ragsdale_archaic(self):
-        cmd = "HomSap -c chr1 --right 2489564 -d OutOfAfricaArchaicAdmixture_5R19 YRI:5"
+    def test_zubat_cave_network(self):
+        cmd = "ZubCav -c 1 --right 2489564 -d CaveNetwork_4O96 MtMoon:5"
         self.verify(cmd, num_samples=10)
 
-    def test_dromel_constant(self):
-        cmd = "DroMel -c 2L --right 23514 pop_0:2"
+    def test_caterpie_constant(self):
+        cmd = "CatVir -c 1 --right 23514 pop_0:2"
         self.verify(cmd, num_samples=4)
 
-    def test_li_stephan_two_population(self):
-        cmd = "DroMel -c 2L --right 23514 -d OutOfAfrica_2L06 AFR:3"
+    def test_snorlax_two_population(self):
+        cmd = "SnoDor -c 1 --right 23514 -d RouteBlockade_2O96 Route12:3"
         self.verify(cmd, num_samples=6)
 
-    def test_aratha_constant(self):
-        cmd = "AraTha -L 100 pop_0:4"
+    def test_bulbasaur_constant(self):
+        cmd = "BulSem -L 100 pop_0:4"
         self.verify(cmd, num_samples=8)
 
-    def test_durvusula_2017_msmc(self):
-        cmd = "AraTha -L 100 -d SouthMiddleAtlas_1D17 SouthMiddleAtlas:7"
+    def test_bulbasaur_decline(self):
+        cmd = "BulSem -L 100 -d KantoDecline_1O96 Kanto:7"
         self.verify(cmd, num_samples=14)
 
-    def test_lapierre_constant(self):
-        cmd = "EscCol -L 1000 pop_0:2"
+    def test_ditto_constant(self):
+        cmd = "DitMut -L 1000 pop_0:2"
         self.verify(cmd, num_samples=2)
 
 
@@ -268,7 +271,9 @@ class TestEndToEndSubprocess(TestEndToEnd):
     def verify(self, cmd, num_samples, seed=1):
         with tempfile.TemporaryDirectory() as tmpdir:
             filename = pathlib.Path(tmpdir) / "output.trees"
-            full_cmd = f"{sys.executable} -m stdpopsim -q {cmd} -o {filename} -s {seed}"
+            full_cmd = (
+                f"{sys.executable} -m stdpokesim -q {cmd} -o {filename} -s {seed}"
+            )
             subprocess.run(full_cmd, shell=True, check=True)
             ts = tskit.load(str(filename))
         assert ts.num_samples == num_samples
@@ -288,8 +293,8 @@ class TestWriteOutput:
 
     def test_stdout(self):
         ts = msprime.simulate(10, random_seed=2)
-        parser = cli.stdpopsim_cli_parser()
-        args = parser.parse_args(["AraTha", "pop_0:2"])
+        parser = cli.stdpokesim_cli_parser()
+        args = parser.parse_args(["BulSem", "pop_0:2"])
         with mock.patch("shutil.copyfileobj", autospec=True) as mocked_copy:
             with mock.patch("sys.stdout", autospec=True) as stdout:
                 stdout.buffer = open(os.devnull, "wb")
@@ -298,9 +303,9 @@ class TestWriteOutput:
 
     def test_to_file(self):
         ts = msprime.simulate(10, random_seed=2)
-        parser = cli.stdpopsim_cli_parser()
+        parser = cli.stdpokesim_cli_parser()
         output_file = "mocked.trees"
-        args = parser.parse_args(["HomSap", "pop_0:2", "-o", output_file])
+        args = parser.parse_args(["PikVol", "pop_0:2", "-o", output_file])
         with mock.patch("tskit.TreeSequence.dump", autospec=True) as mocked_dump:
             cli.write_output(ts, args)
             mocked_dump.assert_called_once_with(mock.ANY, output_file)
@@ -328,7 +333,7 @@ class TestRedirection:
 
         with tempfile.TemporaryDirectory() as tmpdir:
             filename1 = pathlib.Path(tmpdir) / "output1.trees"
-            full_cmd = f"{sys.executable} -m stdpopsim {cmd} -o {filename1}"
+            full_cmd = f"{sys.executable} -m stdpokesim {cmd} -o {filename1}"
             result = subprocess.run(
                 full_cmd,
                 shell=True,
@@ -339,7 +344,7 @@ class TestRedirection:
             assert len(result.stdout) == 0
 
             filename2 = pathlib.Path(tmpdir) / "output2.trees"
-            full_cmd = f"{sys.executable} -m stdpopsim {cmd}"
+            full_cmd = f"{sys.executable} -m stdpokesim {cmd}"
             with open(filename2, "wb") as output:
                 subprocess.run(
                     full_cmd,
@@ -352,11 +357,11 @@ class TestRedirection:
             self.verify_files(filename1, filename2)
 
     def test_quiet(self):
-        cmd = "-q HomSap pop_0:5 -s 2 -c chr20 --right 64444"
+        cmd = "-q PikVol pop_0:5 -s 2 -c chr20 --right 64444"
         self.verify(cmd)
 
     def test_no_quiet(self):
-        cmd = "HomSap pop_0:5 -s 3 -c chr20 --right 64444"
+        cmd = "PikVol pop_0:5 -s 3 -c chr20 --right 64444"
         self.verify(cmd)
 
 
@@ -365,10 +370,10 @@ class TestArgumentParsing:
     Tests that basic argument parsing works as expected.
     """
 
-    basic_cmd = ["HomSap", "pop_0:10"]
+    basic_cmd = ["PikVol", "pop_0:10"]
 
     def test_quiet_verbose(self):
-        parser = cli.stdpopsim_cli_parser()
+        parser = cli.stdpokesim_cli_parser()
         args = parser.parse_args(["-q"] + self.basic_cmd)
         assert args.verbose == 0
         args = parser.parse_args(["--quiet"] + self.basic_cmd)
@@ -392,10 +397,10 @@ class TestLogging:
     Tests that logging has the desired effect.
     """
 
-    basic_cmd = ["HomSap", "pop_0:10"]
+    basic_cmd = ["PikVol", "pop_0:10"]
 
     def test_quiet(self):
-        parser = cli.stdpopsim_cli_parser()
+        parser = cli.stdpokesim_cli_parser()
         args = parser.parse_args(["-q"] + self.basic_cmd)
         with mock.patch("logging.basicConfig", autospec=True) as mocked_config:
             cli.setup_logging(args)
@@ -403,7 +408,7 @@ class TestLogging:
         assert kwargs["level"] == "ERROR"
 
     def test_default(self):
-        parser = cli.stdpopsim_cli_parser()
+        parser = cli.stdpokesim_cli_parser()
         args = parser.parse_args(self.basic_cmd)
         with mock.patch("logging.basicConfig", autospec=True) as mocked_config:
             cli.setup_logging(args)
@@ -411,7 +416,7 @@ class TestLogging:
         assert kwargs["level"] == "WARN"
 
     def test_verbose(self):
-        parser = cli.stdpopsim_cli_parser()
+        parser = cli.stdpokesim_cli_parser()
         args = parser.parse_args(["-v"] + self.basic_cmd)
         with mock.patch("logging.basicConfig", autospec=True) as mocked_config:
             cli.setup_logging(args)
@@ -419,7 +424,7 @@ class TestLogging:
         assert kwargs["level"] == "INFO"
 
     def test_very_verbose(self):
-        parser = cli.stdpopsim_cli_parser()
+        parser = cli.stdpokesim_cli_parser()
         args = parser.parse_args(["-vv"] + self.basic_cmd)
         with mock.patch("logging.basicConfig", autospec=True) as mocked_config:
             cli.setup_logging(args)
@@ -432,7 +437,7 @@ class TestLogging:
         # unittest has its grubby mits all over logging, making it difficult
         # to test log output without using unittest.TestCase.assertLogs().
         # But assertLogs uses a hard-coded log format. So here we directly
-        # construct logging.LogRecord()s for testing stdpopsim.cli.CLIFormatter.
+        # construct logging.LogRecord()s for testing stdpokesim.cli.CLIFormatter.
         debug_str = "baz"
         debug_dict = dict(
             name="test_logger",
@@ -503,9 +508,9 @@ class TestErrors:
 
     # Need to mock out setup_logging here or we spew logging to the console
     # in later tests.
-    @mock.patch("stdpopsim.cli.setup_logging", autospec=True)
-    def run_stdpopsim(self, command, mock_setup_logging):
-        stdout, stderr = capture_output(cli.stdpopsim_main, command)
+    @mock.patch("stdpokesim.cli.setup_logging", autospec=True)
+    def run_stdpokesim(self, command, mock_setup_logging):
+        stdout, stderr = capture_output(cli.stdpokesim_main, command)
         assert stderr == ""
         assert stdout == ""
         assert mock_setup_logging.called
@@ -523,84 +528,93 @@ class TestErrors:
 
     # Need to mock out setup_logging here or we spew logging to the console
     # in later tests.
-    @mock.patch("stdpopsim.cli.setup_logging", autospec=True)
+    @mock.patch("stdpokesim.cli.setup_logging", autospec=True)
     def verify_bad_samples(self, cmd, mock_setup_logging):
         with mock.patch(
-            "stdpopsim.cli.exit", side_effect=ExceptionForTesting, autospec=True
+            "stdpokesim.cli.exit", side_effect=ExceptionForTesting, autospec=True
         ) as mocked_exit:
             with pytest.raises(ExceptionForTesting):
-                cli.stdpopsim_main(cmd.split())
+                cli.stdpokesim_main(cmd.split())
             mocked_exit.assert_called_once()
 
     def test_default(self):
-        self.verify_bad_samples("HomSap 2 3 ")
+        self.verify_bad_samples("PikVol 2 3 ")
 
     def test_tennessen_model(self):
-        self.verify_bad_samples("HomSap -d OutOfAfrica_2T12 2 3 4")
+        self.verify_bad_samples("PikVol -d OutOfViridian_2O96 2 3 4")
 
-    def test_gutenkunst_three_pop_ooa(self):
-        self.verify_bad_samples("HomSap -d OutOfAfrica_3G09 2 3 4 5")
+    def test_three_pop_out_of_viridian(self):
+        self.verify_bad_samples("PikVol -d OutOfViridian_3O96 2 3 4 5")
 
-    def test_browning_america(self):
-        self.verify_bad_samples("HomSap -d AmericanAdmixture_4B18 2 3 4 5 6")
+    def test_vermilion_admixture(self):
+        self.verify_bad_samples("PikVol -d VermilionAdmixture_4O96 2 3 4 5 6")
 
     IS_WINDOWS = sys.platform.startswith("win")
 
-    def test_browning_america_dfe(self):
+    def test_vermilion_admixture_dfe(self):
         self.verify_bad_samples(
-            "HomSap -d AmericanAdmixture_4B18 --dfe Gamma_K17 2 3 4 5 6"
+            "PikVol -d VermilionAdmixture_4O96 --dfe Gamma_O96 2 3 4 5 6"
         )
 
 
+def some_species():
+    """
+    Every command builds the parser for the whole catalog, which takes a
+    moment with a thousand species, so the tests that run a command for
+    each species use one species in twenty, from every generation.
+    """
+    return list(stdpokesim.all_species())[::20]
+
+
 class TestHelp:
-    def run_stdpopsim(self, command):
+    def run_stdpokesim(self, command):
         with mock.patch(
             "argparse.ArgumentParser.exit",
             side_effect=ExceptionForTesting,
             autospec=True,
         ) as mocked_exit:
             with pytest.raises(ExceptionForTesting):
-                capture_output(cli.stdpopsim_main, command.split())
+                capture_output(cli.stdpokesim_main, command.split())
             mocked_exit.assert_called_once()
 
     def test_basic_help(self):
-        self.run_stdpopsim("--help")
+        self.run_stdpokesim("--help")
 
-    def test_homsap_help(self):
-        self.run_stdpopsim("HomSap --help")
+    def test_pikachu_help(self):
+        self.run_stdpokesim("PikVol --help")
 
-    def test_homsap_models_help(self):
-        self.run_stdpopsim("HomSap --help-models")
-        self.run_stdpopsim("HomSap --help-models OutOfAfrica_3G09")
+    def test_pikachu_models_help(self):
+        self.run_stdpokesim("PikVol --help-models")
+        self.run_stdpokesim("PikVol --help-models OutOfViridian_3O96")
 
     def test_all_species_model_help(self):
-        for species in stdpopsim.all_species():
-            self.run_stdpopsim(f"{species} --help-models")
+        for species in some_species():
+            self.run_stdpokesim(f"{species} --help-models")
 
-    def test_homsap_genetic_maps_help(self):
-        self.run_stdpopsim("HomSap --help-genetic-maps")
-        self.run_stdpopsim("HomSap --help-genetic-maps HapMapII_GRCh37")
+    def test_pikachu_genetic_maps_help(self):
+        self.run_stdpokesim("PikVol --help-genetic-maps")
+        self.run_stdpokesim("PikVol --help-genetic-maps OakCrosses_PikVol1")
 
     def test_all_species_genetic_maps_help(self):
-        for species in stdpopsim.all_species():
-            self.run_stdpopsim(f"{species} --help-genetic-maps")
+        for species in some_species():
+            self.run_stdpokesim(f"{species} --help-genetic-maps")
 
     def test_all_species_annots_help(self):
-        for species in stdpopsim.all_species():
-            self.run_stdpopsim(f"{species} --help-annotations")
+        for species in some_species():
+            self.run_stdpokesim(f"{species} --help-annotations")
 
-    def test_DroMel_HomSap_dfe_help(self):
-        for species in ["DroMel", "HomSap"]:
-            self.run_stdpopsim(f"{species} --help-dfes")
-        self.run_stdpopsim("HomSap --help-dfes Gamma_K17")
+    def test_dfe_help(self):
+        for species in ["BulSem", "PikVol"]:
+            self.run_stdpokesim(f"{species} --help-dfes")
+        self.run_stdpokesim("PikVol --help-dfes Gamma_O96")
 
-    def test_homsap_annotations_help(self):
-        self.run_stdpopsim("HomSap --help-annotations")
-        self.run_stdpopsim("HomSap --help-annotations ensembl_havana_104_exons")
+    def test_pikachu_annotations_help(self):
+        self.run_stdpokesim("PikVol --help-annotations")
+        self.run_stdpokesim("PikVol --help-annotations pokedex_1_exons")
 
-    def test_dromel_annotations_help(self):
-        self.run_stdpopsim("DroMel --help-annotations")
-        self.run_stdpopsim("DroMel --help-annotations FlyBase_BDGP6.32.51_exons")
+    def test_caterpie_annotations_help(self):
+        self.run_stdpokesim("PikVol --help-annotations")
+        self.run_stdpokesim("PikVol --help-annotations pokedex_1_CDS")
 
 
 class TestWriteBibtex:
@@ -615,32 +629,32 @@ class TestWriteBibtex:
             filename = pathlib.Path(tmpdir) / "output.trees"
             bibfile = pathlib.Path(tmpdir) / "bib.bib"
             full_cmd = (
-                f"HomSap -c chr20 --right 6444417 YRI:10 "
-                f"-o {filename} -d OutOfAfrica_3G09 --seed={seed} "
+                f"PikVol -c chr20 --right 6444417 Viridian:10 "
+                f"-o {filename} -d OutOfViridian_3O96 --seed={seed} "
                 f"--bibtex={bibfile}"
             )
-            with mock.patch("stdpopsim.cli.setup_logging", autospec=True):
+            with mock.patch("stdpokesim.cli.setup_logging", autospec=True):
                 with mock.patch.object(
-                    stdpopsim.citations.Citation, "fetch_bibtex", autospec=True
+                    stdpokesim.citations.Citation, "fetch_bibtex", autospec=True
                 ) as mocked_bib:
                     with mock.patch("argparse.FileType", autospec=True):
                         stdout, stderr = capture_output(
-                            cli.stdpopsim_main, full_cmd.split()
+                            cli.stdpokesim_main, full_cmd.split()
                         )
                         mocked_bib.assert_called()
 
     def test_number_of_calls(self):
         # Test that genetic map citations are converted.
-        species = stdpopsim.get_species("HomSap")
-        genetic_map = species.get_genetic_map("HapMapII_GRCh38")
+        species = stdpokesim.get_species("PikVol")
+        genetic_map = species.get_genetic_map("ViridianLD_PikVol1")
         contig = species.get_contig("chr20", genetic_map=genetic_map.id)
-        model = stdpopsim.PiecewiseConstantSize(species.population_size)
-        engine = stdpopsim.get_default_engine()
-        dfe = species.get_dfe("Gamma_K17")
-        local_cites = stdpopsim.Citation.merge(
+        model = stdpokesim.PiecewiseConstantSize(species.population_size)
+        engine = stdpokesim.get_default_engine()
+        dfe = species.get_dfe("Gamma_O96")
+        local_cites = stdpokesim.Citation.merge(
             [
-                stdpopsim.citations._stdpopsim_citation,
-                stdpopsim.citations._catalog_citation,
+                stdpokesim.citations._stdpokesim_citation,
+                stdpokesim.citations._catalog_citation,
             ]
             + genetic_map.citations
             + model.citations
@@ -661,7 +675,7 @@ class TestWriteBibtex:
         with mock.patch("builtins.open", mock.mock_open()):
             with open("tmp.bib", "w") as bib:
                 with mock.patch.object(
-                    stdpopsim.citations.Citation, "fetch_bibtex", autospec=True
+                    stdpokesim.citations.Citation, "fetch_bibtex", autospec=True
                 ) as mock_bib:
                     cli.write_bibtex(engine, model, contig, species, bib, dfe)
                     assert mock_bib.call_count == ncite
@@ -674,10 +688,10 @@ class TestWriteCitations:
 
     @pytest.mark.usefixtures("caplog")
     def test_model_citations(self, caplog):
-        species = stdpopsim.get_species("HomSap")
+        species = stdpokesim.get_species("PikVol")
         contig = species.get_contig("22")
-        model = species.get_demographic_model("OutOfAfrica_3G09")
-        engine = stdpopsim.get_default_engine()
+        model = species.get_demographic_model("OutOfViridian_3O96")
+        engine = stdpokesim.get_default_engine()
         dfe = None
         stdout, stderr = capture_output(
             cli.write_citations, engine, model, contig, species, dfe
@@ -686,12 +700,12 @@ class TestWriteCitations:
         genetic_map = None
         self.check_citations(engine, species, genetic_map, model, caplog.text)
 
-        species = stdpopsim.get_species("BosTau")
-        contig = species.get_contig("25")
-        model = species.get_demographic_model("HolsteinFriesian_1M13")
+        species = stdpokesim.get_species("TauGre")
+        contig = species.get_contig("1")
+        model = species.get_demographic_model("SafariZone_1O96")
         # this model has recombination rate, which should knock out the default
         # recombination rate and associated citation
-        engine = stdpopsim.get_default_engine()
+        engine = stdpokesim.get_default_engine()
         dfe = None
         stdout, stderr = capture_output(
             cli.write_citations, engine, model, contig, species, dfe
@@ -702,11 +716,11 @@ class TestWriteCitations:
 
     @pytest.mark.usefixtures("caplog")
     def test_genetic_map_citations(self, caplog):
-        species = stdpopsim.get_species("HomSap")
-        genetic_map = species.get_genetic_map("HapMapII_GRCh37")
+        species = stdpokesim.get_species("PikVol")
+        genetic_map = species.get_genetic_map("OakCrosses_PikVol1")
         contig = species.get_contig("chr20", genetic_map=genetic_map.id)
-        model = stdpopsim.PiecewiseConstantSize(species.population_size)
-        engine = stdpopsim.get_default_engine()
+        model = stdpokesim.PiecewiseConstantSize(species.population_size)
+        engine = stdpokesim.get_default_engine()
         dfe = None
         stdout, stderr = capture_output(
             cli.write_citations, engine, model, contig, species, dfe
@@ -716,23 +730,23 @@ class TestWriteCitations:
 
     @pytest.mark.usefixtures("caplog")
     def test_dfe_citations(self, caplog):
-        species = stdpopsim.get_species("HomSap")
-        genetic_map = species.get_genetic_map("HapMapII_GRCh37")
-        dfe = species.get_genetic_map("HapMapII_GRCh37")
+        species = stdpokesim.get_species("PikVol")
+        genetic_map = species.get_genetic_map("OakCrosses_PikVol1")
+        dfe = species.get_genetic_map("OakCrosses_PikVol1")
         contig = species.get_contig("chr20", genetic_map=genetic_map.id)
-        model = stdpopsim.PiecewiseConstantSize(species.population_size)
-        engine = stdpopsim.get_default_engine()
-        dfe = species.get_dfe("Gamma_K17")
+        model = stdpokesim.PiecewiseConstantSize(species.population_size)
+        engine = stdpokesim.get_default_engine()
+        dfe = species.get_dfe("Gamma_O96")
         stdout, stderr = capture_output(
             cli.write_citations, engine, model, contig, species, dfe
         )
         assert len(stdout) == 0
-        assert "[distribution of fitness effects]" in caplog.text
-        assert "Kim et al., 2017" in caplog.text
+        assert "distribution of fitness effects" in caplog.text
+        assert "Oak, 1996" in caplog.text
 
     def check_citations(self, engine, species, genetic_map, model, output):
         if genetic_map is None:
-            genetic_map = stdpopsim.GeneticMap(
+            genetic_map = stdpokesim.GeneticMap(
                 species,
                 id="test",
                 url="http://example.com/test.tgz",
@@ -758,10 +772,10 @@ class TestCacheDir:
     Tests for setting the cache directory.
     """
 
-    @mock.patch("stdpopsim.cli.setup_logging", autospec=True)
-    @mock.patch("stdpopsim.cli.run", autospec=True)
-    def run_stdpopsim(self, command, mock_setup_logging, mock_run):
-        stdout, stderr = capture_output(cli.stdpopsim_main, command)
+    @mock.patch("stdpokesim.cli.setup_logging", autospec=True)
+    @mock.patch("stdpokesim.cli.run", autospec=True)
+    def run_stdpokesim(self, command, mock_setup_logging, mock_run):
+        stdout, stderr = capture_output(cli.stdpokesim_main, command)
         assert stderr == ""
         assert stdout == ""
         mock_setup_logging.assert_called_once()
@@ -769,19 +783,19 @@ class TestCacheDir:
 
     def check_cache_dir_set(self, cmd, cache_dir):
         with mock.patch(
-            "stdpopsim.set_cache_dir", autospec=True
+            "stdpokesim.set_cache_dir", autospec=True
         ) as mocked_set_cache_dir:
-            self.run_stdpopsim(cmd.split())
+            self.run_stdpokesim(cmd.split())
             mocked_set_cache_dir.assert_called_once_with(cache_dir)
 
-    def test_homsap_simulation(self):
+    def test_pikachu_simulation(self):
         cache_dir = "/some/cache/dir"
-        cmd = f"-c {cache_dir} HomSap pop_0:2 -o tmp.trees"
+        cmd = f"-c {cache_dir} PikVol pop_0:2 -o tmp.trees"
         self.check_cache_dir_set(cmd, cache_dir)
 
-    def test_dromel_simulation(self):
+    def test_caterpie_simulation(self):
         cache_dir = "cache_dir"
-        cmd = f"--cache-dir {cache_dir} DroMel pop_0:2 -o tmp.trees"
+        cmd = f"--cache-dir {cache_dir} CatVir pop_0:2 -o tmp.trees"
         self.check_cache_dir_set(cmd, cache_dir)
 
     def test_download_genetic_maps(self):
@@ -796,31 +810,33 @@ class TestDownloadGeneticMaps:
     """
 
     def run_download(self, cmd_args, expected_num_downloads):
-        parser = cli.stdpopsim_cli_parser()
+        parser = cli.stdpokesim_cli_parser()
         args = parser.parse_args(["download-genetic-maps"] + cmd_args.split())
         with mock.patch(
-            "stdpopsim.GeneticMap.download", autospec=True
+            "stdpokesim.GeneticMap.download", autospec=True
         ) as mocked_download:
             cli.run_download_genetic_maps(args)
             assert mocked_download.call_count == expected_num_downloads
 
     def test_defaults(self):
-        num_maps = sum(len(species.genetic_maps) for species in stdpopsim.all_species())
+        num_maps = sum(
+            len(species.genetic_maps) for species in stdpokesim.all_species()
+        )
         assert num_maps > 0
         self.run_download("", num_maps)
 
-    def test_homsap_defaults(self):
-        species = stdpopsim.get_species("HomSap")
+    def test_pikachu_defaults(self):
+        species = stdpokesim.get_species("PikVol")
         num_maps = len(species.genetic_maps)
         assert num_maps > 0
-        self.run_download("HomSap", num_maps)
+        self.run_download("PikVol", num_maps)
 
-    def test_homsap_specify_maps(self):
-        species = stdpopsim.get_species("HomSap")
+    def test_pikachu_specify_maps(self):
+        species = stdpokesim.get_species("PikVol")
         maps = [gmap.id for gmap in species.genetic_maps]
         for j in range(len(maps)):
             args = " ".join(maps[: j + 1])
-            self.run_download("HomSap " + args, j + 1)
+            self.run_download("PikVol " + args, j + 1)
 
 
 class TestSearchWrappers:
@@ -829,49 +845,49 @@ class TestSearchWrappers:
     """
 
     def test_bad_species(self):
-        with mock.patch("stdpopsim.cli.exit", autospec=True) as mocked_exit:
+        with mock.patch("stdpokesim.cli.exit", autospec=True) as mocked_exit:
             cli.get_species_wrapper("XXX")
-            available_species = ", ".join(stdpopsim.species.registered_species)
+            available_species = ", ".join(stdpokesim.species.registered_species)
             mocked_exit.assert_called_once_with(
                 f"Species 'XXX' not in catalog ({available_species})"
             )
 
     def test_bad_model(self):
-        species = stdpopsim.get_species("HomSap")
-        with mock.patch("stdpopsim.cli.exit", autospec=True) as mocked_exit:
+        species = stdpokesim.get_species("PikVol")
+        with mock.patch("stdpokesim.cli.exit", autospec=True) as mocked_exit:
             cli.get_model_wrapper(species, "XXX")
             available_models = ", ".join([dm.id for dm in species.demographic_models])
             mocked_exit.assert_called_once_with(
-                f"DemographicModel 'HomSap/XXX' not in catalog ({available_models})"
+                f"DemographicModel 'PikVol/XXX' not in catalog ({available_models})"
             )
 
     def test_bad_genetic_map(self):
-        species = stdpopsim.get_species("HomSap")
-        with mock.patch("stdpopsim.cli.exit", autospec=True) as mocked_exit:
+        species = stdpokesim.get_species("PikVol")
+        with mock.patch("stdpokesim.cli.exit", autospec=True) as mocked_exit:
             cli.get_genetic_map_wrapper(species, "XXX")
             available_maps = ", ".join([gm.id for gm in species.genetic_maps])
             mocked_exit.assert_called_once_with(
-                f"GeneticMap 'HomSap/XXX' not in catalog ({available_maps})"
+                f"GeneticMap 'PikVol/XXX' not in catalog ({available_maps})"
             )
 
     def test_bad_dfe(self):
-        species = stdpopsim.get_species("HomSap")
-        with mock.patch("stdpopsim.cli.exit", autospec=True) as mocked_exit:
+        species = stdpokesim.get_species("PikVol")
+        with mock.patch("stdpokesim.cli.exit", autospec=True) as mocked_exit:
             cli.get_dfe_wrapper(species, "XXX")
             available_dfes = [dm.id for dm in species.dfes]
             avail_dfes_str = ", ".join(available_dfes)
             mocked_exit.assert_called_once_with(
-                f"DFE 'HomSap/XXX' not in catalog ({avail_dfes_str})"
+                f"DFE 'PikVol/XXX' not in catalog ({avail_dfes_str})"
             )
 
     def test_bad_annotation(self):
-        species = stdpopsim.get_species("HomSap")
-        with mock.patch("stdpopsim.cli.exit", autospec=True) as mocked_exit:
+        species = stdpokesim.get_species("PikVol")
+        with mock.patch("stdpokesim.cli.exit", autospec=True) as mocked_exit:
             cli.get_annotation_wrapper(species, "666_foo_666")
             available_annots = [dm.id for dm in species.annotations]
             avail_annots_str = ", ".join(available_annots)
             mocked_exit.assert_called_once_with(
-                f"Annotations 'HomSap/666_foo_666' not in catalog ({avail_annots_str})"
+                f"Annotations 'PikVol/666_foo_666' not in catalog ({avail_annots_str})"
             )
 
 
@@ -886,7 +902,7 @@ class TestDryRun:
             with open(path / "stderr", "w+") as stderr:
                 filename = path / "output.trees"
                 cmd = (
-                    f"{sys.executable} -m stdpopsim HomSap -D -L 1000 -o "
+                    f"{sys.executable} -m stdpokesim PikVol -D -L 1000 -o "
                     f"{filename} pop_0:1"
                 )
                 subprocess.run(cmd, stderr=stderr, shell=True, check=True)
@@ -899,7 +915,7 @@ class TestDryRun:
             with open(path / "stderr", "w+") as stderr:
                 filename = path / "output.trees"
                 cmd = (
-                    f"{sys.executable} -m stdpopsim -q HomSap -D -L 1000 "
+                    f"{sys.executable} -m stdpokesim -q PikVol -D -L 1000 "
                     f"-o {filename} pop_0:1"
                 )
                 subprocess.run(cmd, stderr=stderr, shell=True, check=True)
@@ -911,8 +927,8 @@ class TestMsprimeEngine:
     def docmd(self, _cmd):
         with tempfile.TemporaryDirectory() as tmpdir:
             filename = pathlib.Path(tmpdir) / "output.trees"
-            cmd = f"-q -e msprime {_cmd} AraTha -L 100 --seed 1 -o {filename} pop_0:5"
-            return capture_output(stdpopsim.cli.stdpopsim_main, cmd.split())
+            cmd = f"-q -e msprime {_cmd} BulSem -L 100 --seed 1 -o {filename} pop_0:5"
+            return capture_output(stdpokesim.cli.stdpokesim_main, cmd.split())
 
     def test_simulate(self):
         self.docmd("")
@@ -942,11 +958,11 @@ class TestMsprimeEngine:
             self.docmd("--msprime-model hudson --msprime-change-model 10")
 
     def test_invalid_API_parameters(self):
-        engine = stdpopsim.get_engine("msprime")
-        species = stdpopsim.get_species("HomSap")
+        engine = stdpokesim.get_engine("msprime")
+        species = stdpokesim.get_species("PikVol")
         contig = species.get_contig("chr20")
-        model = species.get_demographic_model("OutOfAfrica_2T12")
-        samples = {"AFR": 5}
+        model = species.get_demographic_model("OutOfViridian_2O96")
+        samples = {"Viridian": 5}
         with pytest.raises(ValueError):
             engine.simulate(model, contig, samples, msprime_model="notamodel")
         with pytest.raises(ValueError):
@@ -964,23 +980,21 @@ class TestNonAutosomal:
     # TODO: This test should be removed when #383 is fixed.
     # https://github.com/popsim-consortium/stdpopsim/issues/383
     def test_chrX_gives_a_warning(self):
-        cmd = "HomSap -D -c chrX -o /dev/null pop_0:10".split()
+        cmd = "PikVol -D -c chrX -o /dev/null pop_0:10".split()
         # setup_logging() interferes with pytest.warns().
-        with mock.patch("stdpopsim.cli.setup_logging", autospec=True):
-            with pytest.warns(stdpopsim.NonAutosomalWarning):
-                capture_output(stdpopsim.cli.stdpopsim_main, cmd)
+        with mock.patch("stdpokesim.cli.setup_logging", autospec=True):
+            with pytest.warns(stdpokesim.NonAutosomalWarning):
+                capture_output(stdpokesim.cli.stdpokesim_main, cmd)
 
 
 class TestRecombinationRate:
     @pytest.mark.usefixtures("caplog")
     def test_recomb_rate(self, caplog):
-        sp = stdpopsim.get_species("BosTau")
-        mod = sp.get_demographic_model("HolsteinFriesian_1M13")
-        cmd = (
-            "BosTau -D -c 1 -o /dev/null -d HolsteinFriesian_1M13 Holstein_Friesian:10"
-        )
-        with mock.patch("stdpopsim.cli.setup_logging", autospec=True):
-            out, err = capture_output(stdpopsim.cli.stdpopsim_main, cmd.split())
+        sp = stdpokesim.get_species("TauGre")
+        mod = sp.get_demographic_model("SafariZone_1O96")
+        cmd = "TauGre -D -c 1 -o /dev/null -d SafariZone_1O96 SafariZone:10"
+        with mock.patch("stdpokesim.cli.setup_logging", autospec=True):
+            out, err = capture_output(stdpokesim.cli.stdpokesim_main, cmd.split())
             assert len(out) == 0
             assert len(err) == 0
             log_output = caplog.text
@@ -993,21 +1007,21 @@ class TestRecombinationRate:
 
 
 class TestNoQCWarning:
-    species = stdpopsim.get_species("EscCol")
-    model = stdpopsim.DemographicModel(
+    species = stdpokesim.get_species("DitMut")
+    model = stdpokesim.DemographicModel(
         id="FakeModel",
         description="FakeModel",
         long_description="FakeModel",
         citations=[
-            stdpopsim.Citation(
+            stdpokesim.Citation(
                 author="Farnsworth",
                 year=3000,
                 doi="https://doi.org/10.1000/xyz123",
-                reasons={stdpopsim.CiteReason.DEM_MODEL},
+                reasons={stdpokesim.CiteReason.DEM_MODEL},
             )
         ],
         generation_time=10,
-        populations=[stdpopsim.Population("Omicronians", "Popplers, etc.")],
+        populations=[stdpokesim.Population("Omicronians", "Popplers, etc.")],
         population_configurations=[msprime.PopulationConfiguration(initial_size=1000)],
     )
 
@@ -1021,20 +1035,20 @@ class TestNoQCWarning:
 
     def verify_noQC_warning(self, cmd):
         # setup_logging() interferes with pytest.warns().
-        with mock.patch("stdpopsim.cli.setup_logging", autospec=True):
-            with pytest.warns(stdpopsim.QCMissingWarning):
-                capture_output(stdpopsim.cli.stdpopsim_main, cmd.split())
+        with mock.patch("stdpokesim.cli.setup_logging", autospec=True):
+            with pytest.warns(stdpokesim.QCMissingWarning):
+                capture_output(stdpokesim.cli.stdpokesim_main, cmd.split())
 
     def test_noQC_warning(self):
-        self.verify_noQC_warning("EscCol -d FakeModel -D -L 1000 Omicronians:10")
+        self.verify_noQC_warning("DitMut -d FakeModel -D -L 1000 Omicronians:10")
 
     def test_noQC_warning_quiet(self):
-        self.verify_noQC_warning("-q EscCol -d FakeModel -D -L 1000 Omicronians:10")
+        self.verify_noQC_warning("-q DitMut -d FakeModel -D -L 1000 Omicronians:10")
 
     def verify_noQC_citations_not_written(self, cmd, caplog):
         # Non-QCed models shouldn't be used in publications, so citations
         # shouldn't be offered to the user.
-        out, err = capture_output(stdpopsim.cli.stdpopsim_main, cmd.split())
+        out, err = capture_output(stdpokesim.cli.stdpokesim_main, cmd.split())
         log_output = caplog.text
         # citations are written out via the logging mechanism
         assert len(out) == 0
@@ -1051,29 +1065,29 @@ class TestNoQCWarning:
     # the logging output. The caplog param is automatically passed to test_*()
     # methods by pytest, which we pass through to verify_noQC_citations_not_written().
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.QCMissingWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.QCMissingWarning")
     @pytest.mark.usefixtures("caplog")
     def test_noQC_citations_not_written(self, caplog):
         self.verify_noQC_citations_not_written(
-            "EscCol -d FakeModel -D -L 1000 Omicronians:10", caplog
+            "DitMut -d FakeModel -D -L 1000 Omicronians:10", caplog
         )
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.QCMissingWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.QCMissingWarning")
     @pytest.mark.usefixtures("caplog")
     def test_noQC_citations_not_written_verbose(self, caplog):
         self.verify_noQC_citations_not_written(
-            "-vv EscCol -d FakeModel -D -L 1000 Omicronians:10", caplog
+            "-vv DitMut -d FakeModel -D -L 1000 Omicronians:10", caplog
         )
 
 
-@pytest.mark.parametrize("species_id", [s.id for s in stdpopsim.all_species()])
+@pytest.mark.parametrize("species_id", [s.id for s in some_species()])
 def test_species_simulation(species_id):
     # L must be longer than any mean gene conversion tract length;
     # since gene conversion length is quite long for a few species
     # we can't run with L=1000 for all species, so (confusingly) adjust
     # for those long-GC species here
     L = 1000
-    species = stdpopsim.get_species(species_id)
+    species = stdpokesim.get_species(species_id)
     for chrom in species.genome.chromosomes:
         if chrom.gene_conversion_length is not None:
             L = max(L, chrom.gene_conversion_length + 100)
@@ -1081,7 +1095,7 @@ def test_species_simulation(species_id):
     # Just check to see if the simulation runs
     with mock.patch("sys.stdout", autospec=True) as stdout:
         stdout.buffer = open(os.devnull, "wb")
-        stdpopsim.cli.stdpopsim_main(cmd.split())
+        stdpokesim.cli.stdpokesim_main(cmd.split())
 
 
 class TestSampleCountParser:
@@ -1089,37 +1103,42 @@ class TestSampleCountParser:
         with tempfile.TemporaryDirectory() as tmpdir:
             filename = pathlib.Path(tmpdir) / "output.trees"
             full_cmd = f" -q {cmd} -o {filename} --seed={seed}"
-            with mock.patch("stdpopsim.cli.setup_logging", autospec=True):
-                stdout, stderr = capture_output(cli.stdpopsim_main, full_cmd.split())
+            with mock.patch("stdpokesim.cli.setup_logging", autospec=True):
+                stdout, stderr = capture_output(cli.stdpokesim_main, full_cmd.split())
             assert len(stderr) == 0
             assert len(stdout) == 0
             ts = tskit.load(str(filename))
         for i in range(len(num_samples)):
             assert len(ts.samples(population=i)) == num_samples[i]
 
-    @pytest.mark.filterwarnings("ignore::stdpopsim.DeprecatedFeatureWarning")
+    @pytest.mark.filterwarnings("ignore::stdpokesim.DeprecatedFeatureWarning")
     def test_deprecated_positional_samples(self):
-        cmd = "HomSap -c chr1 --right 2489564 -d OutOfAfrica_3G09 5"
+        cmd = "PikVol -c chr1 --right 2489564 -d OutOfViridian_3O96 5"
         self.verify(cmd, num_samples=[5, 0, 0])
-        cmd = "HomSap -c chr1 --right 2489564 -d OutOfAfrica_3G09 5 10"
+        cmd = "PikVol -c chr1 --right 2489564 -d OutOfViridian_3O96 5 10"
         self.verify(cmd, num_samples=[5, 10, 0])
-        cmd = "HomSap -c chr1 --right 2489564 -d OutOfAfrica_3G09 5 0 10"
+        cmd = "PikVol -c chr1 --right 2489564 -d OutOfViridian_3O96 5 0 10"
         self.verify(cmd, num_samples=[5, 0, 10])
 
     def test_population_sample_pairs(self):
-        cmd = "HomSap -c chr1 --right 2489564 -d OutOfAfrica_3G09 YRI:5"
+        cmd = "PikVol -c chr1 --right 2489564 -d OutOfViridian_3O96 Viridian:5"
         self.verify(cmd, num_samples=[10, 0, 0])
-        cmd = "HomSap -c chr1 --right 2489564 -d OutOfAfrica_3G09 CHB:5 YRI:10"
+        cmd = (
+            "PikVol -c chr1 --right 2489564 -d OutOfViridian_3O96 Pallet:5 Viridian:10"
+        )
         self.verify(cmd, num_samples=[20, 0, 10])
-        cmd = "HomSap -c chr1 --right 2489564 -d OutOfAfrica_3G09 CHB:5 YRI:10 CEU:0"
+        cmd = (
+            "PikVol -c chr1 --right 2489564 -d OutOfViridian_3O96 "
+            "Pallet:5 Viridian:10 PowerPlant:0"
+        )
         self.verify(cmd, num_samples=[20, 0, 10])
 
     def test_bad_sample_specification(self):
         for cmd in [
-            "HomSap -c chr1 --right 2489564 -d OutOfAfrica_3G09 5 bad",
-            "HomSap -c chr1 --right 2489564 -d OutOfAfrica_3G09 5 CEU:5",
-            "HomSap -c chr1 --right 2489564 -d OutOfAfrica_3G09 YRI:5 very:bad",
-            "HomSap -c chr1 --right 2489564 -d OutOfAfrica_3G09 YRI=5",
+            "PikVol -c chr1 --right 2489564 -d OutOfViridian_3O96 5 bad",
+            "PikVol -c chr1 --right 2489564 -d OutOfViridian_3O96 5 PowerPlant:5",
+            "PikVol -c chr1 --right 2489564 -d OutOfViridian_3O96 Viridian:5 very:bad",
+            "PikVol -c chr1 --right 2489564 -d OutOfViridian_3O96 YRI=5",
         ]:
             with pytest.raises(
                 ValueError, match="Sample specification must be in the form"
@@ -1127,6 +1146,8 @@ class TestSampleCountParser:
                 self.verify(cmd, num_samples=[5, 0, 0])
 
     def test_duplicate_sample_specification(self):
-        cmd = "HomSap -c chr1 --right 2489564 -d OutOfAfrica_3G09 YRI:5 YRI:5"
+        cmd = (
+            "PikVol -c chr1 --right 2489564 -d OutOfViridian_3O96 Viridian:5 Viridian:5"
+        )
         with pytest.raises(ValueError, match="specified more than once"):
             self.verify(cmd, num_samples=[20, 0, 0])

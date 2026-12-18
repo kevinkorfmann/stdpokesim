@@ -5,6 +5,6 @@ Command-line options
 ====================
 
 .. argparse::
-	:module: stdpopsim.cli
-	:func: stdpopsim_cli_parser
-	:prog: stdpopsim
+	:module: stdpokesim.cli
+	:func: stdpokesim_cli_parser
+	:prog: stdpokesim
