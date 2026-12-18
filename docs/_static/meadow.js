@@ -1194,6 +1194,17 @@
     volcano: ["Oh l\u00e0 l\u00e0, quelle chaleur !", "\u00c7a br\u00fble !"],
     desert: ["J'ai soif\u2026", "Du sable, encore du sable."],
     meadow: ["Ah, la campagne !", "Que c'est joli !"],
+    // What goes through his head: the anthem, a line at a time, and cheese.
+    anthem: [
+      "\u266a Allons enfants de la Patrie\u2026", "\u266a Le jour de gloire est arriv\u00e9 !",
+      "\u266a Aux armes, citoyens\u2026", "\u266a Formez vos bataillons\u2026",
+      "\u266a Marchons, marchons\u2026",
+    ],
+    cheese: [
+      "\ud83e\uddc0 Mmm\u2026 un camembert bien fait\u2026", "\ud83e\uddc0 Du comt\u00e9, 24 mois\u2026",
+      "\ud83e\uddc0 Un petit ch\u00e8vre, peut-\u00eatre ?", "\ud83e\uddc0 Roquefort\u2026 ou reblochon ?",
+      "\ud83e\uddc0 Une raclette, l\u00e0, tout de suite\u2026", "\ud83e\uddc0 Et un bout de pain avec.",
+    ],
     crowd: [
       "Trop de monde !", "Laissez-moi respirer !", "Un \u00e0 la fois, s'il vous pla\u00eet !",
       "Du calme, du calme\u2026", "C'est le m\u00e9tro ici ou quoi ?", "Oh l\u00e0 l\u00e0, quelle foule\u2026",
@@ -1212,6 +1223,7 @@
   var SCARED = ["shoved", "water", "volcano", "missed"];
   // How he feels shows: 1 is happy, 2 is scared, 3 is stressed.
   var crowdCool = 4;
+  var verse = 0;
   function feel(mood, seconds) {
     player.mood = mood;
     player.moodTime = seconds;
@@ -1220,7 +1232,16 @@
   function say(kind, extra) {
     var lines = SAYINGS[kind];
     var line = lines[Math.floor(Math.random() * lines.length)];
-    emote(player, extra ? extra + " " + line : line, 3.4);
+    var thought = kind === "anthem" || kind === "cheese";
+    if (kind === "anthem") {
+      // In order, and from the top again when he gets to the end.
+      line = lines[verse % lines.length];
+      verse += 1;
+    }
+    emote(player, extra ? extra + " " + line : line, thought ? 4 : 3.4);
+    // A thought has a bubble of its own, and he does not move his lips.
+    player.bubble.classList.toggle("thought", thought);
+    player.thinking = thought;
     if (HAPPY.indexOf(kind) >= 0) {
       feel(1, 2);
       player.hops = kind === "caught" ? 2 : 1;
@@ -1412,7 +1433,7 @@
   function draw(runner) {
     if (runner === player) {
       var pace = Math.abs(runner.vx) + Math.abs(runner.vy);
-      var talking = runner.emoteTime > 0;
+      var talking = runner.emoteTime > 0 && !runner.thinking;
       // The stride keeps time with the ground covered, so the feet do
       // not slide.
       var part = pace > 8 ? 1 + (Math.floor(runner.step / 0.8) % 4) : 0;
@@ -1528,7 +1549,8 @@
         }
       }
       if (sayTime <= 0 && runner.emoteTime <= 0) {
-        say("idle");
+        var whim = Math.random();
+        say(whim < 0.22 ? "anthem" : whim < 0.44 ? "cheese" : "idle");
       }
       var pace = keys.run ? 1.7 : 1;
       wantX = (kx / k) * 125 * pace;

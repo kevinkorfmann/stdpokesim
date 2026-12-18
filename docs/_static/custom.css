@@ -462,3 +462,23 @@ figure.pokesprite figcaption {
     font-size: 15px;
 }
 
+/* A thought and not a word: a cloud, with bubbles leading up to it. */
+.runner.player .emote.thought {
+    font-style: italic;
+    font-weight: 400;
+    border-style: dashed;
+    border-radius: 18px;
+    background: #f7fbff;
+}
+.runner.player .emote.thought::after {
+    left: 50%;
+    bottom: -13px;
+    margin-left: -4px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid #1b1b1b;
+    border-radius: 50%;
+    background: #f7fbff;
+    box-shadow: 5px 9px 0 -2px #f7fbff, 5px 9px 0 0 #1b1b1b;
+}
+
