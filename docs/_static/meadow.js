@@ -1226,35 +1226,33 @@
     var denim = "#93abca";
     var pale = "#b7c9e0";
     var dark = "#7690b4";
-    // A bald head, with a shine on it, and ears.
+    // A bald head, long more than round, with a shine on it, and ears.
     px(skin, 10, 0, 4, 1);
-    px(skin, 9, 1, 6, 1);
-    px(skin, 8, 2, 8, 5);
+    px(skin, 9, 1, 6, 6);
     px("#fbe6cc", 10, 1, 2, 1);
     px("#fbe6cc", 9, 2, 1, 1);
-    px(shade, 7, 4, 1, 2);
-    px(shade, 16, 4, 1, 2);
-    // Soft eyebrows, kind eyes, rosy cheeks.
-    px("#a07c5e", 9, 3, 2, 1);
-    px("#a07c5e", 13, 3, 2, 1);
+    px(shade, 14, 2, 1, 4);
+    px(shade, 8, 4, 1, 2);
+    px(shade, 15, 4, 1, 2);
+    // Soft eyebrows, kind eyes, a little colour in the cheeks.
+    px("#a07c5e", 10, 3, 1, 1);
+    px("#a07c5e", 13, 3, 1, 1);
     px("#2f2622", 10, 4, 1, 1);
     px("#2f2622", 13, 4, 1, 1);
     px(shade, 11, 5, 2, 1);
-    px("#f2ae98", 8, 5, 2, 1);
-    px("#f2ae98", 14, 5, 2, 1);
-    // A trimmed beard and a moustache, and a wide smile in the middle.
-    px(beard, 8, 6, 1, 1);
-    px(beard, 15, 6, 1, 1);
-    px(beard, 10, 6, 4, 1);
-    px(beard, 8, 7, 8, 1);
-    px(beard, 9, 8, 6, 1);
-    px(beard, 10, 9, 4, 1);
+    px("#f2ae98", 9, 5, 1, 1);
+    px("#f2ae98", 14, 5, 1, 1);
+    // A trimmed beard down to the chin, a moustache, and a smile.
+    px(beard, 9, 6, 6, 1);
+    px(beard, 9, 7, 6, 3);
+    px(beard, 10, 10, 4, 1);
     px("#fcfcfc", 10, 7, 4, 1);
     px("#e08f7e", 11, 8, 2, 1);
-    px("#63432f", 9, 7, 1, 1);
-    px("#63432f", 14, 8, 1, 1);
+    px("#63432f", 9, 8, 1, 1);
+    px("#63432f", 14, 9, 1, 1);
     // The collar of a shirt, and a dark jumper over it.
-    px("#8a3a2c", 10, 10, 4, 1);
+    px("#8a3a2c", 9, 10, 1, 1);
+    px("#8a3a2c", 14, 10, 1, 1);
     px(wool, 7, 11, 10, 1);
     px(wool, 8, 12, 8, 14);
     px(fold, 10, 19, 1, 5);
