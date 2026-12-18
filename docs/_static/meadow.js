@@ -4,8 +4,14 @@
  * about in the way that characters do in a top-down game. The arrow keys
  * (or W, A, S and D) walk Pikachu across it, and the window follows. The
  * land changes as you go, from meadow to ice field, desert or volcano, and
- * the species that turn up are ones whose type suits where you are. They
- * do more than walk: they play tag and spar with each other, shake the
+ * the species that turn up are ones whose type suits where you are. Each
+ * has a character that goes with its type: the shy run from you, the
+ * curious tag along, the bold give you a shove, and some hunt others that
+ * their type has the better of, which run for it. They get tired, thirsty
+ * and hungry, keep with their own kind, and fly over water if they can.
+ * They do not all walk, either: some hop, waddle, slither, roll, float,
+ * dash, burrow under the ground or blink from one place to another.
+ * They do more than walk: they play tag and spar with each other, shake the
  * trees, doze in the shade, drink at the pools and, if they are Water
  * types, swim in them. Clicking one throws a ball at it, and what you catch
  * goes into the bag in the corner, where each is a link to its catalog
@@ -615,13 +621,47 @@
   }
 
   function wander(runner) {
-    // Mostly a short stroll, and now and then a walk across the field.
-    var reach = Math.random() < 0.25 ? 420 : 130;
-    var target = runner.aquatic
-      ? wetSpot(runner.x, runner.y, 110) || { x: runner.x, y: runner.y }
-      : somewhere(runner.x, runner.y, reach);
+    var target = null;
+    var j;
     runner.mode = "walk";
     runner.then = null;
+    if (runner.aquatic) {
+      target = wetSpot(runner.x, runner.y, 110) || { x: runner.x, y: runner.y };
+      walkTo(runner, target.x, target.y, random(18, 34));
+      return;
+    }
+    var r = Math.random();
+    if (r < 0.3) {
+      // Keep with the herd: go to where another of its type is.
+      for (j = 0; j < runners.length; j++) {
+        var other = runners[j];
+        if (other !== runner && other !== player && other.type === runner.type &&
+            !other.aquatic && Math.abs(other.x - runner.x) < 500) {
+          target = somewhere(other.x, other.y, 60);
+          break;
+        }
+      }
+    } else if (r < 0.45) {
+      // Take the path for a bit.
+      var along = runner.x + (runner.facing > 0 ? 1 : -1) * random(150, 380);
+      target = clamp(along, pathY(along / PIXEL) * PIXEL + random(-8, 8));
+      if (wet(target.x, target.y)) {
+        target = null;
+      }
+    }
+    if (target === null) {
+      // A short stroll, or now and then a walk across the field, and by
+      // choice to somewhere that suits it. The slow ones do not go far.
+      var reach = (Math.random() < 0.25 ? 420 : 130) * Math.min(1, runner.speed);
+      for (j = 0; j < 4; j++) {
+        target = runner.flies
+          ? clamp(runner.x + random(-reach, reach), runner.y + random(-reach, reach) * 0.5)
+          : somewhere(runner.x, runner.y, reach);
+        if (landAt(target.x / PIXEL, target.y / PIXEL).types.indexOf(runner.type) >= 0) {
+          break;
+        }
+      }
+    }
     walkTo(runner, target.x, target.y, random(26, 46));
   }
 
@@ -665,6 +705,7 @@
     runner.partner = null;
     runner.emoteTime = 0;
     runner.bubble.className = "emote";
+    character(runner);
     wander(runner);
     if (anywhere) {
       runner.mode = "idle";
@@ -672,10 +713,247 @@
     }
   }
 
+  /* Character --------------------------------------------------------------- */
+
+  // What each type is like: how it takes to the player (shy ones run off,
+  // curious ones come to look and tag along, bold ones charge, aloof ones
+  // could not care less), how fast it is, and whether it flies or floats,
+  // and so crosses water.
+  var TRAITS = {
+    Normal: ["curious", 1], Fire: ["bold", 1.1], Water: ["curious", 1],
+    Grass: ["shy", 0.9], Electric: ["curious", 1.3], Ice: ["aloof", 0.85],
+    Fighting: ["bold", 1.15], Poison: ["bold", 0.9], Ground: ["aloof", 0.85],
+    Flying: ["shy", 1.35], Psychic: ["shy", 0.95], Bug: ["shy", 1.05],
+    Rock: ["aloof", 0.65], Ghost: ["curious", 0.9], Dragon: ["bold", 1.2],
+    Dark: ["bold", 1.1], Steel: ["aloof", 0.7], Fairy: ["shy", 1],
+  };
+  var TEMPERS = ["shy", "curious", "bold", "aloof"];
+  // How each type gets about: walking, hopping, waddling from side to side,
+  // slithering, rolling, stomping, floating, flying, prowling low, dashing
+  // in bursts, burrowing under the ground, or blinking from place to place.
+  var GAITS = {
+    Normal: "walk", Fire: "walk", Water: "waddle", Grass: "hop", Electric: "dash",
+    Ice: "waddle", Fighting: "walk", Poison: "slither", Ground: "burrow",
+    Flying: "fly", Psychic: "blink", Bug: "hop", Rock: "roll", Ghost: "float",
+    Dragon: "slither", Dark: "prowl", Steel: "stomp", Fairy: "hop",
+  };
+  // Who goes after whom: each type, and the types that it has the better of.
+  var STRONG = {
+    Normal: [], Fire: ["Grass", "Bug", "Ice", "Steel"], Water: ["Fire", "Rock", "Ground"],
+    Grass: ["Water", "Rock", "Ground"], Electric: ["Water", "Flying"],
+    Ice: ["Grass", "Ground", "Flying", "Dragon"],
+    Fighting: ["Normal", "Rock", "Steel", "Ice", "Dark"], Poison: ["Grass", "Fairy"],
+    Ground: ["Fire", "Electric", "Poison", "Rock", "Steel"],
+    Flying: ["Grass", "Fighting", "Bug"], Psychic: ["Fighting", "Poison"],
+    Bug: ["Grass", "Psychic", "Dark"], Rock: ["Fire", "Ice", "Flying", "Bug"],
+    Ghost: ["Psychic"], Dragon: ["Dragon"], Dark: ["Psychic", "Ghost"],
+    Steel: ["Ice", "Rock", "Fairy"], Fairy: ["Fighting", "Dragon", "Dark"],
+  };
+
+  function character(runner) {
+    var traits = TRAITS[runner.type] || ["curious", 1];
+    // Not all of a type are alike.
+    runner.temper = Math.random() < 0.2 ? TEMPERS[Math.floor(Math.random() * 4)] : traits[0];
+    runner.speed = traits[1] * random(0.9, 1.1);
+    runner.flies = !runner.aquatic && (runner.type === "Flying" || runner.type === "Ghost");
+    runner.gait = runner.aquatic ? "swim" : GAITS[runner.type] || "walk";
+    runner.phase = random(0, 6);
+    runner.under = false;
+    runner.el.classList.remove("burrow", "blink");
+    runner.energy = random(0.3, 1);
+    runner.thirst = random(0, 0.6);
+    runner.hunger = random(0, 0.7);
+    runner.cool = random(0, 3); // until it next takes notice of the player
+    runner.think = random(0, 0.4);
+    runner.asleep = false;
+    runner.prey = null;
+    runner.el.classList.toggle("ghost", runner.type === "Ghost");
+    runner.el.classList.toggle("flies", runner.flies);
+  }
+
+  // Run from a place for a while.
+  function flee(runner, x, y, seconds, pace) {
+    var dx = runner.x - x;
+    var dy = runner.y - y;
+    var d = Math.sqrt(dx * dx + dy * dy) || 1;
+    if (runner.partner !== null) {
+      unpair(runner, "scare");
+    }
+    runner.asleep = false;
+    runner.prey = null;
+    runner.scare = seconds;
+    runner.scareSpeed = pace;
+    runner.awayX = dx / d;
+    runner.awayY = dy / d;
+  }
+
+  // Look about, a few times a second, and take notice: of being hunted, of
+  // the player, and of what the one that is being followed or hunted does.
+  function perceive(runner, dt) {
+    runner.think -= dt;
+    runner.cool -= dt;
+    if (runner.think > 0 || runner.leaving || runner.aquatic || runner.caught) {
+      return;
+    }
+    runner.think = random(0.2, 0.4);
+    var dx = player.x - runner.x;
+    var dy = player.y - runner.y;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    var running = Math.abs(player.vx) + Math.abs(player.vy) > 150;
+    var j;
+
+    if (runner.asleep) {
+      // Woken by somebody stamping about.
+      if (d < (running ? 170 : 55)) {
+        emote(runner, "!", 0.8);
+        runner.hop = 1;
+        flee(runner, player.x, player.y, 0.9, 115);
+      }
+      return;
+    }
+    // Hunted: run, and it is every one for itself.
+    for (j = 0; j < runners.length; j++) {
+      var hunter = runners[j];
+      if (hunter.prey === runner && hunter.mode === "hunt") {
+        var gap = Math.abs(hunter.x - runner.x) + Math.abs(hunter.y - runner.y);
+        if (gap < 200 && runner.scare <= 0) {
+          emote(runner, "!", 0.7);
+          flee(runner, hunter.x, hunter.y, 1.1, 118 * runner.speed);
+          return;
+        }
+      }
+    }
+    if (runner.mode === "hunt") {
+      var prey = runner.prey;
+      runner.huntTime -= 0.3;
+      if (prey === null || prey.caught || prey.leaving || runner.huntTime <= 0) {
+        // It got away.
+        runner.prey = null;
+        emote(runner, "\u2026", 1.2);
+        wander(runner);
+      } else if (Math.abs(prey.x - runner.x) + Math.abs(prey.y - runner.y) < 40) {
+        // Pounce: the prey is off, and the hunter is pleased with itself.
+        runner.prey = null;
+        runner.hunger = 0;
+        runner.hop = 1;
+        emote(prey, "\u2736", 0.5);
+        flee(prey, runner.x, runner.y, 2.2, 135);
+        runner.mode = "idle";
+        runner.idle = 2;
+        runner.hops = 2;
+        emote(runner, "\u266a", 1.5);
+      } else {
+        walkTo(runner, prey.x, prey.y, 96);
+      }
+      return;
+    }
+    if (runner.mode === "follow") {
+      runner.followTime -= 0.3;
+      if (runner.followTime <= 0 || d > 420) {
+        runner.cool = random(6, 14);
+        wander(runner);
+      } else if (d > 85) {
+        // Tag along, a little way behind.
+        walkTo(runner, player.x - (dx / d) * 70, player.y - (dy / d) * 45, running ? 150 : 75);
+        runner.mode = "follow";
+      } else {
+        runner.tx = runner.x;
+        runner.ty = runner.y;
+        runner.facing = dx > 0 ? 1 : -1;
+      }
+      return;
+    }
+    if (runner.mode === "charge") {
+      if (d < 38) {
+        // A shove, and off it goes.
+        player.vx += (dx / d) * 330;
+        player.vy += (dy / d) * 200;
+        player.hop = 1;
+        emote(player, "\u2736", 0.5);
+        runner.hop = 0.7;
+        runner.cool = random(10, 18);
+        wander(runner);
+      } else if (d > 330) {
+        runner.cool = 6;
+        wander(runner);
+      } else {
+        walkTo(runner, player.x, player.y, 128);
+        runner.mode = "charge";
+      }
+      return;
+    }
+    if (runner.partner !== null || runner.scare > 0) {
+      return;
+    }
+    // The player. What happens depends on who is asking.
+    if (runner.temper === "shy") {
+      if (d < (running ? 250 : 115)) {
+        if (runner.cool <= 0) {
+          emote(runner, "!", 0.7);
+          runner.cool = 3;
+        }
+        flee(runner, player.x, player.y, 1.2, 112 * runner.speed);
+      }
+    } else if (runner.temper === "curious") {
+      if (d < 280 && d > 90 && runner.cool <= 0 && free(runner)) {
+        emote(runner, "?", 1.2);
+        runner.mode = "follow";
+        runner.then = null;
+        runner.followTime = random(5, 11);
+      }
+    } else if (runner.temper === "bold") {
+      if (d < 210 && runner.cool <= 0 && free(runner)) {
+        emote(runner, "!", 0.8);
+        runner.hop = 1;
+        runner.mode = "charge";
+        runner.then = null;
+      }
+    }
+    // Whoever is standing about keeps an eye on the player.
+    if (runner.mode === "idle" && d < 190 && runner.emoteTime <= 0) {
+      runner.facing = dx > 0 ? 1 : -1;
+    }
+  }
+
+  // Something smaller to chase.
+  function hunt(runner) {
+    var strong = STRONG[runner.type] || [];
+    var best = null;
+    var bestGap = 380;
+    runners.forEach(function (other) {
+      var gap = Math.abs(other.x - runner.x) + Math.abs(other.y - runner.y);
+      if (other !== runner && other !== player && !other.aquatic && !other.flies &&
+          !other.caught && !other.leaving && strong.indexOf(other.type) >= 0 &&
+          gap < bestGap) {
+        best = other;
+        bestGap = gap;
+      }
+    });
+    if (best === null) {
+      return false;
+    }
+    runner.prey = best;
+    runner.mode = "hunt";
+    runner.then = null;
+    runner.huntTime = random(4, 7);
+    emote(runner, "!", 0.8);
+    walkTo(runner, best.x, best.y, 96);
+    return true;
+  }
+
+  // Lie down where it stands.
+  function nap(runner) {
+    runner.mode = "idle";
+    runner.asleep = true;
+    runner.idle = random(6, 11);
+    runner.energy = 1;
+    emote(runner, "Zzz", runner.idle - 0.5);
+  }
+
   /* Things to do ---------------------------------------------------------- */
 
   // Go up to a tree (or rock, or cactus) and shake it, or doze beside it.
-  function visitProp(runner) {
+  function visitProp(runner, tired) {
     var near = props.filter(function (prop) {
       var spot = clamp(prop.x, prop.y);
       return !prop.house && spot.x === prop.x && spot.y === prop.y;
@@ -690,7 +968,7 @@
     runner.then = function () {
       runner.facing = -side;
       runner.mode = "idle";
-      if (Math.random() < 0.55) {
+      if (!tired && Math.random() < 0.7) {
         runner.hops = 3;
         runner.idle = 2.2;
         emote(runner, "!", 1.2);
@@ -698,8 +976,7 @@
         void prop.el.offsetWidth; // so that the shake starts again
         prop.el.classList.add("shake");
       } else {
-        runner.idle = random(5, 8);
-        emote(runner, "Zzz", runner.idle - 0.5);
+        nap(runner);
       }
     };
     return true;
@@ -722,6 +999,7 @@
       runner.facing = -side;
       runner.mode = "idle";
       runner.idle = random(2.5, 4);
+      runner.thirst = 0;
       emote(runner, "\u266a", 2);
     };
     return true;
@@ -813,16 +1091,35 @@
       }
       return;
     }
+    runner.asleep = false;
     // One that does not suit the land any more is more likely to go.
     var suits = landUnder(runner).types.indexOf(runner.type) >= 0;
-    if (r < (suits ? 0.07 : 0.3)) {
+    if (r < (suits ? 0.06 : 0.3)) {
       leave(runner);
-    } else if (r < 0.32 && visitProp(runner)) {
       return;
-    } else if (r < 0.42 && visitPond(runner)) {
+    }
+    // What it needs comes first: rest, a drink, something to chase.
+    if (runner.energy < 0.25) {
+      if (!visitProp(runner, true)) {
+        nap(runner);
+      }
       return;
-    } else if (r < 0.7 && pairUp(runner)) {
+    }
+    if (runner.thirst > 0.7 && visitPond(runner)) {
       return;
+    }
+    if (runner.hunger > 0.6 && runner.temper !== "shy" && hunt(runner)) {
+      return;
+    }
+    r = Math.random();
+    if (r < 0.2 && visitProp(runner, false)) {
+      return;
+    } else if (r < 0.5 && runner.temper !== "aloof" && pairUp(runner)) {
+      return;
+    } else if (r < 0.62 && runner.temper === "aloof") {
+      // Stand about some more.
+      runner.mode = "idle";
+      runner.idle = random(3, 7);
     } else {
       wander(runner);
     }
@@ -880,16 +1177,58 @@
 
   function draw(runner) {
     var speed = Math.sqrt(runner.vx * runner.vx + runner.vy * runner.vy);
-    // Two small steps for each stride, snapped to whole pixels.
-    var bob = speed > 4 ? Math.round(Math.abs(Math.sin(runner.step)) * 2) : 0;
-    var hop = runner.hop > 0 ? Math.round(Math.sin(runner.hop * Math.PI) * 9) : 0;
+    var moving = speed > 4;
+    var gait = runner.gait;
+    var lift = 0;
+    var turn = 0;
+    var squash = 1;
+    if (gait === "hop") {
+      // A bound for each stride, and a squash on landing.
+      var bound = Math.abs(Math.sin(runner.step * 0.55));
+      lift = moving ? Math.round(bound * 11) : 0;
+      squash = moving && bound < 0.2 ? 0.88 : 1;
+    } else if (gait === "waddle") {
+      turn = moving ? Math.sin(runner.step) * 11 : 0;
+    } else if (gait === "slither") {
+      turn = moving ? Math.sin(runner.step * 0.8) * 9 : 0;
+      squash = 0.94;
+    } else if (gait === "roll") {
+      turn = moving ? (runner.x * 2.2) % 360 : 0;
+    } else if (gait === "stomp") {
+      lift = moving ? Math.round(Math.abs(Math.sin(runner.step * 0.45)) * 4) : 0;
+    } else if (gait === "float" || gait === "blink") {
+      lift = 7 + Math.round(Math.sin(clock * 2.2 + runner.phase) * 3);
+    } else if (gait === "prowl") {
+      squash = moving ? 0.9 : 1;
+    } else if (gait === "swim") {
+      turn = Math.sin(clock * 2 + runner.phase) * 5;
+    } else {
+      // Two small steps for each stride, snapped to whole pixels.
+      lift = moving ? Math.round(Math.abs(Math.sin(runner.step)) * 2) : 0;
+    }
+    if (runner.flies && !runner.asleep) {
+      // In the air: rising and falling a little, and banking into a turn.
+      lift += 14 + Math.round(Math.sin(clock * 3 + runner.phase) * 3);
+      if (gait === "fly") {
+        turn = Math.max(-14, Math.min(14, runner.vy * 0.2));
+      }
+    }
+    if (runner.hop > 0) {
+      lift += Math.round(Math.sin(runner.hop * Math.PI) * 9);
+    }
+    if (runner.asleep) {
+      lift = 0;
+      turn = 0;
+      squash = 0.85;
+    }
     var y = Math.round(runner.y - cam.y);
     runner.el.style.transform =
       "translate3d(" + Math.round(runner.x - cam.x) + "px," + y + "px,0)";
     runner.el.style.zIndex = String(y + 1000);
     // The pictures face left, so they are mirrored when walking right.
     runner.body.style.transform =
-      "translateY(" + -(bob + hop) + "px) scaleX(" + (runner.facing > 0 ? -1 : 1) + ")";
+      "translateY(" + -lift + "px) scale(" + (runner.facing > 0 ? -1 : 1) + "," + squash + ")" +
+      " rotate(" + Math.round(turn) + "deg)";
   }
 
   function step(runner, dt) {
@@ -926,12 +1265,7 @@
         var near = Math.sqrt(px * px + py * py);
         if (near < 70 && near > 26) {
           // Something is coming: back away, then carry on from there.
-          runner.scare = 0.5;
-          runner.awayX = px / near;
-          runner.awayY = py / near;
-          if (runner.partner !== null) {
-            unpair(runner, "scare");
-          }
+          flee(runner, runner.x - px, runner.y - py, 0.5, 95);
         }
       }
       if (runner.partner !== null) {
@@ -949,10 +1283,18 @@
         runner.vx = runner.vy = 0;
         return;
       }
+      perceive(runner, dt);
+      if (runner.under && (runner.mode !== "walk" || runner.scare > 0)) {
+        runner.under = false;
+        runner.el.classList.remove("burrow");
+        runner.hop = 1;
+      }
+      runner.thirst += dt * 0.012;
+      runner.hunger += dt * 0.014;
       if (runner.scare > 0 && !runner.swimming) {
         runner.scare -= dt;
-        wantX = runner.awayX * 95;
-        wantY = runner.awayY * 60;
+        wantX = runner.awayX * (runner.scareSpeed || 95);
+        wantY = runner.awayY * (runner.scareSpeed || 95) * 0.65;
         if (runner.scare <= 0) {
           wander(runner);
         }
@@ -984,9 +1326,44 @@
           }
         } else if (distance >= 3) {
           // Slow down on arrival.
-          var pace = runner.pace * Math.min(1, 0.35 + distance / 40);
-          wantX = (dx / distance) * pace;
-          wantY = (dy / distance) * pace;
+          var pace = runner.pace * runner.speed * Math.min(1, 0.35 + distance / 40);
+          var free_ = runner.mode === "walk" && runner.then === null && !runner.leaving;
+          if (runner.gait === "dash") {
+            // A sprint, a stop, a sprint.
+            pace *= Math.sin(clock * 2.4 + runner.phase) > -0.2 ? 1.8 : 0.1;
+          } else if (runner.gait === "hop") {
+            pace *= 0.45 + Math.abs(Math.sin(runner.step * 0.55)) * 1.1;
+          } else if (runner.gait === "stomp") {
+            pace *= 0.5 + Math.abs(Math.sin(runner.step * 0.45));
+          } else if (runner.gait === "slither" || runner.gait === "fly") {
+            // Not in a straight line: from side to side, or in a swoop.
+            var sway = Math.cos(clock * (runner.gait === "fly" ? 1.6 : 3) + runner.phase) *
+              Math.min(pace * 0.6, distance);
+            wantX += (-dy / distance) * sway;
+            wantY += (dx / distance) * sway;
+          } else if (runner.gait === "blink" && free_ && distance > 110 &&
+                     Math.random() < dt * 0.5) {
+            // Gone from here, and there at once.
+            runner.x = runner.tx;
+            runner.y = runner.ty;
+            runner.vx = runner.vy = 0;
+            runner.el.classList.remove("blink");
+            void runner.el.offsetWidth;
+            runner.el.classList.add("blink");
+            return;
+          }
+          // Under the ground for the long stretches, and up at the end.
+          var under = runner.gait === "burrow" && free_ && distance > 50;
+          if (under !== runner.under) {
+            runner.under = under;
+            runner.el.classList.toggle("burrow", under);
+            if (!under) {
+              runner.hop = 1;
+            }
+          }
+          wantX += (dx / distance) * pace;
+          wantY += (dy / distance) * pace;
+          runner.energy -= dt * 0.016;
         }
       }
       // Left behind by the window: come back in from one of its sides.
@@ -1021,6 +1398,17 @@
           var push = (44 - gap) * (other === player ? 3 : 1.2);
           wantX += (sx / gap) * push;
           wantY += (sy / gap) * push * 0.5;
+        } else if (other !== player && gap < 130 && runner.mode === "walk" &&
+                   runner.partner === null) {
+          if ((STRONG[other.type] || []).indexOf(runner.type) >= 0) {
+            // Give a wide berth to one that could have it for dinner.
+            wantX += (sx / gap) * (130 - gap) * 0.5;
+            wantY += (sy / gap) * (130 - gap) * 0.25;
+          } else if (other.type === runner.type && other.mode === "walk") {
+            // And fall in with its own kind.
+            wantX += other.vx * 0.25;
+            wantY += other.vy * 0.25;
+          }
         }
       }
     }
@@ -1035,6 +1423,9 @@
     var nx = runner.x + runner.vx * dt;
     var ny = runner.y + runner.vy * dt;
     var water = runner.aquatic === true;
+    if (runner.flies) {
+      water = wet(nx, ny); // over land and water alike
+    }
     // (One that is somehow on the wrong side may always move.)
     if (runner.leaving || wet(nx, ny) === water || wet(runner.x, runner.y) !== water) {
       runner.x = nx;
@@ -1167,6 +1558,14 @@
     runner.caught = true;
     player.facing = runner.x > player.x ? 1 : -1;
     player.hop = 1;
+    runners.forEach(function (other) {
+      var gap = Math.abs(other.x - runner.x) + Math.abs(other.y - runner.y);
+      if (other !== runner && other !== player && !other.aquatic && gap < 170 &&
+          other.temper !== "aloof" && other.temper !== "bold") {
+        emote(other, "!", 0.6);
+        flee(other, player.x, player.y, 1, 110);
+      }
+    });
     balls.push({ el: el, x0: player.x, y0: player.y - 40, target: runner, t: 0 });
   }
 

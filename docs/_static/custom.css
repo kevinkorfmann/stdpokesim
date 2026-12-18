@@ -389,3 +389,36 @@ figure.pokesprite figcaption {
     }
 }
 
+.runner.ghost .body {
+    animation: ghost-fade 5s ease-in-out infinite;
+}
+@keyframes ghost-fade {
+    0%, 100% { opacity: 0.9; }
+    50% { opacity: 0.3; }
+}
+.runner.flies .shadow {
+    opacity: 0.5;
+    transform: scale(0.7);
+}
+
+/* Under the ground: only a mound shows, and a little of the head. */
+.runner.burrow .body {
+    clip-path: inset(0 0 0 0);
+}
+.runner.burrow img {
+    transform: translateY(72%);
+}
+.runner.burrow .shadow {
+    background: rgba(90, 60, 30, 0.75);
+    height: 10px;
+    border-radius: 50% 50% 0 0;
+    clip-path: none;
+}
+.runner.blink .body {
+    animation: blink-in 0.45s steps(5);
+}
+@keyframes blink-in {
+    0% { opacity: 0; filter: brightness(3); }
+    100% { opacity: 1; filter: none; }
+}
+
