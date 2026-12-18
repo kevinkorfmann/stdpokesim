@@ -1234,6 +1234,14 @@
       "\ud83e\uddc0 Un petit ch\u00e8vre, peut-\u00eatre ?", "\ud83e\uddc0 Roquefort\u2026 ou reblochon ?",
       "\ud83e\uddc0 Une raclette, l\u00e0, tout de suite\u2026", "\ud83e\uddc0 Et un bout de pain avec.",
     ],
+    // And not only cheese.
+    food: [
+      "\ud83c\udf77 J'ai une de ces envies de coq au vin\u2026", "\ud83c\udf77 Un coq au vin, comme chez mamie\u2026",
+      "\ud83c\udf57 Coq au vin. Avec des petits lardons.", "\ud83e\udd50 Un croissant, bien beurr\u00e9\u2026",
+      "\ud83e\udd56 Une baguette encore chaude\u2026", "\ud83c\udf72 Un b\u0153uf bourguignon qui mijote\u2026",
+      "\ud83e\udd5e Des cr\u00eapes ! Au sucre, au citron\u2026", "\ud83c\udf4e Une tarte Tatin, ti\u00e8de\u2026",
+      "\ud83c\udf77 Et un petit verre de rouge avec.", "\ud83d\udc14 Ce Pok\u00e9mon ferait un bon coq au vin\u2026 non, non.",
+    ],
     // He plays the drums, and would rather be doing that.
     drums: [
       "\ud83e\udd41 Ba-dum tss !", "\ud83e\udd41 Il me manque ma batterie\u2026",
@@ -1641,7 +1649,7 @@
   function say(kind, extra) {
     var lines = SAYINGS[kind];
     var line = lines[Math.floor(Math.random() * lines.length)];
-    var thought = kind === "anthem" || kind === "cheese";
+    var thought = kind === "anthem" || kind === "cheese" || kind === "food";
     if (kind === "anthem") {
       // In order, and from the top again when he gets to the end.
       line = lines[verse % lines.length];
@@ -1974,7 +1982,8 @@
           whim = 0;
         } else {
           say(state.health < 25 && whim < 0.7 ? "hungry" :
-            lastLand === "volcano" && whim < 0.75 ? "volcano" : whim < 0.3 ? "anthem" : whim < 0.48 ? "cheese" : whim < 0.64 ? "drums" : "idle");
+            lastLand === "volcano" && whim < 0.75 ? "volcano" : whim < 0.3 ? "anthem" : whim < 0.4 ? "cheese" : whim < 0.52 ? "food" :
+              whim < 0.6 ? "drums" : "idle");
         }
       }
       var pace = keys.run ? 1.7 : 1;
