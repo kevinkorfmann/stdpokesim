@@ -905,6 +905,7 @@
     } else if (runner.temper === "bold") {
       if (d < 210 && runner.cool <= 0 && free(runner)) {
         emote(runner, "!", 0.8);
+        feel(2, 1.5); // he has seen it coming
         runner.hop = 1;
         runner.mode = "charge";
         runner.then = null;
@@ -1200,35 +1201,94 @@
   };
   var sayTime = 8; // until he next says something of his own accord
   var lastLand = null;
+  var HAPPY = ["caught", "found", "house", "meadow"];
+  var SCARED = ["shoved", "water", "volcano", "missed"];
+  // How he feels shows: 1 is happy, 2 is scared.
+  function feel(mood, seconds) {
+    player.mood = mood;
+    player.moodTime = seconds;
+  }
+
   function say(kind, extra) {
     var lines = SAYINGS[kind];
     var line = lines[Math.floor(Math.random() * lines.length)];
-    emote(player, extra ? extra + " " + line : line, 2.2);
+    emote(player, extra ? extra + " " + line : line, 3.4);
+    if (HAPPY.indexOf(kind) >= 0) {
+      feel(1, 2);
+      player.hops = kind === "caught" ? 2 : 1;
+    } else if (SCARED.indexOf(kind) >= 0) {
+      feel(2, 1.8);
+    }
     sayTime = random(9, 18);
   }
 
   // The frame is for the legs; the mouth opens when he speaks, and the cup
   // goes up and down with what he says.
-  function drawPerson(frame, mouth, cup) {
+  function drawPerson(frame, mouth, cup, side, mood) {
     var ctx = player.person.getContext("2d");
     function px(colour, x, y, w, h) {
       ctx.fillStyle = colour;
       ctx.fillRect(x, y, w, h);
     }
-    var key = frame + 3 * mouth + 6 * cup;
+    var shake = mood === 2 ? Math.floor(clock * 18) % 2 : 0;
+    var key = frame + 5 * mouth + 10 * cup + 40 * (side ? 1 : 0) + 80 * mood + 240 * shake +
+      480 * (mood === 1 ? Math.floor(clock * 6) % 2 : 0);
     if (key === player.frame) {
       return;
     }
     player.frame = key;
     ctx.clearRect(0, 0, 24, 44);
+    var shine = Math.floor(clock * 6) % 2;
+    ctx.save();
+    ctx.translate(shake, 0); // trembling, when scared
+    // Slim faded jeans, and white trainers with stripes. A stride has four
+    // parts: one foot out in front and the other behind, then the back
+    // leg lifted and passing, and the same again with the legs changed
+    // over. Walking sideways the feet go apart; walking up or down the
+    // field they only lift in turn.
+    function leg(x, reach, lift) {
+      px("#93abca", x, 25, 4, 9 - lift);
+      px("#b7c9e0", x + 1, 28, 2, 5 - lift);
+      px("#93abca", x + reach, 34 - lift, 4, 8);
+      px("#b7c9e0", x + reach + 1, 34 - lift, 2, 3);
+      px("#7690b4", x + reach + 3, 34 - lift, 1, 8);
+      var toe = x + reach - 2;
+      px("#fcfcfc", toe, 42 - lift, 6, 2);
+      px("#d2d2d2", toe, 43 - lift, 6, 1);
+      px("#202020", toe + 2, 42 - lift, 1, 1);
+      px("#202020", toe + 4, 42 - lift, 1, 1);
+    }
+    var reach = side ? 2 : 0;
+    if (frame === 1) {
+      leg(12, reach, side ? 0 : 0);
+      leg(8, -reach, side ? 0 : 2);
+    } else if (frame === 2) {
+      leg(12, 0, side ? 2 : 0);
+      leg(8, 0, 0);
+    } else if (frame === 3) {
+      leg(8, reach, 0);
+      leg(12, -reach, side ? 0 : 2);
+    } else if (frame === 4) {
+      leg(8, 0, side ? 2 : 0);
+      leg(12, 0, 0);
+    } else {
+      leg(12, 0, 0);
+      leg(8, 0, 0);
+    }
+    px("#7690b4", 11, 30, 1, frame === 0 ? 12 : 4);
+    // The rest of him rises a little as one leg passes the other.
+    ctx.save();
+    ctx.translate(0, frame === 2 || frame === 4 ? -1 : 0);
+    px("#7690b4", 8, 26, 8, 1);
+    px("#c8a05a", 12, 26, 1, 1);
     var skin = "#f0c8a0";
     var shade = "#dcaa82";
     var beard = "#4a3024";
     var wool = "#232327";
     var fold = "#34343a";
-    var denim = "#93abca";
-    var pale = "#b7c9e0";
-    var dark = "#7690b4";
+    // His head goes a little from side to side with each step.
+    ctx.save();
+    ctx.translate(frame === 1 ? -1 : frame === 3 ? 1 : 0, 0);
     // A bald head, long more than round, with a shine on it, and ears.
     px(skin, 10, 0, 4, 1);
     px(skin, 9, 1, 6, 6);
@@ -1258,6 +1318,40 @@
     px("#63432f", 10, 7, mouth === 1 ? 0 : 1, 1);
     px("#63432f", 13, 7, 1, 1);
     px("#63432f", 9, 8, 1, 1);
+    if (mood === 1) {
+      // Happy: eyebrows up, a grin from ear to ear, and a glow about him.
+      px(skin, 10, 3, 1, 1);
+      px(skin, 13, 3, 1, 1);
+      px("#a07c5e", 10, 2, 1, 1);
+      px("#a07c5e", 13, 2, 1, 1);
+      px("#fcfcfc", 10, 7, 4, 1);
+      px("#e08f7e", 11, 8, 2, 1);
+      px("#f2ae98", 9, 5, 1, 2);
+      px("#f2ae98", 14, 5, 1, 2);
+      px("#ffe97a", 6, 2 + shine, 1, 1);
+      px("#ffe97a", 17, 1 + shine, 1, 1);
+      px("#ffe97a", 5, 6 - shine, 1, 1);
+      px("#ffe97a", 18, 5 - shine, 1, 1);
+    } else if (mood === 2) {
+      // Scared: eyes wide, mouth open, and a drop of sweat.
+      px(skin, 10, 3, 1, 1);
+      px(skin, 13, 3, 1, 1);
+      px("#a07c5e", 9, 2, 2, 1);
+      px("#a07c5e", 13, 2, 2, 1);
+      px("#fcfcfc", 9, 3, 2, 2);
+      px("#fcfcfc", 13, 3, 2, 2);
+      px("#2f2622", 10, 4, 1, 1);
+      px("#2f2622", 13, 4, 1, 1);
+      px(beard, 10, 7, 4, 1);
+      px("#3a1512", 11, 7, 2, 2);
+      px("#7fc4ee", 16, 1, 1, 2);
+      px("#bfe3f5", 16, 1, 1, 1);
+      // And the coffee goes everywhere.
+      px("#8a5a2b", 9 + shake, 10 - cup, 1, 1);
+      px("#8a5a2b", 13 - shake, 9 - cup, 1, 1);
+      px("#8a5a2b", 11, 8 - cup + shake, 1, 1);
+    }
+    ctx.restore();
     // The collar of a shirt, and a dark jumper over it.
     px("#8a3a2c", 10, 10, 4, 1);
     px(wool, 7, 11, 10, 1);
@@ -1280,37 +1374,25 @@
     px("#b5a67f", 11, 14 - cup, 1, 1);
     px("#b5a67f", 10, 15 - cup, 1, 1);
     px("#cfc3a0", 12, 15 - cup, 1, 1);
-    // Slim faded jeans, and white trainers with stripes: legs together
-    // when standing, and one forward at a time when walking.
-    var liftL = frame === 1 ? 2 : 0;
-    var liftR = frame === 2 ? 2 : 0;
-    px(dark, 8, 26, 8, 1);
-    px("#c8a05a", 12, 26, 1, 1);
-    px(denim, 8, 27, 4, 15 - liftL);
-    px(denim, 12, 27, 4, 15 - liftR);
-    px(pale, 9, 29, 2, 8 - liftL);
-    px(pale, 13, 29, 2, 8 - liftR);
-    px(dark, 11, 30, 1, 12 - liftL);
-    px(dark, 15, 28, 1, 14 - liftR);
-    px("#fcfcfc", 6, 42 - liftL, 6, 2);
-    px("#fcfcfc", 12, 42 - liftR, 6, 2);
-    px("#d2d2d2", 6, 43 - liftL, 6, 1);
-    px("#d2d2d2", 12, 43 - liftR, 6, 1);
-    px("#202020", 8, 42 - liftL, 1, 1);
-    px("#202020", 10, 42 - liftL, 1, 1);
-    px("#202020", 14, 42 - liftR, 1, 1);
-    px("#202020", 16, 42 - liftR, 1, 1);
+    ctx.restore();
+    ctx.restore();
   }
 
   function draw(runner) {
     if (runner === player) {
       var pace = Math.abs(runner.vx) + Math.abs(runner.vy);
       var talking = runner.emoteTime > 0;
+      // The stride keeps time with the ground covered, so the feet do
+      // not slide.
+      var part = pace > 8 ? 1 + (Math.floor(runner.step / 0.8) % 4) : 0;
       drawPerson(
-        pace > 8 ? 1 + (Math.floor(runner.step / 1.6) % 2) : 0,
+        part,
         talking ? Math.floor(clock * 9) % 2 : 0,
-        // A wave of the cup with each phrase, and a bob of it when walking.
-        talking ? (Math.floor(clock * 3.5) % 2) * 2 : pace > 8 ? Math.floor(runner.step / 1.6) % 2 : 0
+        // A wave of the cup with each phrase, and a sway of it in step.
+        runner.moodTime > 0 && runner.mood === 1 ? 3 // held up high, in triumph
+          : talking ? (Math.floor(clock * 3.5) % 2) * 2 : part === 2 || part === 4 ? 1 : 0,
+        Math.abs(runner.vx) > Math.abs(runner.vy),
+        runner.moodTime > 0 ? runner.mood : 0
       );
     }
     var speed = Math.sqrt(runner.vx * runner.vx + runner.vy * runner.vy);
@@ -1361,7 +1443,8 @@
     var y = Math.round(runner.y - cam.y);
     runner.el.style.transform =
       "translate3d(" + Math.round(runner.x - cam.x) + "px," + y + "px,0)";
-    runner.el.style.zIndex = String(y + 1000);
+    // Whoever is speaking is in front, so that the words can be read.
+    runner.el.style.zIndex = String(runner === player && runner.emoteTime > 0 ? 4500 : y + 1000);
     // The pictures face left, so they are mirrored when walking right.
     runner.body.style.transform =
       "translateY(" + -lift + "px) scale(" + (runner.facing > 0 ? -1 : 1) + "," + squash + ")" +
@@ -1392,6 +1475,7 @@
       var ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
       var k = Math.sqrt(kx * kx + ky * ky) || 1;
       sayTime -= dt;
+      runner.moodTime -= dt;
       if (sayTime <= 0 && runner.emoteTime <= 0) {
         say("idle");
       }
@@ -1994,7 +2078,9 @@
   player.tag.textContent = PLAYER_NAME;
   player.type = "Normal";
   player.frame = -1;
-  drawPerson(0, 0, 0);
+  player.mood = 0;
+  player.moodTime = 0;
+  drawPerson(0, 0, 0, false, 0);
   load();
   player.x = state.x === null ? 0 : state.x;
   player.y = state.y === null ? pathY(0) * PIXEL : state.y;
