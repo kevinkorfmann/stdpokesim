@@ -1242,17 +1242,16 @@
     px(shade, 11, 5, 2, 1);
     px("#f2ae98", 9, 5, 1, 1);
     px("#f2ae98", 14, 5, 1, 1);
-    // A trimmed beard down to the chin, a moustache, and a smile.
-    px(beard, 9, 6, 6, 1);
-    px(beard, 9, 7, 6, 3);
-    px(beard, 10, 10, 4, 1);
-    px("#fcfcfc", 10, 7, 4, 1);
-    px("#e08f7e", 11, 8, 2, 1);
+    // A trimmed beard, tapering to the chin, a moustache, and a small
+    // smile.
+    px(beard, 9, 6, 6, 3);
+    px(beard, 10, 9, 4, 1);
+    px("#fcfcfc", 11, 7, 2, 1);
+    px("#63432f", 10, 7, 1, 1);
+    px("#63432f", 13, 7, 1, 1);
     px("#63432f", 9, 8, 1, 1);
-    px("#63432f", 14, 9, 1, 1);
     // The collar of a shirt, and a dark jumper over it.
-    px("#8a3a2c", 9, 10, 1, 1);
-    px("#8a3a2c", 14, 10, 1, 1);
+    px("#8a3a2c", 10, 10, 4, 1);
     px(wool, 7, 11, 10, 1);
     px(wool, 8, 12, 8, 14);
     px(fold, 10, 19, 1, 5);
