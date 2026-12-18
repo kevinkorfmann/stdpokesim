@@ -1256,7 +1256,22 @@
     ],
     ate: ["Miam !", "Ah, du comt\u00e9 !", "Enfin, du fromage !", "D\u00e9licieux.", "\u00c7a, c'est du fromage !"],
     faint: ["Oh l\u00e0 l\u00e0, je me suis \u00e9vanoui\u2026", "Il me fallait du fromage\u2026", "Ouf\u2026 \u00e7a va mieux."],
-    hungry: ["J'ai faim\u2026", "Du fromage, vite !", "Je meurs de faim\u2026", "Un cro\u00fbton, n'importe quoi\u2026"],
+    hungry: [
+      "Du fromage\u2026 par piti\u00e9\u2026", "Un bout de comt\u00e9, je vous en supplie !",
+      "Bouhouhou\u2026 pas de fromage\u2026", "Sans fromage, la vie n'a aucun sens.",
+      "Mon royaume pour un camembert !", "Maman\u2026 du fromage\u2026",
+      "Quelqu'un a vu un brie ? Un tout petit brie ?", "M\u00eame du fromage en tranches, je prends !",
+      "Je ne sens plus mes jambes\u2026 c'est le manque de fromage.",
+      "Piti\u00e9, m\u00eame la cro\u00fbte, je la mange !", "Toi, l\u00e0, tu as du fromage ? Non ? Personne ?",
+      "Je vais mourir ici, sans avoir revu un reblochon\u2026", "Ouin\u2026 ouin\u2026 fromaaage\u2026",
+      "On m'avait promis du fromage !", "Adieu, monde cruel et sans fromage.",
+    ],
+    // What he sees when he shuts his eyes, by then.
+    craving: [
+      "\ud83e\uddc0 \ud83e\uddc0 \ud83e\uddc0", "\ud83e\uddc0 Une raclette qui coule\u2026", "\ud83e\uddc0 Un mont d'or, \u00e0 la cuill\u00e8re\u2026",
+      "\ud83e\uddc0 Tout un plateau, rien que pour moi\u2026", "\ud83e\uddc0 Ce nuage ressemble \u00e0 un brie.",
+      "\ud83e\uddc0 Est-ce que la lune est en fromage ?",
+    ],
     encore: ["Merci, merci !", "Et voil\u00e0 le travail !", "Ba-dum tss !", "Vous \u00eates trop aimables."],
     idle: [
       "Par le Sacr\u00e9-C\u0153ur !", "Sacr\u00e9-C\u0153ur, quelle journ\u00e9e\u2026",
@@ -1650,7 +1665,7 @@
   function say(kind, extra) {
     var lines = SAYINGS[kind];
     var line = lines[Math.floor(Math.random() * lines.length)];
-    var thought = kind === "anthem" || kind === "cheese" || kind === "food";
+    var thought = kind === "anthem" || kind === "cheese" || kind === "food" || kind === "craving";
     if (kind === "anthem") {
       // In order, and from the top again when he gets to the end.
       line = lines[verse % lines.length];
@@ -1666,7 +1681,9 @@
       player.hops = kind === "caught" ? 2 : 1;
     } else if (SCARED.indexOf(kind) >= 0) {
       feel(2, 1.8);
-    } else if (kind === "crowd" || kind === "volcano" || kind === "hungry" || kind === "faint") {
+    } else if (kind === "hungry" || kind === "craving") {
+      feel(4, 5); // in tears
+    } else if (kind === "crowd" || kind === "volcano" || kind === "faint") {
       feel(3, 3); // sweating
     }
     sayTime = random(9, 18);
@@ -1682,7 +1699,7 @@
     }
     var shake = mood === 2 ? Math.floor(clock * 18) % 2 : 0;
     var key = frame + 5 * mouth + 10 * cup + 40 * (side ? 1 : 0) + 80 * mood + 240 * shake +
-      480 * (mood === 1 || mood === 3 ? Math.floor(clock * 6) % 2 : 0);
+      480 * (mood === 1 || mood === 3 || mood === 4 ? Math.floor(clock * 6) % 2 : 0);
     if (key === player.frame) {
       return;
     }
@@ -1738,7 +1755,7 @@
     var fold = "#34343a";
     // His head goes a little from side to side with each step.
     ctx.save();
-    ctx.translate(frame === 1 ? -1 : frame === 3 ? 1 : 0, 0);
+    ctx.translate(frame === 1 ? -1 : frame === 3 ? 1 : 0, mood === 4 ? 1 : 0); // and hangs
     // A bald head, long more than round, with a shine on it, and ears.
     px(skin, 10, 0, 4, 1);
     px(skin, 9, 1, 6, 6);
@@ -1782,6 +1799,23 @@
       px("#ffe97a", 17, 1 + shine, 1, 1);
       px("#ffe97a", 5, 6 - shine, 1, 1);
       px("#ffe97a", 18, 5 - shine, 1, 1);
+    } else if (mood === 4) {
+      // Crying for cheese: eyebrows up in the middle, a wobbling mouth,
+      // and tears that run down into his beard.
+      px(skin, 10, 3, 1, 1);
+      px(skin, 13, 3, 1, 1);
+      px("#6b4a35", 9, 3, 1, 1);
+      px("#6b4a35", 10, 2, 1, 1);
+      px("#6b4a35", 13, 2, 1, 1);
+      px("#6b4a35", 14, 3, 1, 1);
+      px(beard, 10, 7, 4, 1);
+      px("#3a1512", 11 + shine, 8, 2, 1);
+      px("#bfe3f5", 10, 5, 1, 1);
+      px("#bfe3f5", 13, 5, 1, 1);
+      px("#7fc4ee", 10, 6 + shine, 1, 2);
+      px("#7fc4ee", 13, 7 - shine, 1, 2);
+      px("#7fc4ee", 9 - shine, 9 + shine, 1, 1);
+      px("#7fc4ee", 14 + shine, 10 - shine, 1, 1);
     } else if (mood === 3) {
       // Stressed: eyebrows down in the middle, teeth gritted, eyes going
       // from side to side, and sweat on both sides.
@@ -1864,7 +1898,7 @@
           : talking && (runner.drumming || runner.drumTime > 0) ? Math.floor(clock * 8) % 2 // tapping it out
           : talking ? (Math.floor(clock * 3.5) % 2) * 2 : part === 2 || part === 4 ? 1 : 0,
         Math.abs(runner.vx) > Math.abs(runner.vy),
-        runner.moodTime > 0 ? runner.mood : 0
+        runner.moodTime > 0 ? runner.mood : state.health < 25 ? 4 : 0
       );
     }
     var speed = Math.sqrt(runner.vx * runner.vx + runner.vy * runner.vy);
@@ -1978,20 +2012,25 @@
       }
       if (sayTime <= 0 && runner.emoteTime <= 0) {
         var whim = Math.random();
-        if (whim < 0.3 && Math.abs(runner.vx) + Math.abs(runner.vy) < 5) {
+        if (state.health < 25) {
+          say(whim < 0.3 ? "craving" : "hungry"); // nothing else on his mind
+        } else if (whim < 0.3 && Math.abs(runner.vx) + Math.abs(runner.vy) < 5) {
           startDrums(random(5, 8)); // without a sound, unless he was asked before
         } else if (whim > 0.6 && remark()) {
           // Said: something about whoever is nearest.
           whim = 0;
         } else {
-          say(state.health < 25 && whim < 0.7 ? "hungry" :
+          say(state.health < 25 && whim < 0.3 ? "craving" : state.health < 25 ? "hungry" :
             lastLand === "volcano" && whim < 0.75 ? "volcano" : whim < 0.3 ? "anthem" : whim < 0.4 ? "cheese" : whim < 0.52 ? "food" :
               whim < 0.6 ? "drums" : "idle");
         }
       }
       var pace = keys.run || stick.x * stick.x + stick.y * stick.y > 0.85 ? 1.7 : 1;
-      if (state.health < 25) {
-        pace *= 0.6; // no strength in his legs
+      // The less cheese he has had, the less strength in his legs: from half
+      // his health down he slows, to a shuffle when there is almost none.
+      pace *= 0.4 + 0.6 * Math.min(1, Math.max(0, state.health) / 50);
+      if (state.health < 25 && sayTime > 5) {
+        sayTime = 5; // and he goes on about it
       }
       hurt(dt * (lastLand === "volcano" ? 2.2 : 0.25));
       touch(dt);
@@ -2390,7 +2429,8 @@
   function drawMap() {
     var cx = Math.floor(player.x / PIXEL / MAP);
     var cy = Math.floor(player.y / PIXEL / MAP);
-    var key = cx + "," + cy + "," + field.clientWidth + "," + field.clientHeight;
+    var key = cx + "," + cy + "," + field.clientWidth + "," + field.clientHeight +
+      (state.health < 40);
     if (key === mapKey) {
       return;
     }
@@ -2435,6 +2475,10 @@
       for (i = Math.floor(x0 / cell); i * cell < x0 + w; i++) {
         var item = itemIn(i, j);
         if (item !== null && item.cheese && !state.taken[item.key]) {
+          // Bigger when he needs one badly, so that it can be found.
+          var need = state.health < 40 ? 1 : 0;
+          ctx.fillStyle = "#1b1b1b";
+          ctx.fillRect(Math.round(item.x / MAP - x0) - need, Math.round(item.y / MAP - y0) - need, 1 + 2 * need, 1 + 2 * need);
           ctx.fillStyle = "#ffd400";
           ctx.fillRect(Math.round(item.x / MAP - x0), Math.round(item.y / MAP - y0), 1, 1);
         }
