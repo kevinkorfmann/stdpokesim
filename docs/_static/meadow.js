@@ -1217,88 +1217,84 @@
       return;
     }
     player.frame = frame;
-    ctx.clearRect(0, 0, 24, 38);
-    var skin = "#eec39a";
-    var shade = "#d7a57c";
-    var beard = "#33211a";
-    var wool = "#1b1b1e";
-    var fold = "#2f2f34";
-    var denim = "#8ea6c6";
-    var pale = "#aec2dc";
-    var dark = "#6f8bb0";
+    ctx.clearRect(0, 0, 24, 44);
+    var skin = "#f0c8a0";
+    var shade = "#dcaa82";
+    var beard = "#4a3024";
+    var wool = "#232327";
+    var fold = "#34343a";
+    var denim = "#93abca";
+    var pale = "#b7c9e0";
+    var dark = "#7690b4";
     // A bald head, with a shine on it, and ears.
-    px(skin, 9, 0, 6, 1);
-    px(skin, 8, 1, 8, 1);
-    px(skin, 7, 2, 10, 6);
-    px("#f8dfc2", 9, 1, 3, 1);
-    px("#f8dfc2", 8, 2, 2, 1);
-    px(shade, 16, 2, 1, 5);
-    px(shade, 6, 4, 1, 2);
-    px(shade, 17, 4, 1, 2);
-    // Eyebrows, eyes and nose.
-    px(beard, 9, 3, 2, 1);
-    px(beard, 13, 3, 2, 1);
-    px("#fcfcfc", 9, 4, 2, 1);
-    px("#fcfcfc", 13, 4, 2, 1);
-    px("#2a2a2a", 10, 4, 1, 1);
-    px("#2a2a2a", 13, 4, 1, 1);
+    px(skin, 10, 0, 4, 1);
+    px(skin, 9, 1, 6, 1);
+    px(skin, 8, 2, 8, 5);
+    px("#fbe6cc", 10, 1, 2, 1);
+    px("#fbe6cc", 9, 2, 1, 1);
+    px(shade, 7, 4, 1, 2);
+    px(shade, 16, 4, 1, 2);
+    // Soft eyebrows, kind eyes, rosy cheeks.
+    px("#a07c5e", 9, 3, 2, 1);
+    px("#a07c5e", 13, 3, 2, 1);
+    px("#2f2622", 10, 4, 1, 1);
+    px("#2f2622", 13, 4, 1, 1);
     px(shade, 11, 5, 2, 1);
-    // A full dark beard and a moustache, with a smile in it.
-    px(beard, 7, 6, 2, 1);
-    px(beard, 15, 6, 2, 1);
+    px("#f2ae98", 8, 5, 2, 1);
+    px("#f2ae98", 14, 5, 2, 1);
+    // A trimmed beard and a moustache, and a wide smile in the middle.
+    px(beard, 8, 6, 1, 1);
+    px(beard, 15, 6, 1, 1);
     px(beard, 10, 6, 4, 1);
-    px(beard, 7, 7, 10, 2);
-    px(beard, 8, 9, 8, 1);
-    px(beard, 9, 10, 6, 1);
-    px("#d98f7c", 11, 7, 2, 1);
-    px("#4a3227", 9, 8, 1, 1);
-    px("#4a3227", 14, 9, 1, 1);
-    // The collar of a shirt, and a black jumper over it.
-    px("#7a2d24", 9, 11, 6, 1);
-    px(wool, 5, 12, 14, 1);
-    px(wool, 6, 13, 12, 12);
-    px(fold, 9, 20, 1, 4);
-    px(fold, 14, 17, 1, 6);
-    px(fold, 6, 24, 12, 1);
+    px(beard, 8, 7, 8, 1);
+    px(beard, 9, 8, 6, 1);
+    px(beard, 10, 9, 4, 1);
+    px("#fcfcfc", 10, 7, 4, 1);
+    px("#e08f7e", 11, 8, 2, 1);
+    px("#63432f", 9, 7, 1, 1);
+    px("#63432f", 14, 8, 1, 1);
+    // The collar of a shirt, and a dark jumper over it.
+    px("#8a3a2c", 10, 10, 4, 1);
+    px(wool, 7, 11, 10, 1);
+    px(wool, 8, 12, 8, 14);
+    px(fold, 10, 19, 1, 5);
+    px(fold, 13, 16, 1, 7);
+    px(fold, 8, 25, 8, 1);
     // One hand in a pocket, with a watch on the wrist.
-    px(wool, 18, 13, 3, 10);
-    px(fold, 18, 14, 1, 8);
-    px("#0c0c0c", 18, 23, 3, 1);
-    px("#5a5a5a", 19, 23, 1, 1);
-    px(skin, 18, 24, 2, 1);
-    // The other raised, holding the cup in front of the chest.
-    px(wool, 3, 13, 3, 6);
-    px(wool, 4, 17, 5, 3);
-    px(fold, 5, 14, 1, 4);
-    px("#7a2d24", 8, 17, 1, 2);
-    px(skin, 9, 15, 2, 3);
-    px(shade, 9, 17, 2, 1);
-    px("#e9dfc4", 10, 13, 4, 4);
-    px("#f6f0de", 10, 13, 4, 1);
-    px("#b5a67f", 11, 15, 1, 1);
-    px("#b5a67f", 13, 14, 1, 1);
-    px("#b5a67f", 10, 16, 1, 1);
-    px("#cfc3a0", 11, 16, 2, 1);
-    // Faded jeans, and white trainers with three stripes: legs together
+    px(wool, 16, 12, 2, 11);
+    px(fold, 16, 13, 1, 9);
+    px("#0c0c0c", 16, 23, 2, 1);
+    px(skin, 16, 24, 1, 2);
+    // The other raised, with the little cup.
+    px(wool, 6, 12, 2, 6);
+    px(wool, 6, 17, 4, 2);
+    px("#8a3a2c", 9, 17, 1, 2);
+    px(skin, 9, 15, 2, 2);
+    px("#ece3ca", 10, 13, 3, 3);
+    px("#f8f3e4", 10, 13, 3, 1);
+    px("#b5a67f", 11, 14, 1, 1);
+    px("#b5a67f", 10, 15, 1, 1);
+    px("#cfc3a0", 12, 15, 1, 1);
+    // Slim faded jeans, and white trainers with stripes: legs together
     // when standing, and one forward at a time when walking.
     var liftL = frame === 1 ? 2 : 0;
     var liftR = frame === 2 ? 2 : 0;
-    px(dark, 7, 25, 10, 1);
-    px(denim, 7, 26, 5, 9 - liftL);
-    px(denim, 12, 26, 5, 9 - liftR);
-    px(pale, 8, 27, 2, 5 - liftL);
-    px(pale, 14, 27, 2, 5 - liftR);
-    px(dark, 11, 27, 1, 8 - liftL);
-    px(dark, 16, 26, 1, 9 - liftR);
-    px("#c8a05a", 11, 25, 1, 1);
-    px("#fcfcfc", 5, 35 - liftL, 7, 2);
-    px("#fcfcfc", 12, 35 - liftR, 7, 2);
-    px("#d2d2d2", 5, 36 - liftL, 7, 1);
-    px("#d2d2d2", 12, 36 - liftR, 7, 1);
-    px("#202020", 7, 35 - liftL, 1, 1);
-    px("#202020", 9, 35 - liftL, 1, 1);
-    px("#202020", 14, 35 - liftR, 1, 1);
-    px("#202020", 16, 35 - liftR, 1, 1);
+    px(dark, 8, 26, 8, 1);
+    px("#c8a05a", 12, 26, 1, 1);
+    px(denim, 8, 27, 4, 15 - liftL);
+    px(denim, 12, 27, 4, 15 - liftR);
+    px(pale, 9, 29, 2, 8 - liftL);
+    px(pale, 13, 29, 2, 8 - liftR);
+    px(dark, 11, 30, 1, 12 - liftL);
+    px(dark, 15, 28, 1, 14 - liftR);
+    px("#fcfcfc", 6, 42 - liftL, 6, 2);
+    px("#fcfcfc", 12, 42 - liftR, 6, 2);
+    px("#d2d2d2", 6, 43 - liftL, 6, 1);
+    px("#d2d2d2", 12, 43 - liftR, 6, 1);
+    px("#202020", 8, 42 - liftL, 1, 1);
+    px("#202020", 10, 42 - liftL, 1, 1);
+    px("#202020", 14, 42 - liftR, 1, 1);
+    px("#202020", 16, 42 - liftR, 1, 1);
   }
 
   function draw(runner) {
@@ -1981,7 +1977,7 @@
   player.img.style.display = "none";
   player.person = document.createElement("canvas");
   player.person.width = 24;
-  player.person.height = 38;
+  player.person.height = 44;
   player.person.className = "person";
   player.body.appendChild(player.person);
   player.tag.textContent = PLAYER_NAME;
