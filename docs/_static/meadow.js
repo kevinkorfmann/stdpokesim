@@ -1512,6 +1512,91 @@
     }
   }
 
+  /* Remarks ------------------------------------------------------------------ */
+
+  // He is a population geneticist, and cannot look at one of them without
+  // thinking of its catalog entry: the scenario of its models, the size
+  // of its population. An @ stands for the name, and a # for the size.
+  var SCENARIO_LINES = {
+    IsolationMigration: [
+      "@ : isolement avec migration. Un classique.", "Deux populations de @, et \u00e7a migre encore !",
+    ],
+    SecondaryContact: [
+      "Contact secondaire chez @\u2026 \u00e7a s'hybride !", "@ : s\u00e9par\u00e9s, puis retrouv\u00e9s. C'est beau.",
+    ],
+    SteppingStone: [
+      "@ en pas japonais : isolement par la distance.", "Cinq d\u00e8mes de @ \u00e0 la queue leu leu.",
+    ],
+    IslandFounder: [
+      "@ a fond\u00e9 une \u00eele. Petit effectif, grosse d\u00e9rive.", "Effet fondateur chez @, \u00e9videmment.",
+    ],
+    GhostIntrogression: [
+      "Il y a un fant\u00f4me dans le g\u00e9nome de @\u2026", "@ : introgression d'une lign\u00e9e fant\u00f4me. Brrr.",
+    ],
+    SerialFounder: [
+      "@ : fondations en s\u00e9rie. Les all\u00e8les surfent !", "Plus @ va loin, moins il a de diversit\u00e9.",
+    ],
+    Admixture: [
+      "@, c'est du m\u00e9tissage r\u00e9cent. f3 n\u00e9gatif !", "Quelles proportions d'admixture, ce @ ?",
+    ],
+    BoomBust: [
+      "@ : goulots \u00e0 r\u00e9p\u00e9tition. Pauvre spectre de fr\u00e9quences.", "\u00c7a monte, \u00e7a descend\u2026 sacr\u00e9 @.",
+    ],
+    RapidGrowth: [
+      "@ en pleine croissance : que de singletons !", "Croissance exponentielle chez @. Tajima n\u00e9gatif !",
+    ],
+    AncientSamples: [
+      "@, un \u00e9chantillon ancien ! Vite, de l'ADN !", "Un fossile ressuscit\u00e9\u2026 et tr\u00e8s consanguin.",
+    ],
+    Relict: [
+      "@ : Ne = #. Bonjour la consanguinit\u00e9 !", "# individus\u2026 quel goulot d'\u00e9tranglement, @ !",
+      "@ : que des segments homozygotes, le pauvre.",
+    ],
+  };
+  var REMARKS = [
+    "Je s\u00e9quencerais bien @ \u00e0 30x.", "@, tu me donnes un peu d'ADN ?",
+    "Il a un bel haplotype, ce @.", "Regarde-moi ce @\u2026 pas tr\u00e8s neutre.",
+    "Tajima serait content de voir @.", "@ : Ne = #. Pas mal.",
+    "Et ton taux de recombinaison, @ ?", "@ ferait un joli arbre de coalescence.",
+    "Tiens, un @. Diplo\u00efde, j'esp\u00e8re.", "Oh, un @ ! Il est en \u00e9quilibre de Hardy-Weinberg ?",
+  ];
+  function remark() {
+    var best = null;
+    var bestGap = 260;
+    runners.forEach(function (other) {
+      var gap = Math.abs(other.x - player.x) + Math.abs(other.y - player.y);
+      if (other !== player && !other.caught && gap < bestGap) {
+        best = other;
+        bestGap = gap;
+      }
+    });
+    if (best === null) {
+      return false;
+    }
+    var entry = best.entry;
+    var lines = SCENARIO_LINES[entry[6]];
+    var line;
+    if (entry[1] === "PikVol") {
+      line = "Pikachu ! L'organisme mod\u00e8le. Cinq mod\u00e8les d\u00e9mographiques !";
+    } else if (entry[1] === "DitMut") {
+      line = "Ditto : recombinaison bact\u00e9rienne. Va comprendre.";
+    } else if (entry[7] >= 200000 && Math.random() < 0.5) {
+      line = "@ : Ne = #. La s\u00e9lection doit \u00eatre efficace !";
+    } else if (lines !== undefined && Math.random() < 0.7) {
+      line = lines[Math.floor(Math.random() * lines.length)];
+    } else {
+      line = REMARKS[Math.floor(Math.random() * REMARKS.length)];
+    }
+    var size = entry[7] === undefined ? "?" : String(entry[7]).replace(/\B(?=(\d{3})+$)/g, "\u202f");
+    emote(player, line.replace("@", entry[0]).replace("#", size), 4.2);
+    player.bubble.classList.remove("thought");
+    player.thinking = false;
+    player.drumming = false;
+    player.facing = best.x > player.x ? 1 : -1;
+    sayTime = random(9, 16);
+    return true;
+  }
+
   /* Health ------------------------------------------------------------------ */
 
   // He runs on cheese. He gets hungry as time goes by, the heat of the
@@ -1884,6 +1969,9 @@
         var whim = Math.random();
         if (whim < 0.3 && Math.abs(runner.vx) + Math.abs(runner.vy) < 5) {
           startDrums(random(5, 8)); // without a sound, unless he was asked before
+        } else if (whim > 0.6 && remark()) {
+          // Said: something about whoever is nearest.
+          whim = 0;
         } else {
           say(state.health < 25 && whim < 0.7 ? "hungry" :
             lastLand === "volcano" && whim < 0.75 ? "volcano" : whim < 0.3 ? "anthem" : whim < 0.48 ? "cheese" : whim < 0.64 ? "drums" : "idle");

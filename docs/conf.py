@@ -251,9 +251,16 @@ def _meadow_context():
 
     from maintenance import pokedex
 
+    from maintenance import main as maint
+
+    groups = maint.scenario_groups()
+    scenario_of = {
+        q.id: key.split("_")[0] for key, _, _, species in groups for q in species
+    }
     # Name, ID, generation, the URL of the picture to show, the type, which
-    # decides the kind of land the species turns up in, and whether it is
-    # legendary, and so seldom seen and hard to catch.
+    # decides the kind of land the species turns up in, whether it is
+    # legendary, and so seldom seen and hard to catch, and what the player
+    # has to remark on: the scenario of its models and its population size.
     runners = [
         [
             p.name,
@@ -262,15 +269,16 @@ def _meadow_context():
             p.animated_sprite_url or p.sprite_url,
             p.type1,
             int(p.category == "legendary"),
+            scenario_of.get(p.id, ""),
+            maint.species_parameters(p)["population_size"],
         ]
         for p in pokedex.POKEMON
     ]
     # The scenarios in the bar on the right of every page, each with a few
     # species to go to.
-    from maintenance import main as maint
 
     scenarios = []
-    for key, title, _, species in maint.scenario_groups():
+    for key, title, _, species in groups:
         scenarios.append(
             {
                 "anchor": "scenario-" + key.split("_")[0].lower(),
