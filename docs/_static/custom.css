@@ -424,7 +424,15 @@ figure.pokesprite figcaption {
 
 .runner .person {
     width: 48px;
-    height: 66px;
+    height: 76px;
     image-rendering: pixelated;
+}
+
+/* What the player says takes the place of the name tag while he says it. */
+.runner.player:has(.emote.on) .tag {
+    opacity: 0;
+}
+.runner.player:hover .emote.on {
+    display: block;
 }
 

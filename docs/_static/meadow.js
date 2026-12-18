@@ -870,7 +870,7 @@
         player.vx += (dx / d) * 330;
         player.vy += (dy / d) * 200;
         player.hop = 1;
-        emote(player, "\u2736", 0.5);
+        say("shoved");
         runner.hop = 0.7;
         runner.cool = random(10, 18);
         wander(runner);
@@ -1176,6 +1176,37 @@
     }
   }
 
+  // Thomas is French, and says so.
+  var SAYINGS = {
+    caught: ["Voil\u00e0 !", "Magnifique !", "Et hop !", "Formidable !", "Dans la poche !"],
+    missed: ["Zut alors !", "Mon Dieu !", "Sacrebleu !", "Oh l\u00e0 l\u00e0\u2026", "Mince !",
+      "Sacr\u00e9-C\u0153ur !"],
+    shoved: ["A\u00efe !", "Mais enfin !", "Doucement !", "Oh l\u00e0 l\u00e0 !", "\u00c7a va pas, non ?"],
+    found: ["Chouette !", "Merci bien !", "Pas mal !", "Tiens, tiens\u2026"],
+    house: ["Bonjour !", "Merci, madame !", "Un petit caf\u00e9 ?"],
+    empty: ["C'est pas possible\u2026", "Plus rien ! Quelle mis\u00e8re\u2026", "Bof."],
+    water: ["Je ne sais pas nager !", "Non merci, trop mouill\u00e9.", "Il me faut un bateau\u2026"],
+    "ice field": ["Brrr, \u00e7a caille !", "Mon Dieu, quel froid !"],
+    volcano: ["Oh l\u00e0 l\u00e0, quelle chaleur !", "\u00c7a br\u00fble !"],
+    desert: ["J'ai soif\u2026", "Du sable, encore du sable."],
+    meadow: ["Ah, la campagne !", "Que c'est joli !"],
+    idle: [
+      "Par le Sacr\u00e9-C\u0153ur !", "Sacr\u00e9-C\u0153ur, quelle journ\u00e9e\u2026",
+      "Bon\u2026", "C'est la vie.", "O\u00f9 est mon caf\u00e9 ?", "Une baguette, peut-\u00eatre ?",
+      "Allez, allez !", "Encore un \u00e9chantillon\u2026", "Quelle belle diversit\u00e9 !",
+      "Ne, toujours Ne\u2026", "Mon Dieu, quel pedigree !", "Et la recombinaison, alors ?",
+      "\u00c7a, c'est un goulot d'\u00e9tranglement.", "Oh l\u00e0 l\u00e0.", "Hmm, pas tr\u00e8s neutre, tout \u00e7a.",
+    ],
+  };
+  var sayTime = 8; // until he next says something of his own accord
+  var lastLand = null;
+  function say(kind, extra) {
+    var lines = SAYINGS[kind];
+    var line = lines[Math.floor(Math.random() * lines.length)];
+    emote(player, extra ? extra + " " + line : line, 2.2);
+    sayTime = random(9, 18);
+  }
+
   function drawPerson(frame) {
     var ctx = player.person.getContext("2d");
     function px(colour, x, y, w, h) {
@@ -1186,33 +1217,88 @@
       return;
     }
     player.frame = frame;
-    ctx.clearRect(0, 0, 16, 22);
-    px("#f2c79b", 5, 1, 6, 6); // a bald head
-    px("#f2c79b", 6, 0, 4, 1);
-    px("#f7dcbb", 7, 0, 2, 1); // with a shine on it
-    px("#303030", 6, 3, 1, 1); // eyes
-    px("#303030", 9, 3, 1, 1);
-    px("#3a2416", 5, 5, 6, 2); // and a dark beard
-    px("#3a2416", 5, 4, 1, 1);
-    px("#3a2416", 10, 4, 1, 1);
-    px("#f2c79b", 7, 5, 2, 1);
-    px("#1d1d1f", 4, 7, 8, 9); // a black jumper
-    px("#2e2e31", 4, 15, 8, 1);
-    px("#1d1d1f", 12, 8, 2, 6); // one hand in a pocket
-    px("#1d1d1f", 2, 8, 2, 3); // and the other raised, with the cup
-    px("#1d1d1f", 3, 10, 3, 2);
-    px("#f2c79b", 5, 9, 2, 2);
-    px("#e6dcc0", 6, 8, 2, 2);
-    px("#b9ab84", 6, 9, 2, 1);
-    // Jeans and white trainers with stripes: legs together when standing,
-    // and one forward at a time when walking.
-    px("#8fa9c9", 5, 16, 3, frame === 1 ? 3 : 4);
-    px("#8fa9c9", 8, 16, 3, frame === 2 ? 3 : 4);
-    px("#7592b5", 8, 16, 1, 3);
-    px("#fcfcfc", 4, frame === 1 ? 19 : 20, 4, 1);
-    px("#fcfcfc", 8, frame === 2 ? 19 : 20, 4, 1);
-    px("#202020", 6, frame === 1 ? 19 : 20, 1, 1);
-    px("#202020", 9, frame === 2 ? 19 : 20, 1, 1);
+    ctx.clearRect(0, 0, 24, 38);
+    var skin = "#eec39a";
+    var shade = "#d7a57c";
+    var beard = "#33211a";
+    var wool = "#1b1b1e";
+    var fold = "#2f2f34";
+    var denim = "#8ea6c6";
+    var pale = "#aec2dc";
+    var dark = "#6f8bb0";
+    // A bald head, with a shine on it, and ears.
+    px(skin, 9, 0, 6, 1);
+    px(skin, 8, 1, 8, 1);
+    px(skin, 7, 2, 10, 6);
+    px("#f8dfc2", 9, 1, 3, 1);
+    px("#f8dfc2", 8, 2, 2, 1);
+    px(shade, 16, 2, 1, 5);
+    px(shade, 6, 4, 1, 2);
+    px(shade, 17, 4, 1, 2);
+    // Eyebrows, eyes and nose.
+    px(beard, 9, 3, 2, 1);
+    px(beard, 13, 3, 2, 1);
+    px("#fcfcfc", 9, 4, 2, 1);
+    px("#fcfcfc", 13, 4, 2, 1);
+    px("#2a2a2a", 10, 4, 1, 1);
+    px("#2a2a2a", 13, 4, 1, 1);
+    px(shade, 11, 5, 2, 1);
+    // A full dark beard and a moustache, with a smile in it.
+    px(beard, 7, 6, 2, 1);
+    px(beard, 15, 6, 2, 1);
+    px(beard, 10, 6, 4, 1);
+    px(beard, 7, 7, 10, 2);
+    px(beard, 8, 9, 8, 1);
+    px(beard, 9, 10, 6, 1);
+    px("#d98f7c", 11, 7, 2, 1);
+    px("#4a3227", 9, 8, 1, 1);
+    px("#4a3227", 14, 9, 1, 1);
+    // The collar of a shirt, and a black jumper over it.
+    px("#7a2d24", 9, 11, 6, 1);
+    px(wool, 5, 12, 14, 1);
+    px(wool, 6, 13, 12, 12);
+    px(fold, 9, 20, 1, 4);
+    px(fold, 14, 17, 1, 6);
+    px(fold, 6, 24, 12, 1);
+    // One hand in a pocket, with a watch on the wrist.
+    px(wool, 18, 13, 3, 10);
+    px(fold, 18, 14, 1, 8);
+    px("#0c0c0c", 18, 23, 3, 1);
+    px("#5a5a5a", 19, 23, 1, 1);
+    px(skin, 18, 24, 2, 1);
+    // The other raised, holding the cup in front of the chest.
+    px(wool, 3, 13, 3, 6);
+    px(wool, 4, 17, 5, 3);
+    px(fold, 5, 14, 1, 4);
+    px("#7a2d24", 8, 17, 1, 2);
+    px(skin, 9, 15, 2, 3);
+    px(shade, 9, 17, 2, 1);
+    px("#e9dfc4", 10, 13, 4, 4);
+    px("#f6f0de", 10, 13, 4, 1);
+    px("#b5a67f", 11, 15, 1, 1);
+    px("#b5a67f", 13, 14, 1, 1);
+    px("#b5a67f", 10, 16, 1, 1);
+    px("#cfc3a0", 11, 16, 2, 1);
+    // Faded jeans, and white trainers with three stripes: legs together
+    // when standing, and one forward at a time when walking.
+    var liftL = frame === 1 ? 2 : 0;
+    var liftR = frame === 2 ? 2 : 0;
+    px(dark, 7, 25, 10, 1);
+    px(denim, 7, 26, 5, 9 - liftL);
+    px(denim, 12, 26, 5, 9 - liftR);
+    px(pale, 8, 27, 2, 5 - liftL);
+    px(pale, 14, 27, 2, 5 - liftR);
+    px(dark, 11, 27, 1, 8 - liftL);
+    px(dark, 16, 26, 1, 9 - liftR);
+    px("#c8a05a", 11, 25, 1, 1);
+    px("#fcfcfc", 5, 35 - liftL, 7, 2);
+    px("#fcfcfc", 12, 35 - liftR, 7, 2);
+    px("#d2d2d2", 5, 36 - liftL, 7, 1);
+    px("#d2d2d2", 12, 36 - liftR, 7, 1);
+    px("#202020", 7, 35 - liftL, 1, 1);
+    px("#202020", 9, 35 - liftL, 1, 1);
+    px("#202020", 14, 35 - liftR, 1, 1);
+    px("#202020", 16, 35 - liftR, 1, 1);
   }
 
   function draw(runner) {
@@ -1298,6 +1384,10 @@
       var kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
       var ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
       var k = Math.sqrt(kx * kx + ky * ky) || 1;
+      sayTime -= dt;
+      if (sayTime <= 0 && runner.emoteTime <= 0) {
+        say("idle");
+      }
       var pace = keys.run ? 1.7 : 1;
       wantX = (kx / k) * 125 * pace;
       wantY = (ky / k) * 95 * pace;
@@ -1484,6 +1574,10 @@
     } else {
       runner.vx = runner.vy = 0;
       runner.blocked = (runner.blocked || 0) + dt;
+      if (runner === player && runner.blocked > 0.5 && runner.emoteTime <= 0) {
+        runner.blocked = 0;
+        say("water");
+      }
       if (runner !== player && runner.blocked > 0.6 && runner.partner === null) {
         runner.blocked = 0;
         wander(runner);
@@ -1563,7 +1657,7 @@
       if (Math.abs(items[j].x - player.x) < 20 && Math.abs(items[j].y - player.y) < 16) {
         state.taken[items[j].key] = 1;
         state.balls += 2;
-        emote(player, "+2", 1);
+        say("found", "+2");
         showBag();
         save();
       }
@@ -1574,7 +1668,7 @@
         if (!state.houses[prop.key] || Date.now() - state.houses[prop.key] > 60000) {
           state.houses[prop.key] = Date.now();
           state.balls += 5;
-          emote(player, "+5", 1.4);
+          say("house", "+5");
           showBag();
           save();
         }
@@ -1588,7 +1682,7 @@
     }
     if (state.balls <= 0) {
       // Nothing to throw: there are balls on the ground and in the houses.
-      emote(player, "0 balls", 1.5);
+      say("empty");
       return;
     }
     state.balls -= 1;
@@ -1637,7 +1731,7 @@
           bag = [target.entry].concat(bag.filter(function (entry) {
             return entry !== target.entry;
           }));
-          emote(player, "\u266a", 1);
+          say("caught");
           enter(target, false);
         } else {
           // It broke out, and it is not pleased.
@@ -1645,6 +1739,7 @@
           target.el.classList.remove("caught");
           target.hops = 2;
           emote(target, "!", 1);
+          say("missed");
           if (!target.aquatic) {
             leave(target);
           }
@@ -1673,7 +1768,15 @@
     drawItems();
     placeProps();
     runners.forEach(draw);
-    label.textContent = landUnder(player).name;
+    var land = landUnder(player).name;
+    label.textContent = land;
+    if (land !== lastLand) {
+      // Somewhere new: he has an opinion about it.
+      if (lastLand !== null) {
+        say(land);
+      }
+      lastLand = land;
+    }
   }
 
   // Take the player somewhere else, a long way off, with a short fade.
@@ -1877,8 +1980,8 @@
   player.el.removeAttribute("href");
   player.img.style.display = "none";
   player.person = document.createElement("canvas");
-  player.person.width = 16;
-  player.person.height = 22;
+  player.person.width = 24;
+  player.person.height = 38;
   player.person.className = "person";
   player.body.appendChild(player.person);
   player.tag.textContent = PLAYER_NAME;
