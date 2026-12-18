@@ -1,0 +1,14 @@
+__pycache__
+stdpokesim/_version.py
+docs/_build
+docs/_ext
+docs/parameter_images
+.*.swp
+build
+dist
+stdpokesim.egg-info
+.coverage
+htmlcov
+_test_cache
+test_cache
+.venv

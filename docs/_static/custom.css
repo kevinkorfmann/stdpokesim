@@ -1,0 +1,202 @@
+.footer {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 0.9em;
+    color: #737373;
+}
+
+/* The sprite at the top of each species in the catalog. */
+figure.pokesprite {
+    float: right;
+    margin: 0 0 1em 1.5em;
+    text-align: center;
+    max-width: 180px;
+}
+figure.pokesprite img {
+    width: 112px;
+    image-rendering: pixelated;
+}
+figure.pokesprite figcaption {
+    font-size: 0.75em;
+    color: #737373;
+}
+
+/* The bands that divide the catalog into generations: the plain grey of
+   the theme, with a stripe of the colour of the generation. */
+.generation-banner {
+    --gen: #2980b9;
+    margin: 0 0 24px;
+    padding: 12px 16px;
+    border: 1px solid #e1e4e5;
+    border-left: 8px solid var(--gen);
+    background: #f3f6f6;
+}
+.generation-banner p,
+.rst-content .generation-banner p {
+    margin: 0;
+}
+.generation-banner.generation-end {
+    margin-top: 48px;
+}
+.generation-banner.gen1 { --gen: #c0392b; }
+.generation-banner.gen2 { --gen: #d4a017; }
+.generation-banner.gen3 { --gen: #27ae60; }
+.generation-banner.gen4 { --gen: #2980b9; }
+.generation-banner.gen5 { --gen: #404040; }
+.generation-banner.gen6 { --gen: #8e44ad; }
+.generation-banner.gen7 { --gen: #e67e22; }
+.generation-banner.gen8 { --gen: #16a085; }
+.generation-banner.gen9 { --gen: #b03a6e; }
+
+/* The meadow at the top of the front page, where species from the catalog
+   wander around. See _templates/page.html and meadow.js, which draws the
+   ground. */
+.meadow {
+    position: relative;
+    height: 400px;
+    margin: 0 0 6px;
+    overflow: hidden;
+    border: 3px solid #404040;
+    border-radius: 4px;
+    background: #7ec86a;
+}
+.meadow-ground {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    transition: opacity 0.45s linear;
+}
+.meadow-scene {
+    position: absolute;
+    z-index: 1000;
+    right: 6px;
+    bottom: 6px;
+    padding: 1px 6px;
+    font: bold 11px/1.3 Consolas, "Andale Mono", "Courier New", monospace;
+    text-transform: uppercase;
+    color: #404040;
+    background: #fcfcfc;
+    border: 2px solid #404040;
+}
+.meadow-runners {
+    position: absolute;
+    inset: 0;
+}
+/* The origin of each one is the spot on the ground between its feet. */
+.runner {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+    width: 96px;
+    height: 96px;
+    margin: -92px 0 0 -48px;
+    will-change: transform;
+}
+.runner .shadow {
+    position: absolute;
+    left: 30px;
+    bottom: 0;
+    width: 36px;
+    height: 9px;
+    background: rgba(30, 70, 40, 0.35);
+    clip-path: polygon(9px 0, 27px 0, 27px 3px, 36px 3px, 36px 6px, 27px 6px,
+        27px 9px, 9px 9px, 9px 6px, 0 6px, 0 3px, 9px 3px);
+}
+.runner .body {
+    position: absolute;
+    inset: 0 0 3px 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+.runner img {
+    max-width: 96px;
+    max-height: 96px;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+.runner .tag {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    transform: translateX(-50%);
+    padding: 2px 7px;
+    white-space: nowrap;
+    font: bold 11px/1.3 Consolas, "Andale Mono", "Courier New", monospace;
+    color: #404040;
+    background: #fcfcfc;
+    border: 2px solid #404040;
+    opacity: 0;
+}
+.runner .emote {
+    position: absolute;
+    left: 50%;
+    bottom: 78px;
+    transform: translateX(-50%);
+    min-width: 20px;
+    padding: 0 5px;
+    text-align: center;
+    white-space: nowrap;
+    font: bold 13px/1.4 Consolas, "Andale Mono", "Courier New", monospace;
+    color: #404040;
+    background: #fcfcfc;
+    border: 2px solid #404040;
+    border-radius: 8px;
+    display: none;
+}
+.runner .emote.on {
+    display: block;
+}
+.runner:hover .emote {
+    display: none;
+}
+.prop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 48px;
+    height: 60px;
+    margin: -57px 0 0 -24px;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+.prop.shake {
+    animation: prop-shake 0.9s steps(6);
+}
+@keyframes prop-shake {
+    0%, 100% { margin-left: -24px; }
+    20%, 60% { margin-left: -27px; }
+    40%, 80% { margin-left: -21px; }
+}
+.runner:hover .tag,
+.runner:focus-visible .tag {
+    opacity: 1;
+}
+.runner:hover,
+.runner:focus-visible {
+    z-index: 999 !important;
+}
+.rst-content p.meadow-controls {
+    overflow: hidden;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: #737373;
+}
+.meadow-controls button {
+    margin-left: 6px;
+    padding: 1px 8px;
+    font: inherit;
+    color: #404040;
+    cursor: pointer;
+    background: #f3f6f6;
+    border: 1px solid #c9c9c9;
+    border-radius: 3px;
+}
+.meadow-controls .meadow-credit {
+    float: right;
+}
+

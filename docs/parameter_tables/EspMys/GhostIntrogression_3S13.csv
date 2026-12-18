@@ -1,0 +1,8 @@
+Population size,"100,000",Recipient pop. size
+Population size,"50,000",Sister pop. size
+Population size,"25,000",Ghost pop. size
+Admixture proportion,0.015,"Lineages of Recipient that come from Ghost 6,899 gen. ago, of those that remain"
+Epoch Time (gen.),"20,977",Sister splits from Recipient
+Epoch Time (gen.),"57,049",Ghost splits from Recipient
+Population size,"100,000","Recipient pop. size before 57,049 gen. ago"
+Generation time (yrs.),13.0,Generation time

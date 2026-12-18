@@ -1,0 +1,8 @@
+Population size,"14,000",Viridian pop. size
+Population size,"20,086",PowerPlant pop. size
+Growth rate (per gen.),0.0025,PowerPlant pop. growth rate
+Migration rate (per gen.),5e-05,Viridian-PowerPlant migration rate
+Epoch Time (gen.),"1,200",PowerPlant splits from Viridian
+Migration rate (per gen.),0,"Viridian-PowerPlant migration rate before 1,200 gen. ago"
+Population size,"8,000","Viridian pop. size before 6,000 gen. ago"
+Generation time (yrs.),2.5,Generation time

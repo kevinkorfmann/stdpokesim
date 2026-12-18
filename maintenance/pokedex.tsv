@@ -1,0 +1,875 @@
+dex	slug	name	epithet	generation	type1	type2	evolves_from	sexes	status
+152	chikorita	Chikorita	hortensis	2	Grass			both	
+153	bayleef	Bayleef	florifer	2	Grass		152	both	
+154	meganium	Meganium	germinans	2	Grass		153	both	
+155	cyndaquil	Cyndaquil	flammeus	2	Fire			both	
+156	quilava	Quilava	igneus	2	Fire		155	both	
+157	typhlosion	Typhlosion	igneus	2	Fire		156	both	
+158	totodile	Totodile	natans	2	Water			both	
+159	croconaw	Croconaw	humidus	2	Water		158	both	
+160	feraligatr	Feraligatr	oceanicus	2	Water		159	both	
+161	sentret	Sentret	familiaris	2	Normal			both	
+162	furret	Furret	mansuetus	2	Normal		161	both	
+163	hoothoot	Hoothoot	domesticus	2	Normal	Flying		both	
+164	noctowl	Noctowl	domesticus	2	Normal	Flying	163	both	
+165	ledyba	Ledyba	insectus	2	Bug	Flying		both	
+166	ledian	Ledian	aerius	2	Bug	Flying	165	both	
+167	spinarak	Spinarak	papilio	2	Bug	Poison		both	
+168	ariados	Ariados	noxius	2	Bug	Poison	167	both	
+169	crobat	Crobat	volans	2	Poison	Flying	42	both	
+170	chinchou	Chinchou	aquaticus	2	Water	Electric		both	
+171	lanturn	Lanturn	thalassinus	2	Water	Electric	170	both	
+172	pichu	Pichu	tonitrualis	2	Electric			both	baby
+173	cleffa	Cleffa	modestus	2	Normal			both	baby
+174	igglybuff	Igglybuff	placidus	2	Normal			both	baby
+175	togepi	Togepi	infans	2	Normal			both	baby
+176	togetic	Togetic	zephyrus	2	Normal	Flying	175	both	
+177	natu	Natu	mysticus	2	Psychic	Flying		both	
+178	xatu	Xatu	hypnoticus	2	Psychic	Flying	177	both	
+179	mareep	Mareep	scintillans	2	Electric			both	
+180	flaaffy	Flaaffy	tonitrualis	2	Electric		179	both	
+181	ampharos	Ampharos	electricus	2	Electric		180	both	
+182	bellossom	Bellossom	frondosus	2	Grass		44	both	
+183	marill	Marill	pelagicus	2	Water		298	both	
+184	azumarill	Azumarill	humidus	2	Water		183	both	
+185	sudowoodo	Sudowoodo	montanus	2	Rock		438	both	
+186	politoed	Politoed	natans	2	Water		61	both	
+187	hoppip	Hoppip	germinans	2	Grass	Flying		both	
+188	skiploom	Skiploom	radicatus	2	Grass	Flying	187	both	
+189	jumpluff	Jumpluff	herbaceus	2	Grass	Flying	188	both	
+190	aipom	Aipom	campestris	2	Normal			both	
+191	sunkern	Sunkern	foliatus	2	Grass			both	
+192	sunflora	Sunflora	radicatus	2	Grass		191	both	
+193	yanma	Yanma	scarabaeus	2	Bug	Flying		both	
+194	wooper	Wooper	marinus	2	Water	Ground		both	
+195	quagsire	Quagsire	riparius	2	Water	Ground	194	both	
+196	espeon	Espeon	sapiens	2	Psychic		133	both	
+197	umbreon	Umbreon	subdolus	2	Dark		133	both	
+198	murkrow	Murkrow	pennatus	2	Dark	Flying		both	
+199	slowking	Slowking	hypnoticus	2	Water	Psychic	79	both	
+200	misdreavus	Misdreavus	exsanguis	2	Ghost			both	
+201	unown	Unown	cogitans	2	Psychic			none	
+202	wobbuffet	Wobbuffet	divinans	2	Psychic		360	both	
+203	girafarig	Girafarig	modestus	2	Normal	Psychic		both	
+204	pineco	Pineco	stridulans	2	Bug			both	
+205	forretress	Forretress	scarabaeus	2	Bug	Steel	204	both	
+206	dunsparce	Dunsparce	mansuetus	2	Normal			both	
+207	gligar	Gligar	pennatus	2	Ground	Flying		both	
+208	steelix	Steelix	argenteus	2	Steel	Ground	95	both	
+209	snubbull	Snubbull	placidus	2	Normal			both	
+210	granbull	Granbull	communis	2	Normal		209	both	
+211	qwilfish	Qwilfish	letalis	2	Water	Poison		both	
+212	scizor	Scizor	larvatus	2	Bug	Steel	123	both	
+213	shuckle	Shuckle	stridulans	2	Bug	Rock		both	
+214	heracross	Heracross	stridulans	2	Bug	Fighting		both	
+215	sneasel	Sneasel	niger	2	Dark	Ice		both	
+216	teddiursa	Teddiursa	familiaris	2	Normal			both	
+217	ursaring	Ursaring	communis	2	Normal		216	both	
+218	slugma	Slugma	incendiarius	2	Fire			both	
+219	magcargo	Magcargo	flammeus	2	Fire	Rock	218	both	
+220	swinub	Swinub	pruinosus	2	Ice	Ground		both	
+221	piloswine	Piloswine	hiemalis	2	Ice	Ground	220	both	
+222	corsola	Corsola	pelagicus	2	Water	Rock		both	
+223	remoraid	Remoraid	fluvialis	2	Water			both	
+224	octillery	Octillery	oceanicus	2	Water		223	both	
+225	delibird	Delibird	borealis	2	Ice	Flying		both	
+226	mantine	Mantine	aquaticus	2	Water	Flying	458	both	
+227	skarmory	Skarmory	migrator	2	Steel	Flying		both	
+228	houndour	Houndour	subdolus	2	Dark	Fire		both	
+229	houndoom	Houndoom	fervidus	2	Dark	Fire	228	both	
+230	kingdra	Kingdra	humidus	2	Water	Dragon	117	both	
+231	phanpy	Phanpy	sabulosus	2	Ground			both	
+232	donphan	Donphan	cavator	2	Ground		231	both	
+233	porygon2	Porygon2	ordinarius	2	Normal		137	none	
+234	stantler	Stantler	ordinarius	2	Normal			both	
+235	smeargle	Smeargle	familiaris	2	Normal			both	
+236	tyrogue	Tyrogue	infans	2	Fighting			male	baby
+237	hitmontop	Hitmontop	certator	2	Fighting		236	male	
+238	smoochum	Smoochum	cogitans	2	Ice	Psychic		female	baby
+239	elekid	Elekid	infans	2	Electric			both	baby
+240	magby	Magby	infans	2	Fire			both	baby
+241	miltank	Miltank	communis	2	Normal			female	
+242	blissey	Blissey	quietus	2	Normal		113	female	
+243	raikou	Raikou	legendarius	2	Electric			none	legendary
+244	entei	Entei	calidus	2	Fire			none	legendary
+245	suicune	Suicune	humidus	2	Water			none	legendary
+246	larvitar	Larvitar	graniticus	2	Rock	Ground		both	
+247	pupitar	Pupitar	silicius	2	Rock	Ground	246	both	
+248	tyranitar	Tyranitar	graniticus	2	Rock	Dark	247	both	
+249	lugia	Lugia	divinans	2	Psychic	Flying		none	legendary
+250	ho-oh	Ho-Oh	volans	2	Fire	Flying		none	legendary
+251	celebi	Celebi	botanicus	2	Psychic	Grass		none	mythical
+252	treecko	Treecko	germinans	3	Grass			both	
+253	grovyle	Grovyle	florifer	3	Grass		252	both	
+254	sceptile	Sceptile	frondosus	3	Grass		253	both	
+255	torchic	Torchic	vulcanius	3	Fire			both	
+256	combusken	Combusken	ustus	3	Fire	Fighting	255	both	
+257	blaziken	Blaziken	igneus	3	Fire	Fighting	256	both	
+258	mudkip	Mudkip	lacustris	3	Water			both	
+259	marshtomp	Marshtomp	oceanicus	3	Water	Ground	258	both	
+260	swampert	Swampert	oceanicus	3	Water	Ground	259	both	
+261	poochyena	Poochyena	insidiosus	3	Dark			both	
+262	mightyena	Mightyena	subdolus	3	Dark		261	both	
+263	zigzagoon	Zigzagoon	communis	3	Normal			both	
+264	linoone	Linoone	agrestis	3	Normal		263	both	
+265	wurmple	Wurmple	stridulans	3	Bug			both	
+266	silcoon	Silcoon	bombycinus	3	Bug		265	both	
+267	beautifly	Beautifly	stridulans	3	Bug	Flying	266	both	
+268	cascoon	Cascoon	chitinosus	3	Bug		265	both	
+269	dustox	Dustox	chitinosus	3	Bug	Poison	268	both	
+270	lotad	Lotad	fluvialis	3	Water	Grass		both	
+271	lombre	Lombre	undulatus	3	Water	Grass	270	both	
+272	ludicolo	Ludicolo	fluvialis	3	Water	Grass	271	both	
+273	seedot	Seedot	herbaceus	3	Grass			both	
+274	nuzleaf	Nuzleaf	malignus	3	Grass	Dark	273	both	
+275	shiftry	Shiftry	subdolus	3	Grass	Dark	274	both	
+276	taillow	Taillow	familiaris	3	Normal	Flying		both	
+277	swellow	Swellow	pennatus	3	Normal	Flying	276	both	
+278	wingull	Wingull	thalassinus	3	Water	Flying		both	
+279	pelipper	Pelipper	undulatus	3	Water	Flying	278	both	
+280	ralts	Ralts	arcanus	3	Psychic			both	
+281	kirlia	Kirlia	telepathicus	3	Psychic		280	both	
+282	gardevoir	Gardevoir	arcanus	3	Psychic		281	both	
+283	surskit	Surskit	papilio	3	Bug	Water		both	
+284	masquerain	Masquerain	larvatus	3	Bug	Flying	283	both	
+285	shroomish	Shroomish	pratensis	3	Grass			both	
+286	breloom	Breloom	herbaceus	3	Grass	Fighting	285	both	
+287	slakoth	Slakoth	campestris	3	Normal			both	
+288	vigoroth	Vigoroth	modestus	3	Normal		287	both	
+289	slaking	Slaking	domesticus	3	Normal		288	both	
+290	nincada	Nincada	larvatus	3	Bug	Ground		both	
+291	ninjask	Ninjask	insectus	3	Bug	Flying	290	both	
+292	shedinja	Shedinja	phantasticus	3	Bug	Ghost	290	none	
+293	whismur	Whismur	simplex	3	Normal			both	
+294	loudred	Loudred	mansuetus	3	Normal		293	both	
+295	exploud	Exploud	ordinarius	3	Normal		294	both	
+296	makuhita	Makuhita	militaris	3	Fighting			both	
+297	hariyama	Hariyama	militaris	3	Fighting		296	both	
+298	azurill	Azurill	vulgaris	3	Normal			both	baby
+299	nosepass	Nosepass	graniticus	3	Rock			both	
+300	skitty	Skitty	ordinarius	3	Normal			both	
+301	delcatty	Delcatty	placidus	3	Normal		300	both	
+302	sableye	Sableye	obscurus	3	Dark	Ghost		both	
+303	mawile	Mawile	ferreus	3	Steel			both	
+304	aron	Aron	aeneus	3	Steel	Rock		both	
+305	lairon	Lairon	durus	3	Steel	Rock	304	both	
+306	aggron	Aggron	mechanicus	3	Steel	Rock	305	both	
+307	meditite	Meditite	athleticus	3	Fighting	Psychic		both	
+308	medicham	Medicham	bellator	3	Fighting	Psychic	307	both	
+309	electrike	Electrike	coruscus	3	Electric			both	
+310	manectric	Manectric	fulmineus	3	Electric		309	both	
+311	plusle	Plusle	scintillans	3	Electric			both	
+312	minun	Minun	electricus	3	Electric			both	
+313	volbeat	Volbeat	bombycinus	3	Bug			male	
+314	illumise	Illumise	entomus	3	Bug			female	
+315	roselia	Roselia	pratensis	3	Grass	Poison	406	both	
+316	gulpin	Gulpin	venenatus	3	Poison			both	
+317	swalot	Swalot	noxius	3	Poison		316	both	
+318	carvanha	Carvanha	tenebrosus	3	Water	Dark		both	
+319	sharpedo	Sharpedo	pelagicus	3	Water	Dark	318	both	
+320	wailmer	Wailmer	fluvialis	3	Water			both	
+321	wailord	Wailord	riparius	3	Water		320	both	
+322	numel	Numel	fossor	3	Fire	Ground		both	
+323	camerupt	Camerupt	cavator	3	Fire	Ground	322	both	
+324	torkoal	Torkoal	torridus	3	Fire			both	
+325	spoink	Spoink	cogitans	3	Psychic			both	
+326	grumpig	Grumpig	mysticus	3	Psychic		325	both	
+327	spinda	Spinda	modestus	3	Normal			both	
+328	trapinch	Trapinch	terrestris	3	Ground			both	
+329	vibrava	Vibrava	magnificus	3	Ground	Dragon	328	both	
+330	flygon	Flygon	vetustus	3	Ground	Dragon	329	both	
+331	cacnea	Cacnea	botanicus	3	Grass			both	
+332	cacturne	Cacturne	malignus	3	Grass	Dark	331	both	
+333	swablu	Swablu	ordinarius	3	Normal	Flying		both	
+334	altaria	Altaria	antiquus	3	Dragon	Flying	333	both	
+335	zangoose	Zangoose	familiaris	3	Normal			both	
+336	seviper	Seviper	pestifer	3	Poison			both	
+337	lunatone	Lunatone	petrosus	3	Rock	Psychic		none	
+338	solrock	Solrock	saxatilis	3	Rock	Psychic		none	
+339	barboach	Barboach	telluricus	3	Water	Ground		both	
+340	whiscash	Whiscash	marinus	3	Water	Ground	339	both	
+341	corphish	Corphish	riparius	3	Water			both	
+342	crawdaunt	Crawdaunt	pelagicus	3	Water	Dark	341	both	
+343	baltoy	Baltoy	somnians	3	Ground	Psychic		none	
+344	claydol	Claydol	humilis	3	Ground	Psychic	343	none	
+345	lileep	Lileep	lapideus	3	Rock	Grass		both	fossil
+346	cradily	Cradily	frondosus	3	Rock	Grass	345	both	fossil
+347	anorith	Anorith	fossilis	3	Rock	Bug		both	fossil
+348	armaldo	Armaldo	fossilis	3	Rock	Bug	347	both	fossil
+349	feebas	Feebas	oceanicus	3	Water			both	
+350	milotic	Milotic	aquaticus	3	Water		349	both	
+351	castform	Castform	ordinarius	3	Normal			both	
+352	kecleon	Kecleon	quietus	3	Normal			both	
+353	shuppet	Shuppet	phantasticus	3	Ghost			both	
+354	banette	Banette	larvalis	3	Ghost		353	both	
+355	duskull	Duskull	exsanguis	3	Ghost			both	
+356	dusclops	Dusclops	funereus	3	Ghost		355	both	
+357	tropius	Tropius	migrator	3	Grass	Flying		both	
+358	chimecho	Chimecho	somnians	3	Psychic		433	both	
+359	absol	Absol	malignus	3	Dark			both	
+360	wynaut	Wynaut	infans	3	Psychic			both	baby
+361	snorunt	Snorunt	niveus	3	Ice			both	
+362	glalie	Glalie	hiemalis	3	Ice		361	both	
+363	spheal	Spheal	algidus	3	Ice	Water		both	
+364	sealeo	Sealeo	marinus	3	Ice	Water	363	both	
+365	walrein	Walrein	nivalis	3	Ice	Water	364	both	
+366	clamperl	Clamperl	marinus	3	Water			both	
+367	huntail	Huntail	natans	3	Water		366	both	
+368	gorebyss	Gorebyss	lacustris	3	Water		366	both	
+369	relicanth	Relicanth	fluvialis	3	Water	Rock		both	
+370	luvdisc	Luvdisc	thalassinus	3	Water			both	
+371	bagon	Bagon	regalis	3	Dragon			both	
+372	shelgon	Shelgon	squamatus	3	Dragon		371	both	
+373	salamence	Salamence	zephyrus	3	Dragon	Flying	372	both	
+374	beldum	Beldum	mysticus	3	Steel	Psychic		none	
+375	metang	Metang	mysticus	3	Steel	Psychic	374	none	
+376	metagross	Metagross	loricatus	3	Steel	Psychic	375	none	
+377	regirock	Regirock	legendarius	3	Rock			none	legendary
+378	regice	Regice	sacer	3	Ice			none	legendary
+379	registeel	Registeel	adamantinus	3	Steel			none	legendary
+380	latias	Latias	legendarius	3	Dragon	Psychic		female	legendary
+381	latios	Latios	mentalis	3	Dragon	Psychic		male	legendary
+382	kyogre	Kyogre	legendarius	3	Water			none	legendary
+383	groudon	Groudon	arenarius	3	Ground			none	legendary
+384	rayquaza	Rayquaza	caelestis	3	Dragon	Flying		none	legendary
+385	jirachi	Jirachi	fabulosus	3	Steel	Psychic		none	mythical
+386	deoxys	Deoxys	fabulosus	3	Psychic			none	mythical
+387	turtwig	Turtwig	botanicus	4	Grass			both	
+388	grotle	Grotle	frondosus	4	Grass		387	both	
+389	torterra	Torterra	florifer	4	Grass	Ground	388	both	
+390	chimchar	Chimchar	candens	4	Fire			both	
+391	monferno	Monferno	calidus	4	Fire	Fighting	390	both	
+392	infernape	Infernape	rutilans	4	Fire	Fighting	391	both	
+393	piplup	Piplup	rivularis	4	Water			both	
+394	prinplup	Prinplup	natans	4	Water		393	both	
+395	empoleon	Empoleon	marinus	4	Water	Steel	394	both	
+396	starly	Starly	agrestis	4	Normal	Flying		both	
+397	staravia	Staravia	migrator	4	Normal	Flying	396	both	
+398	staraptor	Staraptor	mansuetus	4	Normal	Flying	397	both	
+399	bidoof	Bidoof	quietus	4	Normal			both	
+400	bibarel	Bibarel	domesticus	4	Normal	Water	399	both	
+401	kricketot	Kricketot	chitinosus	4	Bug			both	
+402	kricketune	Kricketune	minutus	4	Bug		401	both	
+403	shinx	Shinx	ionicus	4	Electric			both	
+404	luxio	Luxio	tonitrualis	4	Electric		403	both	
+405	luxray	Luxray	galvanicus	4	Electric		404	both	
+406	budew	Budew	pratensis	4	Grass	Poison		both	baby
+407	roserade	Roserade	radicatus	4	Grass	Poison	315	both	
+408	cranidos	Cranidos	fossilis	4	Rock			both	fossil
+409	rampardos	Rampardos	fossilis	4	Rock		408	both	fossil
+410	shieldon	Shieldon	metallicus	4	Rock	Steel		both	fossil
+411	bastiodon	Bastiodon	fossilis	4	Rock	Steel	410	both	fossil
+412	burmy	Burmy	chitinosus	4	Bug			both	
+413	wormadam	Wormadam	chitinosus	4	Bug	Grass	412	female	
+414	mothim	Mothim	chitinosus	4	Bug	Flying	412	male	
+415	combee	Combee	bombycinus	4	Bug	Flying		both	
+416	vespiquen	Vespiquen	migrator	4	Bug	Flying	415	female	
+417	pachirisu	Pachirisu	coruscus	4	Electric			both	
+418	buizel	Buizel	pelagicus	4	Water			both	
+419	floatzel	Floatzel	riparius	4	Water		418	both	
+420	cherubi	Cherubi	botanicus	4	Grass			both	
+421	cherrim	Cherrim	germinans	4	Grass		420	both	
+422	shellos	Shellos	natans	4	Water			both	
+423	gastrodon	Gastrodon	aquaticus	4	Water	Ground	422	both	
+424	ambipom	Ambipom	modestus	4	Normal		190	both	
+425	drifloon	Drifloon	spectralis	4	Ghost	Flying		both	
+426	drifblim	Drifblim	inferus	4	Ghost	Flying	425	both	
+427	buneary	Buneary	quietus	4	Normal			both	
+428	lopunny	Lopunny	modestus	4	Normal		427	both	
+429	mismagius	Mismagius	nocturnus	4	Ghost		200	both	
+430	honchkrow	Honchkrow	ater	4	Dark	Flying	198	both	
+431	glameow	Glameow	quietus	4	Normal			both	
+432	purugly	Purugly	campestris	4	Normal		431	both	
+433	chingling	Chingling	hypnoticus	4	Psychic			both	baby
+434	stunky	Stunky	obscurus	4	Poison	Dark		both	
+435	skuntank	Skuntank	tenebrosus	4	Poison	Dark	434	both	
+436	bronzor	Bronzor	mechanicus	4	Steel	Psychic		none	
+437	bronzong	Bronzong	argenteus	4	Steel	Psychic	436	none	
+438	bonsly	Bonsly	infans	4	Rock			both	baby
+439	mime-jr	Mime Jr.	infans	4	Psychic			both	baby
+440	happiny	Happiny	agrestis	4	Normal			female	baby
+441	chatot	Chatot	domesticus	4	Normal	Flying		both	
+442	spiritomb	Spiritomb	inferus	4	Ghost	Dark		both	
+443	gible	Gible	subterraneus	4	Dragon	Ground		both	
+444	gabite	Gabite	sabulosus	4	Dragon	Ground	443	both	
+445	garchomp	Garchomp	arenarius	4	Dragon	Ground	444	both	
+446	munchlax	Munchlax	infans	4	Normal			both	baby
+447	riolu	Riolu	pugnax	4	Fighting			both	baby
+448	lucario	Lucario	fortis	4	Fighting	Steel	447	both	
+449	hippopotas	Hippopotas	humilis	4	Ground			both	
+450	hippowdon	Hippowdon	telluricus	4	Ground		449	both	
+451	skorupi	Skorupi	insectus	4	Poison	Bug		both	
+452	drapion	Drapion	tenebrosus	4	Poison	Dark	451	both	
+453	croagunk	Croagunk	toxicus	4	Poison	Fighting		both	
+454	toxicroak	Toxicroak	luctator	4	Poison	Fighting	453	both	
+455	carnivine	Carnivine	frondosus	4	Grass			both	
+456	finneon	Finneon	rivularis	4	Water			both	
+457	lumineon	Lumineon	fluvialis	4	Water		456	both	
+458	mantyke	Mantyke	zephyrus	4	Water	Flying		both	baby
+459	snover	Snover	foliatus	4	Grass	Ice		both	
+460	abomasnow	Abomasnow	gelidus	4	Grass	Ice	459	both	
+461	weavile	Weavile	algidus	4	Dark	Ice	215	both	
+462	magnezone	Magnezone	rigidus	4	Electric	Steel	82	none	
+463	lickilicky	Lickilicky	domesticus	4	Normal		108	both	
+464	rhyperior	Rhyperior	cavator	4	Ground	Rock	112	both	
+465	tangrowth	Tangrowth	florifer	4	Grass		114	both	
+466	electivire	Electivire	micans	4	Electric		125	both	
+467	magmortar	Magmortar	calidus	4	Fire		126	both	
+468	togekiss	Togekiss	familiaris	4	Normal	Flying	176	both	
+469	yanmega	Yanmega	insectus	4	Bug	Flying	193	both	
+470	leafeon	Leafeon	botanicus	4	Grass		133	both	
+471	glaceon	Glaceon	gelidus	4	Ice		133	both	
+472	gliscor	Gliscor	migrator	4	Ground	Flying	207	both	
+473	mamoswine	Mamoswine	algidus	4	Ice	Ground	221	both	
+474	porygon-z	Porygon-Z	quietus	4	Normal		233	none	
+475	gallade	Gallade	somnians	4	Psychic	Fighting	281	male	
+476	probopass	Probopass	montanus	4	Rock	Steel	299	both	
+477	dusknoir	Dusknoir	larvalis	4	Ghost		356	both	
+478	froslass	Froslass	gelidus	4	Ice	Ghost	361	female	
+479	rotom	Rotom	nocturnus	4	Electric	Ghost		none	
+480	uxie	Uxie	legendarius	4	Psychic			none	legendary
+481	mesprit	Mesprit	legendarius	4	Psychic			none	legendary
+482	azelf	Azelf	legendarius	4	Psychic			none	legendary
+483	dialga	Dialga	metallicus	4	Steel	Dragon		none	legendary
+484	palkia	Palkia	legendarius	4	Water	Dragon		none	legendary
+485	heatran	Heatran	rutilans	4	Fire	Steel		both	legendary
+486	regigigas	Regigigas	campestris	4	Normal			none	legendary
+487	giratina	Giratina	magnificus	4	Ghost	Dragon		none	legendary
+488	cresselia	Cresselia	arcanus	4	Psychic			female	legendary
+489	phione	Phione	riparius	4	Water			none	mythical
+490	manaphy	Manaphy	oceanicus	4	Water			none	mythical
+491	darkrai	Darkrai	insidiosus	4	Dark			none	mythical
+492	shaymin	Shaymin	fabulosus	4	Grass			none	mythical
+493	arceus	Arceus	fabulosus	4	Normal			none	mythical
+494	victini	Victini	fabulosus	5	Psychic	Fire		none	mythical
+495	snivy	Snivy	hortensis	5	Grass			both	
+496	servine	Servine	germinans	5	Grass		495	both	
+497	serperior	Serperior	pratensis	5	Grass		496	both	
+498	tepig	Tepig	torridus	5	Fire			both	
+499	pignite	Pignite	igneus	5	Fire	Fighting	498	both	
+500	emboar	Emboar	fortis	5	Fire	Fighting	499	both	
+501	oshawott	Oshawott	fluvialis	5	Water			both	
+502	dewott	Dewott	aquaticus	5	Water		501	both	
+503	samurott	Samurott	marinus	5	Water		502	both	
+504	patrat	Patrat	domesticus	5	Normal			both	
+505	watchog	Watchog	modestus	5	Normal		504	both	
+506	lillipup	Lillipup	ordinarius	5	Normal			both	
+507	herdier	Herdier	agrestis	5	Normal		506	both	
+508	stoutland	Stoutland	quietus	5	Normal		507	both	
+509	purrloin	Purrloin	furtivus	5	Dark			both	
+510	liepard	Liepard	insidiosus	5	Dark		509	both	
+511	pansage	Pansage	silvestris	5	Grass			both	
+512	simisage	Simisage	florifer	5	Grass		511	both	
+513	pansear	Pansear	igneus	5	Fire			both	
+514	simisear	Simisear	pyrrhus	5	Fire		513	both	
+515	panpour	Panpour	fluvialis	5	Water			both	
+516	simipour	Simipour	rivularis	5	Water		515	both	
+517	munna	Munna	hypnoticus	5	Psychic			both	
+518	musharna	Musharna	sapiens	5	Psychic		517	both	
+519	pidove	Pidove	simplex	5	Normal	Flying		both	
+520	tranquill	Tranquill	vulgaris	5	Normal	Flying	519	both	
+521	unfezant	Unfezant	volans	5	Normal	Flying	520	both	
+522	blitzle	Blitzle	fulmineus	5	Electric			both	
+523	zebstrika	Zebstrika	tonitrualis	5	Electric		522	both	
+524	roggenrola	Roggenrola	petrosus	5	Rock			both	
+525	boldore	Boldore	petrosus	5	Rock		524	both	
+526	gigalith	Gigalith	graniticus	5	Rock		525	both	
+527	woobat	Woobat	mentalis	5	Psychic	Flying		both	
+528	swoobat	Swoobat	somnians	5	Psychic	Flying	527	both	
+529	drilbur	Drilbur	limosus	5	Ground			both	
+530	excadrill	Excadrill	telluricus	5	Ground	Steel	529	both	
+531	audino	Audino	domesticus	5	Normal			both	
+532	timburr	Timburr	certator	5	Fighting			both	
+533	gurdurr	Gurdurr	robustus	5	Fighting		532	both	
+534	conkeldurr	Conkeldurr	pugnax	5	Fighting		533	both	
+535	tympole	Tympole	oceanicus	5	Water			both	
+536	palpitoad	Palpitoad	terrestris	5	Water	Ground	535	both	
+537	seismitoad	Seismitoad	pelagicus	5	Water	Ground	536	both	
+538	throh	Throh	athleticus	5	Fighting			male	
+539	sawk	Sawk	robustus	5	Fighting			male	
+540	sewaddle	Sewaddle	larvatus	5	Bug	Grass		both	
+541	swadloon	Swadloon	bombycinus	5	Bug	Grass	540	both	
+542	leavanny	Leavanny	germinans	5	Bug	Grass	541	both	
+543	venipede	Venipede	entomus	5	Bug	Poison		both	
+544	whirlipede	Whirlipede	larvatus	5	Bug	Poison	543	both	
+545	scolipede	Scolipede	minutus	5	Bug	Poison	544	both	
+546	cottonee	Cottonee	pratensis	5	Grass			both	
+547	whimsicott	Whimsicott	botanicus	5	Grass		546	both	
+548	petilil	Petilil	germinans	5	Grass			female	
+549	lilligant	Lilligant	botanicus	5	Grass		548	female	
+550	basculin	Basculin	lacustris	5	Water			both	
+551	sandile	Sandile	limosus	5	Ground	Dark		both	
+552	krokorok	Krokorok	arenarius	5	Ground	Dark	551	both	
+553	krookodile	Krookodile	cavator	5	Ground	Dark	552	both	
+554	darumaka	Darumaka	fervidus	5	Fire			both	
+555	darmanitan	Darmanitan	rutilans	5	Fire		554	both	
+556	maractus	Maractus	herbaceus	5	Grass			both	
+557	dwebble	Dwebble	papilio	5	Bug	Rock		both	
+558	crustle	Crustle	chitinosus	5	Bug	Rock	557	both	
+559	scraggy	Scraggy	caliginosus	5	Dark	Fighting		both	
+560	scrafty	Scrafty	bellator	5	Dark	Fighting	559	both	
+561	sigilyph	Sigilyph	mentalis	5	Psychic	Flying		both	
+562	yamask	Yamask	spectralis	5	Ghost			both	
+563	cofagrigus	Cofagrigus	funereus	5	Ghost		562	both	
+564	tirtouga	Tirtouga	humidus	5	Water	Rock		both	fossil
+565	carracosta	Carracosta	saxatilis	5	Water	Rock	564	both	fossil
+566	archen	Archen	calcareus	5	Rock	Flying		both	fossil
+567	archeops	Archeops	fossilis	5	Rock	Flying	566	both	fossil
+568	trubbish	Trubbish	noxius	5	Poison			both	
+569	garbodor	Garbodor	noxius	5	Poison		568	both	
+570	zorua	Zorua	niger	5	Dark			both	
+571	zoroark	Zoroark	obscurus	5	Dark		570	both	
+572	minccino	Minccino	placidus	5	Normal			both	
+573	cinccino	Cinccino	agrestis	5	Normal		572	both	
+574	gothita	Gothita	oraculus	5	Psychic			both	
+575	gothorita	Gothorita	cogitans	5	Psychic		574	both	
+576	gothitelle	Gothitelle	hypnoticus	5	Psychic		575	both	
+577	solosis	Solosis	cogitans	5	Psychic			both	
+578	duosion	Duosion	somnians	5	Psychic		577	both	
+579	reuniclus	Reuniclus	hypnoticus	5	Psychic		578	both	
+580	ducklett	Ducklett	caelestis	5	Water	Flying		both	
+581	swanna	Swanna	aquaticus	5	Water	Flying	580	both	
+582	vanillite	Vanillite	nivalis	5	Ice			both	
+583	vanillish	Vanillish	borealis	5	Ice		582	both	
+584	vanilluxe	Vanilluxe	algidus	5	Ice		583	both	
+585	deerling	Deerling	quietus	5	Normal	Grass		both	
+586	sawsbuck	Sawsbuck	modestus	5	Normal	Grass	585	both	
+587	emolga	Emolga	tonitrualis	5	Electric	Flying		both	
+588	karrablast	Karrablast	minutus	5	Bug			both	
+589	escavalier	Escavalier	chitinosus	5	Bug	Steel	588	both	
+590	foongus	Foongus	germinans	5	Grass	Poison		both	
+591	amoonguss	Amoonguss	radicatus	5	Grass	Poison	590	both	
+592	frillish	Frillish	rivularis	5	Water	Ghost		both	
+593	jellicent	Jellicent	thalassinus	5	Water	Ghost	592	both	
+594	alomomola	Alomomola	lacustris	5	Water			both	
+595	joltik	Joltik	minutus	5	Bug	Electric		both	
+596	galvantula	Galvantula	scarabaeus	5	Bug	Electric	595	both	
+597	ferroseed	Ferroseed	herbaceus	5	Grass	Steel		both	
+598	ferrothorn	Ferrothorn	adamantinus	5	Grass	Steel	597	both	
+599	klink	Klink	rigidus	5	Steel			none	
+600	klang	Klang	chalybeus	5	Steel		599	none	
+601	klinklang	Klinklang	ferreus	5	Steel		600	none	
+602	tynamo	Tynamo	voltaicus	5	Electric			both	
+603	eelektrik	Eelektrik	scintillans	5	Electric		602	both	
+604	eelektross	Eelektross	voltaicus	5	Electric		603	both	
+605	elgyem	Elgyem	mysticus	5	Psychic			both	
+606	beheeyem	Beheeyem	telepathicus	5	Psychic		605	both	
+607	litwick	Litwick	funereus	5	Ghost	Fire		both	
+608	lampent	Lampent	exsanguis	5	Ghost	Fire	607	both	
+609	chandelure	Chandelure	funereus	5	Ghost	Fire	608	both	
+610	axew	Axew	augustus	5	Dragon			both	
+611	fraxure	Fraxure	vetustus	5	Dragon		610	both	
+612	haxorus	Haxorus	vetustus	5	Dragon		611	both	
+613	cubchoo	Cubchoo	algidus	5	Ice			both	
+614	beartic	Beartic	nivalis	5	Ice		613	both	
+615	cryogonal	Cryogonal	glacialis	5	Ice			none	
+616	shelmet	Shelmet	stridulans	5	Bug			both	
+617	accelgor	Accelgor	entomus	5	Bug		616	both	
+618	stunfisk	Stunfisk	scintillans	5	Ground	Electric		both	
+619	mienfoo	Mienfoo	robustus	5	Fighting			both	
+620	mienshao	Mienshao	bellator	5	Fighting		619	both	
+621	druddigon	Druddigon	magnificus	5	Dragon			both	
+622	golett	Golett	subterraneus	5	Ground	Ghost		none	
+623	golurk	Golurk	humilis	5	Ground	Ghost	622	none	
+624	pawniard	Pawniard	ferreus	5	Dark	Steel		both	
+625	bisharp	Bisharp	tenebrosus	5	Dark	Steel	624	both	
+626	bouffalant	Bouffalant	placidus	5	Normal			both	
+627	rufflet	Rufflet	quietus	5	Normal	Flying		male	
+628	braviary	Braviary	ordinarius	5	Normal	Flying	627	male	
+629	vullaby	Vullaby	sublimis	5	Dark	Flying		female	
+630	mandibuzz	Mandibuzz	tenebrosus	5	Dark	Flying	629	female	
+631	heatmor	Heatmor	ustus	5	Fire			both	
+632	durant	Durant	cataphractus	5	Bug	Steel		both	
+633	deino	Deino	latebrosus	5	Dark	Dragon		both	
+634	zweilous	Zweilous	obscurus	5	Dark	Dragon	633	both	
+635	hydreigon	Hydreigon	furtivus	5	Dark	Dragon	634	both	
+636	larvesta	Larvesta	bombycinus	5	Bug	Fire		both	
+637	volcarona	Volcarona	pyrrhus	5	Bug	Fire	636	both	
+638	cobalion	Cobalion	legendarius	5	Steel	Fighting		none	legendary
+639	terrakion	Terrakion	durus	5	Rock	Fighting		none	legendary
+640	virizion	Virizion	legendarius	5	Grass	Fighting		none	legendary
+641	tornadus	Tornadus	legendarius	5	Flying			male	legendary
+642	thundurus	Thundurus	legendarius	5	Electric	Flying		male	legendary
+643	reshiram	Reshiram	rutilans	5	Dragon	Fire		none	legendary
+644	zekrom	Zekrom	voltaicus	5	Dragon	Electric		none	legendary
+645	landorus	Landorus	ventosus	5	Ground	Flying		male	legendary
+646	kyurem	Kyurem	pruinosus	5	Dragon	Ice		none	legendary
+647	keldeo	Keldeo	humidus	5	Water	Fighting		none	mythical
+648	meloetta	Meloetta	mansuetus	5	Normal	Psychic		none	mythical
+649	genesect	Genesect	scarabaeus	5	Bug	Steel		none	mythical
+650	chespin	Chespin	viridis	6	Grass			both	
+651	quilladin	Quilladin	silvestris	6	Grass		650	both	
+652	chesnaught	Chesnaught	florifer	6	Grass	Fighting	651	both	
+653	fennekin	Fennekin	pyrrhus	6	Fire			both	
+654	braixen	Braixen	torridus	6	Fire		653	both	
+655	delphox	Delphox	incendiarius	6	Fire	Psychic	654	both	
+656	froakie	Froakie	lacustris	6	Water			both	
+657	frogadier	Frogadier	natans	6	Water		656	both	
+658	greninja	Greninja	humidus	6	Water	Dark	657	both	
+659	bunnelby	Bunnelby	mansuetus	6	Normal			both	
+660	diggersby	Diggersby	domesticus	6	Normal	Ground	659	both	
+661	fletchling	Fletchling	campestris	6	Normal	Flying		both	
+662	fletchinder	Fletchinder	calidus	6	Fire	Flying	661	both	
+663	talonflame	Talonflame	caelestis	6	Fire	Flying	662	both	
+664	scatterbug	Scatterbug	minutus	6	Bug			both	
+665	spewpa	Spewpa	papilio	6	Bug		664	both	
+666	vivillon	Vivillon	minutus	6	Bug	Flying	665	both	
+667	litleo	Litleo	ordinarius	6	Fire	Normal		both	
+668	pyroar	Pyroar	flammeus	6	Fire	Normal	667	both	
+669	flabebe	Flabébé	roseus	6	Fairy			female	
+670	floette	Floette	lepidus	6	Fairy		669	female	
+671	florges	Florges	dulcis	6	Fairy		670	female	
+672	skiddo	Skiddo	botanicus	6	Grass			both	
+673	gogoat	Gogoat	viridis	6	Grass		672	both	
+674	pancham	Pancham	fortis	6	Fighting			both	
+675	pangoro	Pangoro	strenuus	6	Fighting	Dark	674	both	
+676	furfrou	Furfrou	domesticus	6	Normal			both	
+677	espurr	Espurr	mysticus	6	Psychic			both	
+678	meowstic	Meowstic	hypnoticus	6	Psychic		677	both	
+679	honedge	Honedge	adamantinus	6	Steel	Ghost		both	
+680	doublade	Doublade	chalybeus	6	Steel	Ghost	679	both	
+681	aegislash	Aegislash	inferus	6	Steel	Ghost	680	both	
+682	spritzee	Spritzee	pulchellus	6	Fairy			both	
+683	aromatisse	Aromatisse	iucundus	6	Fairy		682	both	
+684	swirlix	Swirlix	lepidus	6	Fairy			both	
+685	slurpuff	Slurpuff	dulcis	6	Fairy		684	both	
+686	inkay	Inkay	ater	6	Dark	Psychic		both	
+687	malamar	Malamar	latebrosus	6	Dark	Psychic	686	both	
+688	binacle	Binacle	montanus	6	Rock	Water		both	
+689	barbaracle	Barbaracle	durus	6	Rock	Water	688	both	
+690	skrelp	Skrelp	toxicus	6	Poison	Water		both	
+691	dragalge	Dragalge	toxicus	6	Poison	Dragon	690	both	
+692	clauncher	Clauncher	rivularis	6	Water			both	
+693	clawitzer	Clawitzer	oceanicus	6	Water		692	both	
+694	helioptile	Helioptile	scintillans	6	Electric	Normal		both	
+695	heliolisk	Heliolisk	ordinarius	6	Electric	Normal	694	both	
+696	tyrunt	Tyrunt	scopulosus	6	Rock	Dragon		both	fossil
+697	tyrantrum	Tyrantrum	fossilis	6	Rock	Dragon	696	both	fossil
+698	amaura	Amaura	glacialis	6	Rock	Ice		both	fossil
+699	aurorus	Aurorus	scopulosus	6	Rock	Ice	698	both	fossil
+700	sylveon	Sylveon	nymphalis	6	Fairy		133	both	
+701	hawlucha	Hawlucha	validus	6	Fighting	Flying		both	
+702	dedenne	Dedenne	tonitrualis	6	Electric	Fairy		both	
+703	carbink	Carbink	rupestris	6	Rock	Fairy		none	
+704	goomy	Goomy	antiquus	6	Dragon			both	
+705	sliggoo	Sliggoo	tyrannus	6	Dragon		704	both	
+706	goodra	Goodra	vetustus	6	Dragon		705	both	
+707	klefki	Klefki	metallicus	6	Steel	Fairy		both	
+708	phantump	Phantump	funereus	6	Ghost	Grass		both	
+709	trevenant	Trevenant	florifer	6	Ghost	Grass	708	both	
+710	pumpkaboo	Pumpkaboo	evanescens	6	Ghost	Grass		both	
+711	gourgeist	Gourgeist	exsanguis	6	Ghost	Grass	710	both	
+712	bergmite	Bergmite	glacialis	6	Ice			both	
+713	avalugg	Avalugg	glacialis	6	Ice		712	both	
+714	noibat	Noibat	regalis	6	Flying	Dragon		both	
+715	noivern	Noivern	squamatus	6	Flying	Dragon	714	both	
+716	xerneas	Xerneas	legendarius	6	Fairy			none	legendary
+717	yveltal	Yveltal	aerius	6	Dark	Flying		none	legendary
+718	zygarde	Zygarde	legendarius	6	Dragon	Ground		none	legendary
+719	diancie	Diancie	fabulosus	6	Rock	Fairy		none	mythical
+720	hoopa	Hoopa	fabulosus	6	Psychic	Ghost		none	mythical
+721	volcanion	Volcanion	undulatus	6	Fire	Water		none	mythical
+722	rowlet	Rowlet	pratensis	7	Grass	Flying		both	
+723	dartrix	Dartrix	zephyrus	7	Grass	Flying	722	both	
+724	decidueye	Decidueye	inferus	7	Grass	Ghost	723	both	
+725	litten	Litten	fervidus	7	Fire			both	
+726	torracat	Torracat	igneus	7	Fire		725	both	
+727	incineroar	Incineroar	insidiosus	7	Fire	Dark	726	both	
+728	popplio	Popplio	rivularis	7	Water			both	
+729	brionne	Brionne	natans	7	Water		728	both	
+730	primarina	Primarina	undulatus	7	Water	Fairy	729	both	
+731	pikipek	Pikipek	quietus	7	Normal	Flying		both	
+732	trumbeak	Trumbeak	placidus	7	Normal	Flying	731	both	
+733	toucannon	Toucannon	communis	7	Normal	Flying	732	both	
+734	yungoos	Yungoos	placidus	7	Normal			both	
+735	gumshoos	Gumshoos	mansuetus	7	Normal		734	both	
+736	grubbin	Grubbin	scarabaeus	7	Bug			both	
+737	charjabug	Charjabug	papilio	7	Bug	Electric	736	both	
+738	vikavolt	Vikavolt	fulgurans	7	Bug	Electric	737	both	
+739	crabrawler	Crabrawler	pugnax	7	Fighting			both	
+740	crabominable	Crabominable	militaris	7	Fighting	Ice	739	both	
+741	oricorio	Oricorio	plumatus	7	Fire	Flying		both	
+742	cutiefly	Cutiefly	nymphalis	7	Bug	Fairy		both	
+743	ribombee	Ribombee	papilio	7	Bug	Fairy	742	both	
+744	rockruff	Rockruff	calcareus	7	Rock			both	
+745	lycanroc	Lycanroc	scopulosus	7	Rock		744	both	
+746	wishiwashi	Wishiwashi	riparius	7	Water			both	
+747	mareanie	Mareanie	aquaticus	7	Poison	Water		both	
+748	toxapex	Toxapex	undulatus	7	Poison	Water	747	both	
+749	mudbray	Mudbray	arenarius	7	Ground			both	
+750	mudsdale	Mudsdale	limosus	7	Ground		749	both	
+751	dewpider	Dewpider	riparius	7	Water	Bug		both	
+752	araquanid	Araquanid	riparius	7	Water	Bug	751	both	
+753	fomantis	Fomantis	botanicus	7	Grass			both	
+754	lurantis	Lurantis	radicatus	7	Grass		753	both	
+755	morelull	Morelull	botanicus	7	Grass	Fairy		both	
+756	shiinotic	Shiinotic	foliatus	7	Grass	Fairy	755	both	
+757	salandit	Salandit	toxicus	7	Poison	Fire		both	
+758	salazzle	Salazzle	mephiticus	7	Poison	Fire	757	female	
+759	stufful	Stufful	placidus	7	Normal	Fighting		both	
+760	bewear	Bewear	campestris	7	Normal	Fighting	759	both	
+761	bounsweet	Bounsweet	pratensis	7	Grass			female	
+762	steenee	Steenee	germinans	7	Grass		761	female	
+763	tsareena	Tsareena	foliatus	7	Grass		762	female	
+764	comfey	Comfey	nymphalis	7	Fairy			both	
+765	oranguru	Oranguru	simplex	7	Normal	Psychic		both	
+766	passimian	Passimian	fortis	7	Fighting			both	
+767	wimpod	Wimpod	insectus	7	Bug	Water		both	
+768	golisopod	Golisopod	riparius	7	Bug	Water	767	both	
+769	sandygast	Sandygast	fossor	7	Ghost	Ground		both	
+770	palossand	Palossand	humilis	7	Ghost	Ground	769	both	
+771	pyukumuku	Pyukumuku	marinus	7	Water			both	
+772	type-null	Type: Null	vulgaris	7	Normal			none	legendary
+773	silvally	Silvally	domesticus	7	Normal		772	none	legendary
+774	minior	Minior	lapideus	7	Rock	Flying		none	
+775	komala	Komala	communis	7	Normal			both	
+776	turtonator	Turtonator	ustus	7	Fire	Dragon		both	
+777	togedemaru	Togedemaru	electricus	7	Electric	Steel		both	
+778	mimikyu	Mimikyu	funereus	7	Ghost	Fairy		both	
+779	bruxish	Bruxish	sapiens	7	Water	Psychic		both	
+780	drampa	Drampa	squamatus	7	Normal	Dragon		both	
+781	dhelmise	Dhelmise	nocturnus	7	Ghost	Grass		none	
+782	jangmo-o	Jangmo-o	antiquus	7	Dragon			both	
+783	hakamo-o	Hakamo-o	imperialis	7	Dragon	Fighting	782	both	
+784	kommo-o	Kommo-o	fortis	7	Dragon	Fighting	783	both	
+785	tapu-koko	Tapu Koko	legendarius	7	Electric	Fairy		none	legendary
+786	tapu-lele	Tapu Lele	sapiens	7	Psychic	Fairy		none	legendary
+787	tapu-bulu	Tapu Bulu	amabilis	7	Grass	Fairy		none	legendary
+788	tapu-fini	Tapu Fini	roseus	7	Water	Fairy		none	legendary
+789	cosmog	Cosmog	mysticus	7	Psychic			none	legendary
+790	cosmoem	Cosmoem	oraculus	7	Psychic		789	none	legendary
+791	solgaleo	Solgaleo	chalybeus	7	Psychic	Steel	790	none	legendary
+792	lunala	Lunala	sapiens	7	Psychic	Ghost	790	none	legendary
+793	nihilego	Nihilego	saxatilis	7	Rock	Poison		none	
+794	buzzwole	Buzzwole	scarabaeus	7	Bug	Fighting		none	
+795	pheromosa	Pheromosa	fortis	7	Bug	Fighting		none	
+796	xurkitree	Xurkitree	fulgurans	7	Electric			none	
+797	celesteela	Celesteela	loricatus	7	Steel	Flying		none	
+798	kartana	Kartana	rigidus	7	Grass	Steel		none	
+799	guzzlord	Guzzlord	niger	7	Dark	Dragon		none	
+800	necrozma	Necrozma	legendarius	7	Psychic			none	legendary
+801	magearna	Magearna	fabulosus	7	Steel	Fairy		none	mythical
+802	marshadow	Marshadow	fabulosus	7	Fighting	Ghost		none	mythical
+803	poipole	Poipole	letalis	7	Poison			none	
+804	naganadel	Naganadel	noxius	7	Poison	Dragon	803	none	
+805	stakataka	Stakataka	rupestris	7	Rock	Steel		none	
+806	blacephalon	Blacephalon	spectralis	7	Fire	Ghost		none	
+807	zeraora	Zeraora	micans	7	Electric			none	mythical
+808	meltan	Meltan	adamantinus	7	Steel			none	mythical
+809	melmetal	Melmetal	metallicus	7	Steel		808	none	mythical
+810	grookey	Grookey	hortensis	8	Grass			both	
+811	thwackey	Thwackey	viridis	8	Grass		810	both	
+812	rillaboom	Rillaboom	frondosus	8	Grass		811	both	
+813	scorbunny	Scorbunny	rutilans	8	Fire			both	
+814	raboot	Raboot	fervidus	8	Fire		813	both	
+815	cinderace	Cinderace	ardens	8	Fire		814	both	
+816	sobble	Sobble	pelagicus	8	Water			both	
+817	drizzile	Drizzile	humidus	8	Water		816	both	
+818	inteleon	Inteleon	oceanicus	8	Water		817	both	
+819	skwovet	Skwovet	placidus	8	Normal			both	
+820	greedent	Greedent	modestus	8	Normal		819	both	
+821	rookidee	Rookidee	alatus	8	Flying			both	
+822	corvisquire	Corvisquire	aerius	8	Flying		821	both	
+823	corviknight	Corviknight	ferreus	8	Flying	Steel	822	both	
+824	blipbug	Blipbug	stridulans	8	Bug			both	
+825	dottler	Dottler	bombycinus	8	Bug	Psychic	824	both	
+826	orbeetle	Orbeetle	sapiens	8	Bug	Psychic	825	both	
+827	nickit	Nickit	obscurus	8	Dark			both	
+828	thievul	Thievul	latebrosus	8	Dark		827	both	
+829	gossifleur	Gossifleur	florifer	8	Grass			both	
+830	eldegoss	Eldegoss	radicatus	8	Grass		829	both	
+831	wooloo	Wooloo	quietus	8	Normal			both	
+832	dubwool	Dubwool	placidus	8	Normal		831	both	
+833	chewtle	Chewtle	lacustris	8	Water			both	
+834	drednaw	Drednaw	rivularis	8	Water	Rock	833	both	
+835	yamper	Yamper	scintillans	8	Electric			both	
+836	boltund	Boltund	coruscus	8	Electric		835	both	
+837	rolycoly	Rolycoly	petrosus	8	Rock			both	
+838	carkol	Carkol	torridus	8	Rock	Fire	837	both	
+839	coalossal	Coalossal	silicius	8	Rock	Fire	838	both	
+840	applin	Applin	hortensis	8	Grass	Dragon		both	
+841	flapple	Flapple	magnificus	8	Grass	Dragon	840	both	
+842	appletun	Appletun	frondosus	8	Grass	Dragon	840	both	
+843	silicobra	Silicobra	arenarius	8	Ground			both	
+844	sandaconda	Sandaconda	telluricus	8	Ground		843	both	
+845	cramorant	Cramorant	thalassinus	8	Flying	Water		both	
+846	arrokuda	Arrokuda	pelagicus	8	Water			both	
+847	barraskewda	Barraskewda	pelagicus	8	Water		846	both	
+848	toxel	Toxel	voltaicus	8	Electric	Poison		both	baby
+849	toxtricity	Toxtricity	mephiticus	8	Electric	Poison	848	both	
+850	sizzlipede	Sizzlipede	pyrrhus	8	Fire	Bug		both	
+851	centiskorch	Centiskorch	fervidus	8	Fire	Bug	850	both	
+852	clobbopus	Clobbopus	luctator	8	Fighting			both	
+853	grapploct	Grapploct	bellator	8	Fighting		852	both	
+854	sinistea	Sinistea	inferus	8	Ghost			none	
+855	polteageist	Polteageist	funereus	8	Ghost		854	none	
+856	hatenna	Hatenna	divinans	8	Psychic			female	
+857	hattrem	Hattrem	hypnoticus	8	Psychic		856	female	
+858	hatterene	Hatterene	mysticus	8	Psychic	Fairy	857	female	
+859	impidimp	Impidimp	nymphalis	8	Dark	Fairy		male	
+860	morgrem	Morgrem	obscurus	8	Dark	Fairy	859	male	
+861	grimmsnarl	Grimmsnarl	tenebrosus	8	Dark	Fairy	860	male	
+862	obstagoon	Obstagoon	subdolus	8	Dark	Normal	264	both	
+863	perrserker	Perrserker	mechanicus	8	Steel		52	both	
+864	cursola	Cursola	spectralis	8	Ghost		222	both	
+865	sirfetchd	Sirfetch'd	militaris	8	Fighting		83	both	
+866	mr-rime	Mr. Rime	cogitans	8	Ice	Psychic	122	both	
+867	runerigus	Runerigus	telluricus	8	Ground	Ghost	562	both	
+868	milcery	Milcery	pulchellus	8	Fairy			female	
+869	alcremie	Alcremie	dulcis	8	Fairy		868	female	
+870	falinks	Falinks	robustus	8	Fighting			none	
+871	pincurchin	Pincurchin	coruscus	8	Electric			both	
+872	snom	Snom	papilio	8	Ice	Bug		both	
+873	frosmoth	Frosmoth	stridulans	8	Ice	Bug	872	both	
+874	stonjourner	Stonjourner	montanus	8	Rock			both	
+875	eiscue	Eiscue	crystallinus	8	Ice			both	
+876	indeedee	Indeedee	telepathicus	8	Psychic	Normal		both	
+877	morpeko	Morpeko	caliginosus	8	Electric	Dark		both	
+878	cufant	Cufant	cataphractus	8	Steel			both	
+879	copperajah	Copperajah	aeneus	8	Steel		878	both	
+880	dracozolt	Dracozolt	fulgurans	8	Electric	Dragon		none	fossil
+881	arctozolt	Arctozolt	pruinosus	8	Electric	Ice		none	fossil
+882	dracovish	Dracovish	draconis	8	Water	Dragon		none	fossil
+883	arctovish	Arctovish	lacustris	8	Water	Ice		none	fossil
+884	duraludon	Duraludon	ferreus	8	Steel	Dragon		both	
+885	dreepy	Dreepy	augustus	8	Dragon	Ghost		both	
+886	drakloak	Drakloak	vetustus	8	Dragon	Ghost	885	both	
+887	dragapult	Dragapult	phantasticus	8	Dragon	Ghost	886	both	
+888	zacian	Zacian	amabilis	8	Fairy			none	legendary
+889	zamazenta	Zamazenta	legendarius	8	Fighting			none	legendary
+890	eternatus	Eternatus	squamatus	8	Poison	Dragon		none	legendary
+891	kubfu	Kubfu	legendarius	8	Fighting			both	legendary
+892	urshifu	Urshifu	pugnax	8	Fighting	Dark	891	both	legendary
+893	zarude	Zarude	hortensis	8	Dark	Grass		none	mythical
+894	regieleki	Regieleki	aeternus	8	Electric			none	legendary
+895	regidrago	Regidrago	magnificus	8	Dragon			none	legendary
+896	glastrier	Glastrier	frigidus	8	Ice			none	legendary
+897	spectrier	Spectrier	legendarius	8	Ghost			none	legendary
+898	calyrex	Calyrex	legendarius	8	Psychic	Grass		none	legendary
+899	wyrdeer	Wyrdeer	quietus	8	Normal	Psychic	234	both	
+900	kleavor	Kleavor	minutus	8	Bug	Rock	123	both	
+901	ursaluna	Ursaluna	fossor	8	Ground	Normal	217	both	
+902	basculegion	Basculegion	larvalis	8	Water	Ghost	550	both	
+903	sneasler	Sneasler	validus	8	Fighting	Poison	215	both	
+904	overqwil	Overqwil	mephiticus	8	Dark	Poison	211	both	
+905	enamorus	Enamorus	dulcis	8	Fairy	Flying		female	legendary
+906	sprigatito	Sprigatito	florifer	9	Grass			both	
+907	floragato	Floragato	frondosus	9	Grass		906	both	
+908	meowscarada	Meowscarada	silvestris	9	Grass	Dark	907	both	
+909	fuecoco	Fuecoco	vulcanius	9	Fire			both	
+910	crocalor	Crocalor	ardens	9	Fire		909	both	
+911	skeledirge	Skeledirge	torridus	9	Fire	Ghost	910	both	
+912	quaxly	Quaxly	oceanicus	9	Water			both	
+913	quaxwell	Quaxwell	thalassinus	9	Water		912	both	
+914	quaquaval	Quaquaval	lacustris	9	Water	Fighting	913	both	
+915	lechonk	Lechonk	familiaris	9	Normal			both	
+916	oinkologne	Oinkologne	mansuetus	9	Normal		915	male	
+917	tarountula	Tarountula	papilio	9	Bug			both	
+918	spidops	Spidops	formicarius	9	Bug		917	both	
+919	nymble	Nymble	scarabaeus	9	Bug			both	
+920	lokix	Lokix	furtivus	9	Bug	Dark	919	both	
+921	pawmi	Pawmi	coruscus	9	Electric			both	
+922	pawmo	Pawmo	tonitrualis	9	Electric	Fighting	921	both	
+923	pawmot	Pawmot	scintillans	9	Electric	Fighting	922	both	
+924	tandemaus	Tandemaus	vulgaris	9	Normal			none	
+925	maushold	Maushold	mansuetus	9	Normal		924	none	
+926	fidough	Fidough	pulchellus	9	Fairy			both	
+927	dachsbun	Dachsbun	roseus	9	Fairy		926	both	
+928	smoliv	Smoliv	pratensis	9	Grass	Normal		both	
+929	dolliv	Dolliv	silvestris	9	Grass	Normal	928	both	
+930	arboliva	Arboliva	frondosus	9	Grass	Normal	929	both	
+931	squawkabilly	Squawkabilly	simplex	9	Normal	Flying		both	
+932	nacli	Nacli	calcareus	9	Rock			both	
+933	naclstack	Naclstack	saxatilis	9	Rock		932	both	
+934	garganacl	Garganacl	petrosus	9	Rock		933	both	
+935	charcadet	Charcadet	rutilans	9	Fire			both	
+936	armarouge	Armarouge	igneus	9	Fire	Psychic	935	both	
+937	ceruledge	Ceruledge	fervidus	9	Fire	Ghost	935	both	
+938	tadbulb	Tadbulb	electricus	9	Electric			both	
+939	bellibolt	Bellibolt	tonitrualis	9	Electric		938	both	
+940	wattrel	Wattrel	zephyrus	9	Electric	Flying		both	
+941	kilowattrel	Kilowattrel	fulgurans	9	Electric	Flying	940	both	
+942	maschiff	Maschiff	malignus	9	Dark			both	
+943	mabosstiff	Mabosstiff	obscurus	9	Dark		942	both	
+944	shroodle	Shroodle	corrosivus	9	Poison	Normal		both	
+945	grafaiai	Grafaiai	mephiticus	9	Poison	Normal	944	both	
+946	bramblin	Bramblin	botanicus	9	Grass	Ghost		both	
+947	brambleghast	Brambleghast	hortensis	9	Grass	Ghost	946	both	
+948	toedscool	Toedscool	arenarius	9	Ground	Grass		both	
+949	toedscruel	Toedscruel	sabulosus	9	Ground	Grass	948	both	
+950	klawf	Klawf	montanus	9	Rock			both	
+951	capsakid	Capsakid	florifer	9	Grass			both	
+952	scovillain	Scovillain	hortensis	9	Grass	Fire	951	both	
+953	rellor	Rellor	papilio	9	Bug			both	
+954	rabsca	Rabsca	entomus	9	Bug	Psychic	953	both	
+955	flittle	Flittle	cogitans	9	Psychic			both	
+956	espathra	Espathra	mentalis	9	Psychic		955	both	
+957	tinkatink	Tinkatink	venustus	9	Fairy	Steel		female	
+958	tinkatuff	Tinkatuff	dulcis	9	Fairy	Steel	957	female	
+959	tinkaton	Tinkaton	nymphalis	9	Fairy	Steel	958	female	
+960	wiglett	Wiglett	humidus	9	Water			both	
+961	wugtrio	Wugtrio	pelagicus	9	Water		960	both	
+962	bombirdier	Bombirdier	pennatus	9	Flying	Dark		both	
+963	finizen	Finizen	thalassinus	9	Water			both	
+964	palafin	Palafin	aquaticus	9	Water		963	both	
+965	varoom	Varoom	chalybeus	9	Steel	Poison		both	
+966	revavroom	Revavroom	argenteus	9	Steel	Poison	965	both	
+967	cyclizar	Cyclizar	imperialis	9	Dragon	Normal		both	
+968	orthworm	Orthworm	cataphractus	9	Steel			both	
+969	glimmet	Glimmet	durus	9	Rock	Poison		both	
+970	glimmora	Glimmora	petrosus	9	Rock	Poison	969	both	
+971	greavard	Greavard	spectralis	9	Ghost			both	
+972	houndstone	Houndstone	evanescens	9	Ghost		971	both	
+973	flamigo	Flamigo	pennatus	9	Flying	Fighting		both	
+974	cetoddle	Cetoddle	frigidus	9	Ice			both	
+975	cetitan	Cetitan	nivalis	9	Ice		974	both	
+976	veluza	Veluza	cogitans	9	Water	Psychic		both	
+977	dondozo	Dondozo	aquaticus	9	Water			both	
+978	tatsugiri	Tatsugiri	augustus	9	Dragon	Water		both	
+979	annihilape	Annihilape	pugnax	9	Fighting	Ghost	57	both	
+980	clodsire	Clodsire	fossor	9	Poison	Ground	194	both	
+981	farigiraf	Farigiraf	mentalis	9	Normal	Psychic	203	both	
+982	dudunsparce	Dudunsparce	familiaris	9	Normal		206	both	
+983	kingambit	Kingambit	subdolus	9	Dark	Steel	625	both	
+984	great-tusk	Great Tusk	subterraneus	9	Ground	Fighting		none	
+985	scream-tail	Scream Tail	mysticus	9	Fairy	Psychic		none	
+986	brute-bonnet	Brute Bonnet	tenebrosus	9	Grass	Dark		none	
+987	flutter-mane	Flutter Mane	nymphalis	9	Ghost	Fairy		none	
+988	slither-wing	Slither Wing	insectus	9	Bug	Fighting		none	
+989	sandy-shocks	Sandy Shocks	scintillans	9	Electric	Ground		none	
+990	iron-treads	Iron Treads	telluricus	9	Ground	Steel		none	
+991	iron-bundle	Iron Bundle	marinus	9	Ice	Water		none	
+992	iron-hands	Iron Hands	bellator	9	Fighting	Electric		none	
+993	iron-jugulis	Iron Jugulis	caliginosus	9	Dark	Flying		none	
+994	iron-moth	Iron Moth	pyrrhus	9	Fire	Poison		none	
+995	iron-thorns	Iron Thorns	montanus	9	Rock	Electric		none	
+996	frigibax	Frigibax	niveus	9	Dragon	Ice		both	
+997	arctibax	Arctibax	nivalis	9	Dragon	Ice	996	both	
+998	baxcalibur	Baxcalibur	algidus	9	Dragon	Ice	997	both	
+999	gimmighoul	Gimmighoul	larvalis	9	Ghost			none	
+1000	gholdengo	Gholdengo	spectralis	9	Steel	Ghost	999	none	
+1001	wo-chien	Wo-Chien	legendarius	9	Dark	Grass		none	legendary
+1002	chien-pao	Chien-Pao	legendarius	9	Dark	Ice		none	legendary
+1003	ting-lu	Ting-Lu	legendarius	9	Dark	Ground		none	legendary
+1004	chi-yu	Chi-Yu	sacer	9	Dark	Fire		none	legendary
+1005	roaring-moon	Roaring Moon	vetustus	9	Dragon	Dark		none	
+1006	iron-valiant	Iron Valiant	gratiosus	9	Fairy	Fighting		none	
+1007	koraidon	Koraidon	legendarius	9	Fighting	Dragon		none	legendary
+1008	miraidon	Miraidon	galvanicus	9	Electric	Dragon		none	legendary
+1009	walking-wake	Walking Wake	magnificus	9	Water	Dragon		none	
+1010	iron-leaves	Iron Leaves	pratensis	9	Grass	Psychic		none	
+1011	dipplin	Dipplin	botanicus	9	Grass	Dragon	840	both	
+1012	poltchageist	Poltchageist	larvalis	9	Grass	Ghost		none	
+1013	sinistcha	Sinistcha	frondosus	9	Grass	Ghost	1012	none	
+1014	okidogi	Okidogi	legendarius	9	Poison	Fighting		male	legendary
+1015	munkidori	Munkidori	mysticus	9	Poison	Psychic		male	legendary
+1016	fezandipiti	Fezandipiti	mephiticus	9	Poison	Fairy		male	legendary
+1017	ogerpon	Ogerpon	florifer	9	Grass			female	legendary
+1018	archaludon	Archaludon	imperialis	9	Steel	Dragon	884	both	
+1019	hydrapple	Hydrapple	florifer	9	Grass	Dragon	1011	both	
+1020	gouging-fire	Gouging Fire	augustus	9	Fire	Dragon		none	
+1021	raging-bolt	Raging Bolt	regalis	9	Electric	Dragon		none	
+1022	iron-boulder	Iron Boulder	durus	9	Rock	Psychic		none	
+1023	iron-crown	Iron Crown	argenteus	9	Steel	Psychic		none	
+1024	terapagos	Terapagos	campestris	9	Normal			both	legendary
+1025	pecharunt	Pecharunt	noxius	9	Poison	Ghost		none	mythical

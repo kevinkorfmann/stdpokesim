@@ -1,0 +1,7 @@
+Population size,"110,426",North pop. size
+Population size,"45,140",South pop. size
+Migration rate (per gen.),8.33e-07,North-South migration rate
+Epoch Time (gen.),"125,773",South splits from North
+Migration rate (per gen.),0,"North-South migration rate before 125,773 gen. ago"
+Population size,"150,000","North pop. size before 125,773 gen. ago"
+Generation time (yrs.),1.2,Generation time

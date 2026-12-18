@@ -1,0 +1,8 @@
+Population size,"5,000",SourceA pop. size
+Population size,"5,000",SourceB pop. size
+Population size,"2,500",Hybrid pop. size
+Admixture proportion,0.36,"Lineages of Hybrid that come from SourceB 128 gen. ago, of those that remain"
+Admixture proportion,1,"Lineages of Hybrid that come from SourceA 128 gen. ago, of those that remain"
+Epoch Time (gen.),"7,563",SourceB splits from SourceA
+Population size,"10,000","SourceA pop. size before 7,563 gen. ago"
+Generation time (yrs.),2.0,Generation time

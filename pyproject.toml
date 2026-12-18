@@ -1,0 +1,121 @@
+[build-system]
+requires = ["setuptools>=77", "setuptools_scm>=8"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stdpokesim"
+dynamic = ["version"]
+description = "Population genetic simulation models for all 1025 Pokemon species of the nine generations: a fictional fork of stdpopsim"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+# stdpokesim is a fork of stdpopsim, whose authors wrote the framework.
+authors = [
+    {name = "PopSim Consortium"},
+    {name = "stdpokesim contributors"},
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS :: MacOS X",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+keywords = ["simulations", "selection", "recombination map", "models"]
+requires-python = ">=3.11"
+dependencies = [
+    "msprime>=1.4.4",
+    "tskit",
+    "pyslim>=1.1.1",
+    "attrs>=19.1.0",
+    "appdirs",
+    "humanize",
+    "numpy",
+]
+
+[project.urls]
+Documentation = "https://stdpokesim.readthedocs.io"
+"Source Code" = "https://github.com/kevinkorfmann/stdpokesim"
+"Bug Tracker" = "https://github.com/kevinkorfmann/stdpokesim/issues"
+"Upstream (stdpopsim)" = "https://github.com/popsim-consortium/stdpopsim"
+"Upstream documentation" = "https://popsim-consortium.github.io/stdpopsim-docs/stable/index.html"
+
+[project.scripts]
+stdpokesim = "stdpokesim.cli:stdpokesim_main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["stdpokesim*"]
+
+# The genetic maps and annotations that are bundled with the catalog.
+[tool.setuptools.package-data]
+stdpokesim = ["catalog/*/data/*.tar"]
+
+[tool.setuptools_scm]
+# The version is derived from git tags and written to this file at build time.
+version_file = "stdpokesim/_version.py"
+# Untagged commits get a plain .devN version. PyPI and TestPyPI reject the
+# default "+gHASH" local suffix, so this is needed to upload test builds.
+local_scheme = "no-local-version"
+
+# Dependency groups are installed with `uv sync --group <name>` or
+# `pip install --group <name>`. They are not part of the published package.
+[dependency-groups]
+test = [
+    "pytest",
+    "pytest-cov",
+    "pytest-xdist",
+    "coverage",
+    "kastore",
+    "packaging",
+    "scipy",
+    # The test suite imports the catalog maintenance scripts.
+    {include-group = "maintenance"},
+]
+
+docs = [
+    "sphinx",
+    "sphinx-argparse",
+    "sphinx-issues",
+    "sphinx_rtd_theme",
+    "sphinxcontrib-programoutput",
+    "setuptools_scm",
+    "matplotlib",
+    "demesdraw",
+]
+
+lint = [
+    "pre-commit",
+    "black",
+    "blacken-docs",
+    "flake8",
+]
+
+# Tools used by the catalog maintenance scripts in maintenance/ and validation.py.
+maintenance = [
+    "biopython",
+    "black",
+    "click",
+    "daiquiri",
+    "matplotlib",
+    "pandas",
+    "scikit-allel",
+]
+
+dev = [
+    {include-group = "test"},
+    {include-group = "docs"},
+    {include-group = "lint"},
+    {include-group = "maintenance"},
+]
+
+[tool.pytest.ini_options]
+addopts = "-n 4"
+testpaths = ["tests"]

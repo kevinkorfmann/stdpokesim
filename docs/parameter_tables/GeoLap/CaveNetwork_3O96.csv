@@ -1,0 +1,13 @@
+Population size,"80,000",MtMoon pop. size
+Population size,"50,000",RockTunnel pop. size
+Population size,"30,000",VictoryRoad pop. size
+Migration rate (per gen.),1e-05,MtMoon-RockTunnel migration rate
+Migration rate (per gen.),1e-05,MtMoon-VictoryRoad migration rate
+Migration rate (per gen.),1e-05,RockTunnel-VictoryRoad migration rate
+Epoch Time (gen.),"4,000",VictoryRoad splits from RockTunnel
+Migration rate (per gen.),0,"MtMoon-VictoryRoad migration rate before 4,000 gen. ago"
+Migration rate (per gen.),0,"RockTunnel-VictoryRoad migration rate before 4,000 gen. ago"
+Epoch Time (gen.),"12,000",RockTunnel splits from MtMoon
+Migration rate (per gen.),0,"MtMoon-RockTunnel migration rate before 12,000 gen. ago"
+Population size,"40,000","MtMoon pop. size before 30,000 gen. ago"
+Generation time (yrs.),42.0,Generation time

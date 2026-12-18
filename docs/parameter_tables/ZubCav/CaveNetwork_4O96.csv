@@ -1,0 +1,22 @@
+Population size,"160,000",MtMoon pop. size
+Population size,"100,000",RockTunnel pop. size
+Population size,"60,000",SeafoamIslands pop. size
+Population size,"80,000",VictoryRoad pop. size
+Migration rate (per gen.),1e-05,MtMoon-RockTunnel migration rate
+Migration rate (per gen.),1e-05,MtMoon-SeafoamIslands migration rate
+Migration rate (per gen.),1e-05,MtMoon-VictoryRoad migration rate
+Migration rate (per gen.),1e-05,RockTunnel-SeafoamIslands migration rate
+Migration rate (per gen.),1e-05,RockTunnel-VictoryRoad migration rate
+Migration rate (per gen.),1e-05,SeafoamIslands-VictoryRoad migration rate
+Epoch Time (gen.),"8,000",SeafoamIslands splits from RockTunnel
+Migration rate (per gen.),0,"MtMoon-SeafoamIslands migration rate before 8,000 gen. ago"
+Migration rate (per gen.),0,"RockTunnel-SeafoamIslands migration rate before 8,000 gen. ago"
+Migration rate (per gen.),0,"VictoryRoad-SeafoamIslands migration rate before 8,000 gen. ago"
+Epoch Time (gen.),"8,000",VictoryRoad splits from RockTunnel
+Migration rate (per gen.),0,"MtMoon-VictoryRoad migration rate before 8,000 gen. ago"
+Migration rate (per gen.),0,"RockTunnel-VictoryRoad migration rate before 8,000 gen. ago"
+Migration rate (per gen.),0,"SeafoamIslands-VictoryRoad migration rate before 8,000 gen. ago"
+Epoch Time (gen.),"24,000",RockTunnel splits from MtMoon
+Migration rate (per gen.),0,"MtMoon-RockTunnel migration rate before 24,000 gen. ago"
+Population size,"80,000","MtMoon pop. size before 60,000 gen. ago"
+Generation time (yrs.),1.6,Generation time
