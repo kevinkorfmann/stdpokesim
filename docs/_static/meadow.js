@@ -1882,7 +1882,7 @@
       }
       if (sayTime <= 0 && runner.emoteTime <= 0) {
         var whim = Math.random();
-        if (whim < 0.12 && Math.abs(runner.vx) + Math.abs(runner.vy) < 5) {
+        if (whim < 0.3 && Math.abs(runner.vx) + Math.abs(runner.vy) < 5) {
           startDrums(random(5, 8)); // without a sound, unless he was asked before
         } else {
           say(state.health < 25 && whim < 0.7 ? "hungry" :
