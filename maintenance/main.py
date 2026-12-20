@@ -1321,7 +1321,12 @@ def stale_files(root=REPO):
     match what this script would generate.
     """
     files = generate()
-    stale = [str(path) for path, data in files.items() if not _same(root / path, data)]
+    # With forward slashes on every platform.
+    stale = [
+        pathlib.PurePath(path).as_posix()
+        for path, data in files.items()
+        if not _same(root / path, data)
+    ]
     expected = {root / path for path in files}
     generated = list((root / CATALOG).glob("[A-Z]*/**/*"))
     generated += list((root / QC).glob("*.py"))
@@ -1329,7 +1334,7 @@ def stale_files(root=REPO):
     for path in generated:
         if path.is_file() and "__pycache__" not in path.parts:
             if path not in expected:
-                stale.append(str(path.relative_to(root)))
+                stale.append(path.relative_to(root).as_posix())
     return sorted(stale)
 
 
