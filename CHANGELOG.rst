@@ -1,4 +1,19 @@
 --------------------
+stdpokesim [0.1.1]
+--------------------
+
+- The SLiM engine failed for every model, with ``KeyError: 'SLiM_mutation_list'``,
+  once pyslim 1.2 was installed, as it is by a new ``pip install stdpokesim``.
+  pyslim 1.2 reads the files of the SLiM version after the one that the engine
+  writes scripts for, so pyslim is now required to be earlier than 1.2.
+
+- A SLiM scaling factor that is not a whole number could stop the simulation at
+  the end, when the number of ticks in the metadata was not an integer.
+
+- ``python -m maintenance`` reads and writes its files as UTF-8, so that it also
+  works on Windows.
+
+--------------------
 stdpokesim [0.1.0]
 --------------------
 

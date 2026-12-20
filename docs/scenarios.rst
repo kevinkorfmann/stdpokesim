@@ -298,4 +298,3 @@ Recent collapse to a tiny population
 **Galar:** :ref:`Zacian <sec_catalog_ZacAma>`, :ref:`Zamazenta <sec_catalog_ZamLeg>`, :ref:`Eternatus <sec_catalog_EteSqu>`, :ref:`Kubfu <sec_catalog_KubLeg>`, :ref:`Urshifu <sec_catalog_UrsPug>`, :ref:`Zarude <sec_catalog_ZarHor>`, :ref:`Regieleki <sec_catalog_RegAet>`, :ref:`Regidrago <sec_catalog_RegMag>`, :ref:`Glastrier <sec_catalog_GlaFri>`, :ref:`Spectrier <sec_catalog_SpeLeg>`, :ref:`Calyrex <sec_catalog_CalLeg>`, :ref:`Enamorus <sec_catalog_EnaDul>`
 
 **Paldea:** :ref:`Wo-Chien <sec_catalog_WocLeg>`, :ref:`Chien-Pao <sec_catalog_ChiLeg>`, :ref:`Ting-Lu <sec_catalog_TinLeg>`, :ref:`Chi-Yu <sec_catalog_ChiSac>`, :ref:`Koraidon <sec_catalog_KorLeg>`, :ref:`Miraidon <sec_catalog_MirGal>`, :ref:`Okidogi <sec_catalog_OkiLeg>`, :ref:`Munkidori <sec_catalog_MunMys>`, :ref:`Fezandipiti <sec_catalog_FezMep>`, :ref:`Ogerpon <sec_catalog_OgeFlo>`, :ref:`Terapagos <sec_catalog_TerCam>`, :ref:`Pecharunt <sec_catalog_PecNox>`
-

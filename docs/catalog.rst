@@ -161,4 +161,3 @@ Other things that vary between species:
 .. container:: generation-banner gen9
 
    :ref:`Generation IX: Paldea <sec_catalog_gen9>` · 120 species · #0906 Sprigatito to #1025 Pecharunt · Professor Sada, 2022 · ``S22``
-

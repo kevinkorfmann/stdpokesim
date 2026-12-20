@@ -31,7 +31,9 @@ requires-python = ">=3.11"
 dependencies = [
     "msprime>=1.4.4",
     "tskit",
-    "pyslim>=1.1.1",
+    # The SLiM engine writes scripts for SLiM 5. pyslim 1.2 reads the tree
+    # sequences of the SLiM version after it, and fails on those of SLiM 5.
+    "pyslim>=1.1.1,<1.2",
     "attrs>=19.1.0",
     "appdirs",
     "humanize",

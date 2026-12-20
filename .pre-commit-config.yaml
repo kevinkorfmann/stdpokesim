@@ -17,6 +17,8 @@ repos:
     rev: v5.0.0
     hooks:
       - id: trailing-whitespace
+        # The table of species has empty last columns.
+        exclude: ^maintenance/pokedex\.tsv$
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-added-large-files

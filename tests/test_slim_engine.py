@@ -3395,3 +3395,21 @@ class TestSpeciesProperties:
         contig2 = stdpokesim.Contig.basic_contig(length=1000, ploidy=2)
         ts = engine.simulate(model, contig2, samples={"pop_0": 3}, seed=7)
         assert ts.metadata["SLiM"]["separate_sexes"] is False
+
+
+class TestDependencies:
+    def test_pyslim_is_for_slim_5(self):
+        # pyslim 1.2 reads the tree sequences of the SLiM version after 5,
+        # and fails on those that this engine makes with KeyError:
+        # 'SLiM_mutation_list'. The requirement in pyproject.toml keeps it out.
+        import importlib.metadata
+
+        version = importlib.metadata.version("pyslim").split(".")
+        assert [1, 1] <= [int(x) for x in version[:2]] < [1, 2]
+        requirement = [
+            r
+            for r in importlib.metadata.requires("stdpokesim")
+            if r.startswith("pyslim")
+        ]
+        assert len(requirement) == 1
+        assert "<1.2" in requirement[0]

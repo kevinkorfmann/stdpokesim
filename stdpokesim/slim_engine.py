@@ -1866,7 +1866,8 @@ class _SLiMEngine(stdpokesim.Engine):
         for table in (tables.nodes, tables.migrations, tables.mutations):
             table.time *= slim_scaling_factor
         metadata = tables.metadata
-        metadata["SLiM"]["tick"] *= slim_scaling_factor
+        # The tick has to be an integer, and the scaling factor may not be.
+        metadata["SLiM"]["tick"] = round(metadata["SLiM"]["tick"] * slim_scaling_factor)
         # If a single site DFE is referenced by an extended event, mark the DFE
         # as non-neutral so that mutations aren't simulated over it.
         if extended_events is not None:
