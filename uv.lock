@@ -2581,7 +2581,7 @@ requires-dist = [
     { name = "humanize" },
     { name = "msprime", specifier = ">=1.4.4" },
     { name = "numpy" },
-    { name = "pyslim", specifier = ">=1.1.1" },
+    { name = "pyslim", specifier = ">=1.1.1,<1.2" },
     { name = "tskit" },
 ]
 

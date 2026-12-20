@@ -70,7 +70,9 @@ jobs:
       - name: upload coverage report to codecov
         uses: codecov/codecov-action@v7.0.0
         with:
-          fail_ci_if_error: true
+          # There is no upload token for forks and pull requests, and a
+          # failed upload says nothing about the tests.
+          fail_ci_if_error: false
           env_vars: OS,PYTHON
           # Use upload token to avoid upload failures.
           # https://github.com/codecov/codecov-action/issues/837

@@ -323,15 +323,18 @@ def render_species(p, params):
     note = lore.SPECIES_NOTES.get(p.id)
     if note is not None:
         out += "\n" + "".join(f"# {line}\n" for line in textwrap.wrap(note, 76))
-    out += textwrap.dedent(f"""
+    out += textwrap.dedent(
+        f"""
         # Recombination rates, per base per generation: one crossover for
         # each chromosome in each meiosis, which is half a Morgan whatever
         # its length, and {params["rec_base"]!r} per base on top of that. The X
         # recombines only in females, and the Y and mitochondrial
         # chromosomes do not recombine at all.
-        """)
+        """
+    )
     out += render_dict("_recombination_rate", params["recombination_rate"])
-    out += textwrap.dedent(f"""
+    out += textwrap.dedent(
+        f"""
         # Mutation rate, per base per generation: the {p.type1}-type baseline
         # of {type_mu!r}, raised for the longer generations of an evolved form
         # and scaled by {params["mu_scale"]!r} for this species.
@@ -339,7 +342,8 @@ def render_species(p, params):
         _mutation_rate = {{name: _overall_rate for name in _recombination_rate}}
 
         _species_ploidy = {params["species_ploidy"]}
-        """)
+        """
+    )
     out += render_dict("_ploidy", params["ploidy"])
     extra = ""
     reasons = ["ASSEMBLY", "MUT_RATE", "REC_RATE"]
@@ -927,7 +931,8 @@ def render_scenarios_page():
     scenario that their models describe.
     """
     out = f".. {HEADER}\n\n.. _sec_scenarios:\n\n" + _heading("Scenarios") + "\n"
-    out += textwrap.dedent("""\
+    out += textwrap.dedent(
+        """\
         The species of the catalog, by the kind of history that their
         demographic models describe. Besides its default model, nearly
         every species has one of nine classic scenarios of population
@@ -941,7 +946,8 @@ def render_scenarios_page():
         it has several models of its own, with growth, migration and
         admixture.
 
-        """)
+        """
+    )
     for key, title, use, species in scenario_groups():
         out += f".. _scenario-{key.split('_')[0].lower()}:\n\n"
         out += _heading(title, "-") + "\n"
@@ -964,7 +970,8 @@ def render_catalog_page():
     Returns the front page of the catalog, with a list of the generations.
     """
     out = f".. {HEADER}\n\n.. _sec_catalog:\n\n" + _heading("Catalog") + "\n"
-    out += textwrap.dedent(f"""\
+    out += textwrap.dedent(
+        f"""\
         ``stdpokesim`` is a catalog of population genetic simulation models
         for the {len(pokedex.POKEMON)} species of the nine generations.
         Everything in it is fictional: the names of the species, their types
@@ -1011,9 +1018,11 @@ def render_catalog_page():
         its models and DFEs are attributed to, which is what the last three
         characters of their IDs stand for.
 
-        """)
+        """
+    )
     out += ".. rubric:: Finding a species for your question\n\n"
-    out += textwrap.dedent("""\
+    out += textwrap.dedent(
+        """\
         Besides its default model, nearly every species has one of nine
         classic scenarios, with times and migration rates scaled to its
         population size. The model IDs end in the suffix of the generation
@@ -1027,7 +1036,8 @@ def render_catalog_page():
              - Scenario
              - Species
              - For example
-        """)
+        """
+    )
     for key, description, _, species in scenario_groups()[: len(SCENARIO_USES)]:
         examples = ", ".join(
             f":ref:`{p.name} <sec_catalog_{p.id}>`" for p in species[:3]
@@ -1037,7 +1047,8 @@ def render_catalog_page():
             f"     - {len(species)}\n     - {examples}\n"
         )
     out += "\nThe :ref:`sec_scenarios` page lists every species for each of them.\n"
-    out += textwrap.dedent("""
+    out += textwrap.dedent(
+        """
         Other things that vary between species:
 
         - **Diversity.** Expected diversity (4Nμ) runs from about 0.01% to
@@ -1056,7 +1067,8 @@ def render_catalog_page():
           separate sexes have an X and a Y, species in which only females
           are known have no Y, and species without sexes have neither.
 
-        """)
+        """
+    )
     out += ".. rubric:: The generations\n\n"
     for gen in pokedex.GENERATIONS.values():
         species = gen.species
@@ -1126,7 +1138,9 @@ def make_genetic_map(p, params, spec):
             rates.append(rate)
         # Rescale so that the mean rate over the whole chromosome (including
         # the ends, which do not recombine) matches the species definition.
-        scale = mean_rate * length / (sum(rates) * window)
+        # math.fsum gives the same total on every version of Python; the
+        # built-in sum became more accurate in Python 3.12.
+        scale = mean_rate * length / (math.fsum(rates) * window)
         lines = ["Chromosome\tPosition(bp)\tRate(cM/Mb)\tMap(cM)"]
         cm = 0
         for pos, rate in zip(positions, rates):
@@ -1285,8 +1299,9 @@ def generate():
     init += "".join(f"from . import {p.id}  # noqa: F401\n" for p in pokedex.POKEMON)
     files[QC / "__init__.py"] = init
     files[SPECIES_TABLE] = render_species_table()
-    files[DOCS / "catalog.rst"] = render_catalog_page()
-    files[DOCS / "scenarios.rst"] = render_scenarios_page()
+    # One newline at the end, which is what the end-of-file check asks for.
+    files[DOCS / "catalog.rst"] = render_catalog_page().rstrip("\n") + "\n"
+    files[DOCS / "scenarios.rst"] = render_scenarios_page().rstrip("\n") + "\n"
     for gen in pokedex.GENERATIONS.values():
         files[DOCS / f"catalog_gen{gen.number}.rst"] = render_generation_page(gen)
     return files
@@ -1296,7 +1311,7 @@ def _same(path, expected):
     if not path.exists():
         return False
     if isinstance(expected, str):
-        return path.read_text() == expected
+        return path.read_text(encoding="utf-8") == expected
     return path.read_bytes() == expected
 
 
@@ -1306,7 +1321,12 @@ def stale_files(root=REPO):
     match what this script would generate.
     """
     files = generate()
-    stale = [str(path) for path, data in files.items() if not _same(root / path, data)]
+    # With forward slashes on every platform.
+    stale = [
+        pathlib.PurePath(path).as_posix()
+        for path, data in files.items()
+        if not _same(root / path, data)
+    ]
     expected = {root / path for path in files}
     generated = list((root / CATALOG).glob("[A-Z]*/**/*"))
     generated += list((root / QC).glob("*.py"))
@@ -1314,7 +1334,7 @@ def stale_files(root=REPO):
     for path in generated:
         if path.is_file() and "__pycache__" not in path.parts:
             if path not in expected:
-                stale.append(str(path.relative_to(root)))
+                stale.append(path.relative_to(root).as_posix())
     return sorted(stale)
 
 
@@ -1330,7 +1350,7 @@ def write(root=REPO):
         path = root / path
         path.parent.mkdir(parents=True, exist_ok=True)
         if isinstance(data, str):
-            path.write_text(data)
+            path.write_text(data, encoding="utf-8")
         else:
             path.write_bytes(data)
     return len(files)
