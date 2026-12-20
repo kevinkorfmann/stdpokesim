@@ -13,6 +13,10 @@ stdpokesim [0.1.1]
 - ``python -m maintenance`` reads and writes its files as UTF-8, so that it also
   works on Windows.
 
+- ``python -m maintenance`` makes the same genetic maps on every version of
+  Python. With Python 3.11 one value differed in its last digit from the map in
+  the package, because sums of floats are more accurate since Python 3.12.
+
 --------------------
 stdpokesim [0.1.0]
 --------------------

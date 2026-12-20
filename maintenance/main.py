@@ -1138,7 +1138,9 @@ def make_genetic_map(p, params, spec):
             rates.append(rate)
         # Rescale so that the mean rate over the whole chromosome (including
         # the ends, which do not recombine) matches the species definition.
-        scale = mean_rate * length / (sum(rates) * window)
+        # math.fsum gives the same total on every version of Python; the
+        # built-in sum became more accurate in Python 3.12.
+        scale = mean_rate * length / (math.fsum(rates) * window)
         lines = ["Chromosome\tPosition(bp)\tRate(cM/Mb)\tMap(cM)"]
         cm = 0
         for pos, rate in zip(positions, rates):
