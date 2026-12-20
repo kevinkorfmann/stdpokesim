@@ -509,6 +509,31 @@ figure.pokesprite figcaption {
     100% { transform: translate(14px, -54px) rotate(14deg); opacity: 0; }
 }
 
+/* The friend of the player: what he says is a little higher and a little
+   warmer, so that the two of them can talk at once, and his piano stands
+   in front of him as the drum kit does. */
+.runner.friend {
+    cursor: pointer;
+}
+.runner.friend .emote {
+    bottom: 142px;
+    width: max-content;
+    max-width: 300px;
+    white-space: normal;
+    background: #fff6df;
+}
+.runner .piano {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    z-index: 2;
+    display: none;
+    width: 102px;
+    height: 60px;
+    margin-left: -51px;
+    image-rendering: pixelated;
+}
+
 /* How the player is doing: a bar that cheese fills up again. */
 .meadow-health {
     position: absolute;
@@ -695,3 +720,449 @@ figure.pokesprite figcaption {
     }
 }
 
+
+/* The one that walks with him: a soft light on the ground under it and
+   round it, so that it can be told from the wild ones. */
+.runner.buddy::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: -14px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 244, 170, 0.95),
+        rgba(255, 226, 110, 0.55) 55%, rgba(255, 226, 110, 0));
+    pointer-events: none;
+    animation: buddy-glow 1.6s ease-in-out infinite alternate;
+}
+.runner.buddy img {
+    filter: drop-shadow(0 0 2px #fffbe0) drop-shadow(0 0 6px rgba(255, 214, 64, 0.95));
+}
+.runner.buddy .shadow {
+    opacity: 0.5;
+}
+.runner.buddy .tag {
+    border-color: #c79a00;
+    background: #fff8d6;
+}
+@keyframes buddy-glow {
+    0% { opacity: 0.6; transform: scale(0.9); }
+    100% { opacity: 1; transform: scale(1.06); }
+}
+
+/* The bag, opened. */
+.meadow-bag .bag-open,
+.meadow-panel button {
+    padding: 2px 8px;
+    font: bold 12px/1.4 Consolas, "Andale Mono", "Courier New", monospace;
+    text-transform: uppercase;
+    color: #404040;
+    background: #ffe97a;
+    border: 2px solid #404040;
+    border-radius: 0;
+    cursor: pointer;
+}
+.meadow-bag .bag-open:hover,
+.meadow-panel button:hover:not(:disabled) {
+    background: #ffd84a;
+}
+.meadow-panel button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.meadow-panel {
+    position: absolute;
+    z-index: 5300;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: min(460px, calc(100% - 20px));
+    max-height: calc(100% - 20px);
+    box-sizing: border-box;
+    padding: 8px;
+    font: bold 13px/1.4 Consolas, "Andale Mono", "Courier New", monospace;
+    color: #404040;
+    background: #fcfcfc;
+    border: 3px solid #404040;
+    box-shadow: 4px 4px 0 rgba(27, 27, 27, 0.35);
+}
+.meadow-panel > * {
+    flex: 0 0 auto;
+}
+.meadow-panel > .panel-grid {
+    flex: 1 1 auto;
+}
+.meadow-panel[hidden] {
+    display: none;
+}
+.meadow-panel .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-transform: uppercase;
+}
+.meadow-panel .panel-things,
+.meadow-panel .panel-buddy,
+.meadow-panel .panel-types {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+}
+.meadow-panel .panel-things,
+.meadow-panel .panel-buddy {
+    padding: 4px 6px;
+    background: #f1f1f1;
+    border: 2px solid #d0d0d0;
+}
+.meadow-panel .panel-buddy {
+    min-height: 40px;
+    background: #fff8d6;
+    border-color: #e6c64a;
+}
+.meadow-panel .panel-buddy img {
+    max-width: 36px;
+    max-height: 36px;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 0 3px rgba(255, 214, 64, 0.95));
+}
+.meadow-panel .panel-buddy button {
+    margin-left: auto;
+}
+.meadow-panel .thing {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.meadow-panel .thing-ball {
+    display: block;
+    width: 14px;
+    height: 14px;
+    box-sizing: border-box;
+    border: 2px solid #303030;
+    border-radius: 50%;
+    background: linear-gradient(#e0392b 0 42%, #303030 42% 58%, #fcfcfc 58%);
+}
+.meadow-panel .panel-types {
+    gap: 4px;
+}
+.meadow-panel .panel-types button {
+    padding: 0 6px;
+    font-size: 11px;
+    background: #fcfcfc;
+}
+.meadow-panel .panel-types button.on {
+    color: #fcfcfc;
+    background: #404040;
+}
+.meadow-panel .panel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 6px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.meadow-panel .slot {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    border: 2px solid #d0d0d0;
+    background: #fff;
+}
+.meadow-panel .slot.chosen {
+    border-color: #c79a00;
+    background: #fff8d6;
+    box-shadow: 0 0 8px rgba(255, 214, 64, 0.9);
+}
+.meadow-panel .slot .pick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 2px 2px;
+    text-transform: none;
+    background: none;
+    border: 0;
+}
+.meadow-panel .slot .pick:hover {
+    background: #e7f2fa;
+}
+.meadow-panel .slot.chosen .pick {
+    cursor: default;
+    background: none;
+}
+.meadow-panel .slot img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+.meadow-panel .slot span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.meadow-panel .slot small {
+    font-weight: normal;
+    font-size: 10px;
+    color: #737373;
+}
+.meadow-panel .slot a {
+    padding: 1px 0;
+    text-align: center;
+    font-size: 10px;
+    border-top: 2px solid #d0d0d0;
+}
+@media (max-width: 768px) {
+    .meadow-panel {
+        font-size: 12px;
+    }
+    .meadow-panel .panel-grid {
+        grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    }
+}
+
+/* The boat: it is under him on the water, and hides his legs. */
+.runner .hull {
+    display: none;
+    position: absolute;
+    left: 50%;
+    bottom: -8px;
+    width: 92px;
+    height: 28px;
+    margin-left: -46px;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+.runner.afloat .hull {
+    display: block;
+    animation: hull-bob 1.3s steps(2) infinite;
+}
+.runner.afloat .shadow,
+.runner.aboard .shadow,
+.runner.aboard::before {
+    display: none;
+}
+@keyframes hull-bob {
+    50% { transform: translateY(1px); }
+}
+
+/* The game: news across the top, what to do at the start, the errand in
+   hand, the dark of the night, and the ring of a throw. */
+.meadow-toast,
+.meadow-hint,
+.meadow-errand {
+    position: absolute;
+    z-index: 5100;
+    box-sizing: border-box;
+    padding: 2px 8px;
+    font: bold 13px/1.4 Consolas, "Andale Mono", "Courier New", monospace;
+    color: #404040;
+    background: #fcfcfc;
+    border: 2px solid #404040;
+    pointer-events: none;
+}
+.meadow-toast {
+    left: 50%;
+    top: 40px;
+    max-width: min(520px, calc(100% - 300px));
+    transform: translate(-50%, -8px);
+    text-align: center;
+    background: #fff8d6;
+    border-color: #c79a00;
+    opacity: 0;
+    transition: opacity 0.25s, transform 0.25s;
+}
+.meadow-toast.on {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+.meadow-hint {
+    left: 50%;
+    bottom: 48px;
+    max-width: calc(100% - 24px);
+    transform: translateX(-50%);
+    text-align: center;
+    color: #fcfcfc;
+    background: rgba(27, 27, 27, 0.85);
+    border-color: #fcfcfc;
+}
+.meadow-errand {
+    right: 6px;
+    top: 34px;
+    max-width: 46%;
+    text-align: right;
+    font-size: 12px;
+    background: #ffe9f8;
+    border-color: #b0359a;
+}
+.meadow-hint[hidden],
+.meadow-errand[hidden] {
+    display: none;
+}
+.meadow-night {
+    position: absolute;
+    z-index: 4800;
+    inset: 0;
+    background: #0a1238;
+    mix-blend-mode: multiply;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s linear;
+}
+.aim {
+    position: absolute;
+    z-index: 4600;
+    left: 0;
+    top: 0;
+    width: 76px;
+    height: 76px;
+    margin: -38px 0 0 -38px;
+    box-sizing: border-box;
+    border: 4px solid #d6352b;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(27, 27, 27, 0.7), inset 0 0 0 2px rgba(27, 27, 27, 0.7);
+    pointer-events: none;
+}
+.aim.fair {
+    border-color: #f0a500;
+}
+.aim.good {
+    border-color: #3fae49;
+}
+.aim-word {
+    position: absolute;
+    z-index: 4700;
+    transform: translateX(-50%);
+    padding: 0 6px;
+    font: bold 14px/1.4 Consolas, "Andale Mono", "Courier New", monospace;
+    color: #1b1b1b;
+    background: #ffe97a;
+    border: 2px solid #1b1b1b;
+    pointer-events: none;
+    animation: aim-word 0.9s ease-out forwards;
+}
+@keyframes aim-word {
+    0% { margin-top: 0; opacity: 1; }
+    100% { margin-top: -34px; opacity: 0; }
+}
+/* The journal, in the bag. */
+.meadow-panel .panel-pages {
+    display: flex;
+    gap: 4px;
+}
+.meadow-panel .panel-pages button {
+    background: #fcfcfc;
+}
+.meadow-panel .panel-pages button.on {
+    color: #fcfcfc;
+    background: #404040;
+}
+.meadow-panel .panel-errand,
+.meadow-panel .panel-perks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 4px 6px;
+    background: #ffe9f8;
+    border: 2px solid #e2a6d5;
+}
+.meadow-panel .panel-errand button {
+    margin-left: auto;
+}
+.meadow-panel .panel-perks {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    font-size: 12px;
+    font-weight: normal;
+    background: #f1f1f1;
+    border-color: #d0d0d0;
+}
+.meadow-panel .panel-perks span {
+    color: #8a8a8a;
+}
+.meadow-panel .panel-perks span.on {
+    font-weight: bold;
+    color: #2b7a33;
+}
+.meadow-panel > .panel-journal {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.meadow-panel .panel-journal h4 {
+    margin: 6px 0 2px;
+    font: inherit;
+    text-transform: uppercase;
+    color: #737373;
+}
+.meadow-panel .tally {
+    display: grid;
+    grid-template-columns: 76px 1fr 58px 84px;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 0;
+    font-size: 12px;
+}
+.meadow-panel .tally i {
+    display: block;
+    height: 8px;
+    background: #e2e2e2;
+    border: 1px solid #404040;
+}
+.meadow-panel .tally b {
+    display: block;
+    height: 100%;
+    background: #3fae49;
+}
+.meadow-panel .tally small {
+    font-weight: normal;
+    text-align: right;
+}
+.meadow-panel .tally em {
+    display: flex;
+    gap: 3px;
+    font-style: normal;
+}
+.meadow-panel .tally u {
+    min-width: 22px;
+    padding: 0 2px;
+    text-align: center;
+    text-decoration: none;
+    font-size: 10px;
+    color: #a0a0a0;
+    border: 1px dashed #b0b0b0;
+    border-radius: 50%;
+}
+.meadow-panel .tally u.on {
+    color: #fcfcfc;
+    background: #b0359a;
+    border: 1px solid #7a1f6a;
+}
+@media (max-width: 768px) {
+    .meadow-toast {
+        top: 96px;
+        max-width: calc(100% - 20px);
+        font-size: 11px;
+    }
+    .meadow-hint {
+        bottom: 40px;
+        font-size: 11px;
+    }
+    .meadow-errand {
+        top: 30px;
+        max-width: 60%;
+        font-size: 10px;
+    }
+    .meadow-panel .tally {
+        grid-template-columns: 64px 1fr 50px 76px;
+    }
+}
