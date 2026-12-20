@@ -367,9 +367,27 @@
     return land.name === "meadow" && noise(x / 65, y / 65, 61) > 0.7 ? 2 : 0;
   }
 
+  // How easy the going is at a place (in CSS pixels), as a share of his
+  // usual pace: quickest on a path, slower over open ground, and slow
+  // through the undergrowth of a wood or wading through long grass. So
+  // the paths are the way to get anywhere, and the rest is for wandering.
+  function footing(x, y) {
+    var lx = x / PIXEL;
+    var ly = y / PIXEL;
+    if (pathGap(lx, ly) < 6) {
+      return 1; // and a little more than that: see where he is moved
+    }
+    var land = landAt(lx, ly);
+    if (WOOD_FLOOR[land.name] !== undefined && wooded(lx, ly)) {
+      return 0.68;
+    }
+    var sown = fieldAt(lx, ly, land);
+    return sown === 1 ? 0.58 : sown === 2 ? 0.8 : 0.88;
+  }
+
   // What stands in each kind of land, and in its woods, with how much
-  // room it takes up on the ground: one can walk between the trunks of a
-  // wood, and brush past a bush.
+  // room it takes up on the ground: one can pick a way between the trunks
+  // of a wood, though not in a straight line, and brush past a bush.
   var KINDS = {
     meadow: ["oak", "oak", "pine", "birch", "apple", "great oak", "bush", "bush", "berry bush"],
     "ice field": ["fir", "fir", "bare tree", "snow bush", "great fir"],
@@ -389,7 +407,7 @@
   function woodIn(i, j) {
     var x = Math.round((i + 0.15 + 0.7 * hash(i, j, 51)) * WOOD_CELL);
     var y = Math.round((j + 0.15 + 0.7 * hash(i, j, 52)) * WOOD_CELL);
-    if (hash(i, j, 53) > 0.62 || !wooded(x, y) || rowGap(x, y) < 12 || colGap(x, y) < 12) {
+    if (hash(i, j, 53) > 0.74 || !wooded(x, y) || rowGap(x, y) < 12 || colGap(x, y) < 12) {
       return null;
     }
     for (var u = -1; u <= 1; u++) {
@@ -1104,7 +1122,7 @@
       if (!prop.house) {
         prop.kind = kindOf(prop);
       }
-      prop.room = prop.house ? 46 : prop.wood ? 13 : ROOM[prop.kind] || 24;
+      prop.room = prop.house ? 46 : prop.wood ? (ROOM[prop.kind] || 18) : ROOM[prop.kind] || 24;
       prop.el = propElements[prop.key] || makeProp(prop);
       propElements[prop.key] = prop.el;
       seen[prop.key] = true;
@@ -3050,6 +3068,7 @@
       // The less cheese he has had, the less strength in his legs: from half
       // his health down he slows, to a shuffle when there is almost none.
       pace *= 0.4 + 0.6 * Math.min(1, Math.max(0, state.health) / 50);
+      pace *= sailable(runner.x, runner.y) ? 1 : footing(runner.x, runner.y); // the ground has its say
       // On the water he is in the boat, which is there when he needs it
       // and gone when he steps ashore.
       var afloat = sailable(runner.x, runner.y);
@@ -4471,6 +4490,8 @@
     placeProps();
     runners.forEach(draw);
     drawFriend();
+    drawAngel();
+    torchLight();
     var land = landUnder(player).name;
     var depthHere = lakeDepth(Math.floor(player.x / PIXEL / TILE), Math.floor(player.y / PIXEL / TILE));
     var kindHere = depthHere > 0 ? waterKind(Math.floor(player.x / PIXEL / TILE), Math.floor(player.y / PIXEL / TILE)) : null;
@@ -4507,6 +4528,7 @@
       follow(null);
       drawGround(); // so that the pools there are known
       friendGoes(random(2, 4)); // his friend will find him again
+      angelGoes(random(6, 9)); // and so will the other
       runners.forEach(function (runner) {
         if (runner.buddy) {
           heel(runner);
@@ -4534,6 +4556,7 @@
       }
       stepBalls(dt);
       stepFriend(dt);
+      stepAngel(dt);
       stepGame(dt);
       follow(dt);
       render();
@@ -5366,6 +5389,8 @@
       friend.seen = kind;
       friend.seenTime = 0.8;
       friend.seenCool = 7;
+    } else {
+      angelSees(kind);
     }
   }
 
@@ -5463,6 +5488,11 @@
       }
       tx = player.x + f.ox;
       ty = player.y + f.oy;
+      // Not where Angel is standing: on the other side of Thomas from him.
+      if (angel.mode !== "away" && !angel.walking && Math.abs(tx - angel.x) < 56 && Math.abs(ty - angel.y) < 80) {
+        f.ox = (angel.x > player.x ? -1 : 1) * Math.max(62, Math.abs(f.ox));
+        tx = player.x + f.ox;
+      }
       pace = d > 300 ? 250 : d > 170 ? 170 : busy ? 82 : 55;
       f.walking = f.playTime <= 0 && Math.abs(tx - f.x) + Math.abs(ty - f.y) > (f.walking ? 10 : 50);
     }
@@ -5526,6 +5556,30 @@
     }
   }
 
+  // The torch. When it gets dark Thomas lights one, and carries it in the
+  // hand that was in his pocket: the night is held off in a ring about
+  // him, which wavers as the flame does.
+  function torchLight() {
+    var lit = dark > 0.3;
+    if (player.torch === undefined) {
+      player.torch = document.createElement("span");
+      player.torch.className = "torch";
+      player.body.appendChild(player.torch);
+      player.lit = false;
+    }
+    if (lit !== player.lit) {
+      player.lit = lit;
+      player.torch.style.display = lit ? "block" : "none";
+      night.style.background = "";
+    }
+    if (lit) {
+      var reach = Math.round(215 + Math.sin(clock * 9) * 6 + Math.sin(clock * 23) * 3);
+      night.style.background = "radial-gradient(circle at " + Math.round(player.x - cam.x) + "px " +
+        Math.round(player.y - cam.y - 42) + "px, #fff3d6 0, #ffe3ab " + Math.round(reach * 0.32) +
+        "px, #0a1238 " + reach + "px)";
+    }
+  }
+
   function drawFriend() {
     var f = friend;
     if (f.mode === "away") {
@@ -5551,6 +5605,737 @@
     f.el.style.transform = "translate3d(" + Math.round(f.x - cam.x) + "px," + y + "px,0)";
     f.el.style.zIndex = String(talking ? 4400 : y + 1000);
     f.body.style.transform = "translateY(" + -lift + "px) scale(" + (f.facing > 0 ? -1 : 1) + ",1)";
+  }
+
+  /* The other friend --------------------------------------------------------- */
+
+  // And there is Angel, from Puerto Rico, in a checked shirt, with a tody
+  // on his shoulder. He turns up a little after Amjad and keeps the two of
+  // them company: on the other side of Thomas when he has something to
+  // say, at Amjad's elbow when he has not, and never on top of either. He
+  // has read The Lord of the Rings more often than is good for anybody,
+  // and he sings, with everything he has. A click on him, and he does.
+  var ANGEL_NAME = "Angel";
+  var ANGEL = {
+    hello: [
+      "\u00a1Wepa! Thomas! Amjad! The fellowship is complete.",
+      "\u00a1Buenas! I walked here from Mayag\u00fcez. Well. From the car park.",
+      "One does not simply walk into the tall grass. Wait for me!",
+      "\u00a1Mano! A wizard is never late. I am, though. Sorry.",
+    ],
+    lore: [
+      "One does not simply walk into the tall grass.",
+      "It's eleven. Second breakfast. I don't make the rules, the hobbits do.",
+      "That ball is the One Ring, Thomas. Do not put it on.",
+      "I read the Silmarillion. Twice. On purpose.",
+      "Fly, you fools! \u2026Sorry. It was a bird. Habit.",
+      "That hill? Mordor. That pond? Also Mordor. I have a system.",
+      "Extended editions only. Eleven hours. Then the appendices.",
+      "You shall not pass! \u2026It passed.",
+      "Why didn't the eagles just fly them there? Sit down. I have slides.",
+      "I can't carry the cheese for you, Thomas. But I can carry you.",
+      "Po-ta-toes. Boil 'em, mash 'em, stick 'em in a mofongo.",
+      "I speak a little Elvish. Mostly the menu.",
+      "They cut Tom Bombadil from the films and I am still not over it.",
+      "Not all those who wander are lost. Thomas is, though.",
+      "A bottleneck is when only nine walkers leave Rivendell.",
+      "Linkage is just the Fellowship refusing to split up.",
+    ],
+    nerd: [
+      "I rolled a natural 20 on perception. There is one behind you.",
+      "Um, actually, it's the coalescent WITH recombination.",
+      "I named my laptop Shadowfax. It is not fast.",
+      "My thesis has more appendices than The Return of the King.",
+      "This is San Pedrito. He has read your code. He has notes.",
+      "I brought dice. Nobody asked. I brought dice.",
+      "Effective population size of hobbits? I have a spreadsheet.",
+      "That was not singing, before. THIS is\u2014 no. I'm saving it.",
+      "I don't sing. I unleash. There is a difference. Ask the bird.",
+    ],
+    island: [
+      "In Puerto Rico the frogs sing you to sleep. Coqu\u00ed! Coqu\u00ed!",
+      "This meadow needs a lechonera. And a beach. And to be Puerto Rico.",
+      "Mofongo beats cheese, Thomas. I said it. \u00a1Ay bendito!",
+      "You call that a hill? El Yunque would eat it for breakfast.",
+      "Not one plantain anywhere. What do these Pok\u00e9mon even eat?",
+      "It's cold. It's twenty-two degrees. I need a jacket.",
+      "My abuela puts sofrito in everything. She'd put it in your coffee.",
+      "\u00a1Wepa! That's the whole sentence. It means everything.",
+      "Tostones or amarillos? Wrong. Both.",
+    ],
+    night: [
+      "Listen. \u2026No coqu\u00eds. How do you people sleep?",
+      "The torch! Thomas, you look like you're going into Moria.",
+      "Night. This is when the Nazg\u00fbl come out. Or Zubats. Same thing.",
+    ],
+    boat: [
+      "The Grey Havens! I'm not ready to sail west, mano!",
+      "A boat! Now this is like home. Where's the beach?",
+      "San Pedrito, get off the oar.",
+    ],
+    piano: [
+      "Shh. It's the Shire theme. \u2026It isn't. Shh anyway.",
+      "\u00a1Eso! \u2026I could sing over this. I won't. I could, though.",
+      "Play the one from Rivendell next!",
+    ],
+    intro: [
+      "\ud83c\udfb8 Stand back. This one came to me in a dream.",
+      "\ud83c\udfb8 Ladies, gentlemen, Pok\u00e9mon: I wrote a ballad.",
+      "\ud83c\udfb8 Amjad, give me an E. No? Fine. A cappella. With guitar.",
+    ],
+    songs: [
+      [
+        "\u266a There was a RING\u2026 forged in a FIRE\u2026",
+        "\u266a And a Frenchman\u2026 who walked through the BRIAR\u2026",
+        "\u266a He threw the ball! He MISSED them all!",
+        "\u266a But the CHEEEESE\u2026 shall never EXPIIIRE! \u266b",
+      ],
+      [
+        "\u266a From the shores of BORINQUEN I came\u2026",
+        "\u266a With a tody, some dice, and no SHAME\u2026",
+        "\u266a Nine walkers! Forty cousins! One BAGUETTE!",
+        "\u266a It's the greatest meadow\u2026 YEEEAAAH, you BET! \u266b",
+      ],
+      [
+        "\u266a Coqu\u00ed, coqu\u00ed, sings the frog in the NIGHT\u2026",
+        "\u266a One does not simply\u2026 give up the FIGHT\u2026",
+        "\u266a Amjad on the keys! Thomas on the DRUMS!",
+        "\u266a And I\u2014 skiddly-bap\u2014 ROCK till Mordor COMES! \u266b",
+      ],
+    ],
+    encore: [
+      "Thank you, meadow! You've been beautiful! Good night!",
+      "That was the short version. The extended edition is eleven hours.",
+      "San Pedrito did the harmonies. Give it up for San Pedrito!",
+    ],
+    // What Amjad makes of it.
+    review: [
+      "Mashallah, the voice! The words, habibi\u2026 we will pray for the words.",
+      "Wallah, my teta heard that. She is in Amman.",
+      "Beautiful. Now once more, quietly. In another field.",
+      "Ya Angel! Chopin is crying. Happy tears. Inshallah.",
+    ],
+    laugh: ["\u00a1Jajaja!", "Jajajaja!", "\u00a1JA! Jajaja!"],
+    sees: {
+      missed: ["And my axe! \u2026would also have missed.", "Roll again, mano. That was a one."],
+      shoved: ["They're taking the Frenchman to Isengard!", "\u00a1Ay bendito!"],
+      water: ["Thomas, you fool of a Took!"],
+      faint: ["He has fallen into shadow! Somebody get lembas!"],
+      hungry: ["One small bite fills a grown man. Here: a tost\u00f3n."],
+      caught: ["\u00a1Wepa! For Frodo!", "Critical hit! \u00a1Dale!"],
+    },
+    // What he says to Amjad, and what he gets back.
+    banter: [
+      ["Amjad, can you play Concerning Hobbits?", "Habibi, I play Chopin. He never met a hobbit."],
+      ["Gandalf or Dumbledore? Careful, Amjad.", "My uncle. He also vanishes and comes back with fireworks."],
+      ["In Puerto Rico we kiss once to say hello.", "Once? Ya haram. We do three. Thomas does two. You both lose."],
+      ["Amjad. Mofongo or hummus?", "Bring both, habibi. My mother will judge. Fairly. For hummus."],
+      ["Eleven hours of film, Amjad. You'd love it.", "Eleven hours? That is one lunch at my teta's."],
+      ["My abuela says I'm too thin.", "Your abuela and my teta must never meet. Nobody would survive the lunch."],
+      ["Forty cousins? That's four fellowships and a spare.", "Three, habibi. Some of them are not speaking."],
+      ["I'm the ranger, Thomas is the hobbit, you're the wizard.", "Obviously. I arrive exactly when I mean to. Inshallah."],
+      ["Duet? You play, I sing. We'd be legends, Amjad.", "Wallah, yes. Bukra. Always bukra."],
+    ],
+  };
+  SAYINGS.hola = ["Ah, Angel ! Et l'oiseau, bien s\u00fbr.", "Tiens, le Portoricain !",
+    "Salut, Angel ! Encore les hobbits ?", "Angel ! Dis-moi que tu as apport\u00e9 \u00e0 manger."];
+  SAYINGS.nerd = ["Je n'ai vu aucun de ces films.", "Encore les hobbits\u2026", "Onze heures ? Sans entracte ?",
+    "Nous, on a Ast\u00e9rix. C'est mieux.", "Il recommence.",
+    "Le deuxi\u00e8me petit-d\u00e9jeuner, \u00e7a, je respecte."];
+  SAYINGS.rock = ["Bravo ! On dirait Johnny.", "Mes oreilles. Mais bravo.", "Pas mal. Il manque une batterie.",
+    "Johnny faisait \u00e7a mieux. Mais bravo."];
+  HAPPY.push("hola", "rock");
+
+  var SONG_LINE = 2.8; // seconds to a line of one of his songs
+  var angel = {
+    x: 0, y: 0, vx: 0, vy: 0, facing: 1, step: 0, hop: 0, hops: 0,
+    mode: "away", wait: random(15, 22), walking: false, patience: 0,
+    ox: -68, oy: 6, by: false, strollTime: 0, talkWait: 0, next: null,
+    emoteTime: 0, laughTime: 0, laughs: 0, heard: false,
+    answer: null, answerTime: 0, reply: null, replyTime: 0,
+    seen: null, seenTime: 0, seenCool: 0,
+    song: null, line: 0, lineTime: 0, noteTime: 0, songCool: 40, asked: false,
+    frame: -1, boat: false, out: null, placed: false,
+  };
+  angel.el = document.createElement("a");
+  angel.el.className = "runner player friend angel";
+  angel.el.innerHTML =
+    '<span class="tag"></span><span class="emote"></span><span class="shadow"></span>' +
+    '<span class="body"><canvas class="person" width="24" height="44"></canvas></span>' +
+    '<canvas class="hull" width="46" height="14"></canvas>';
+  angel.body = angel.el.querySelector(".body");
+  angel.tag = angel.el.querySelector(".tag");
+  angel.bubble = angel.el.querySelector(".emote");
+  angel.person = angel.el.querySelector(".person");
+  angel.tag.textContent = ANGEL_NAME;
+  drawHull(angel.el.querySelector(".hull"));
+  angel.el.setAttribute("role", "button");
+  angel.el.setAttribute("aria-label", ANGEL_NAME + ", a friend of " + PLAYER_NAME + ": sings when asked");
+  angel.el.style.display = "none";
+  angel.el.addEventListener("click", function (event) {
+    // Asked to sing, so there may be sound.
+    event.preventDefault();
+    event.stopPropagation();
+    unlockAudio();
+    if (angel.song === null && angel.next !== "intro") {
+      angel.asked = true;
+      angel.talkWait = Math.min(angel.talkWait, 0.3);
+    }
+  });
+  field.appendChild(angel.el);
+
+  function angelSays(text, seconds) {
+    angel.bubble.textContent = text;
+    angel.bubble.className = "emote on";
+    angel.emoteTime = seconds;
+  }
+
+  // A guitar that is not there, and loud: a chord to each line, struck in
+  // quavers, with a tune over it that climbs to the last word.
+  function playRock(lines) {
+    if (audio === null || audio.state !== "running") {
+      return;
+    }
+    var out = audio.createGain();
+    var dull = audio.createBiquadFilter();
+    var start = audio.currentTime + 0.05;
+    var beat = SONG_LINE / 8;
+    var roots = [40, 43, 45, 47];
+    var tune = [[64, 67, 69, 71], [67, 71, 72, 74], [69, 72, 76, 76], [71, 74, 76, 83]];
+    dull.type = "lowpass";
+    dull.frequency.value = 1500;
+    out.gain.value = 0.5;
+    dull.connect(out);
+    out.connect(audio.destination);
+    angel.out = out;
+    function pluck(midi, when, length, loud, kind) {
+      var string = audio.createOscillator();
+      var gain = audio.createGain();
+      string.type = kind;
+      string.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+      gain.gain.setValueAtTime(0.0001, when);
+      gain.gain.exponentialRampToValueAtTime(loud, when + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0008, when + length);
+      string.connect(gain);
+      gain.connect(dull);
+      string.start(when);
+      string.stop(when + length + 0.05);
+    }
+    for (var j = 0; j < lines; j++) {
+      var root = roots[j % roots.length];
+      for (var k = 0; k < 8; k++) {
+        var when = start + (j * 8 + k) * beat;
+        var held = j === lines - 1 && k >= 6;
+        if (k !== 3 || j === lines - 1) {
+          pluck(root, when, held ? 1.6 : beat * 0.9, 0.16, "sawtooth");
+          pluck(root + 7, when, held ? 1.6 : beat * 0.9, 0.11, "sawtooth");
+        }
+        if (k % 2 === 0) {
+          var last = j === lines - 1 && k === 6;
+          pluck(tune[j % tune.length][k / 2], when, last ? 1.8 : beat * 1.8, 0.2, "triangle");
+        }
+      }
+    }
+  }
+
+  function angelHush() {
+    if (angel.out !== null) {
+      angel.out.gain.setTargetAtTime(0, audio.currentTime, 0.08);
+      angel.out = null;
+    }
+  }
+
+  function angelNote() {
+    var el = document.createElement("span");
+    el.className = "note";
+    el.textContent = Math.random() < 0.5 ? "\u266a" : "\u266b";
+    el.style.left = Math.round(random(0, 60)) + "px";
+    el.addEventListener("animationend", function () {
+      el.remove();
+    });
+    angel.el.appendChild(el);
+  }
+
+  // Short brown hair, a short beard with a grin in it, a shirt in red and
+  // navy checks, jeans, and the tody: green, with a red throat and a long
+  // bill. The frame is for the legs; the pose is for the arms: 0 at his
+  // sides, 1 and 2 a hand in the air, the second with the bird on it, 3
+  // and 4 at a guitar that is not there. The bird is 0 on his shoulder, 1
+  // with its wings up, 2 and 3 in the air over his head.
+  function paintAngel(frame, mouth, pose, side, laugh, bird) {
+    var key = frame + 5 * mouth + 10 * pose + 50 * (side ? 1 : 0) + 100 * laugh + 300 * bird;
+    if (key === angel.frame) {
+      return;
+    }
+    angel.frame = key;
+    var ctx = angel.person.getContext("2d");
+    function px(colour, x, y, w, h) {
+      ctx.fillStyle = colour;
+      ctx.fillRect(x, y, w, h);
+    }
+    var denim = "#3d5a80";
+    var seam = "#2c4463";
+    function leg(x, reach, lift) {
+      px(denim, x, 25, 4, 9 - lift);
+      px(denim, x + reach, 34 - lift, 4, 8);
+      px(seam, x + reach + 3, 34 - lift, 1, 8);
+      px("#5b4a3c", x + reach - 2, 42 - lift, 6, 2);
+      px("#2e241c", x + reach - 2, 43 - lift, 6, 1);
+    }
+    ctx.clearRect(0, 0, 24, 44);
+    var reach = side ? 2 : 0;
+    if (frame === 1) {
+      leg(12, reach, 0);
+      leg(8, -reach, side ? 0 : 2);
+    } else if (frame === 2) {
+      leg(12, 0, side ? 2 : 0);
+      leg(8, 0, 0);
+    } else if (frame === 3) {
+      leg(8, reach, 0);
+      leg(12, -reach, side ? 0 : 2);
+    } else if (frame === 4) {
+      leg(8, 0, side ? 2 : 0);
+      leg(12, 0, 0);
+    } else {
+      leg(12, 0, 0);
+      leg(8, 0, 0);
+    }
+    px(seam, 11, 30, 1, frame === 0 ? 12 : 4);
+    ctx.save();
+    ctx.translate(0, frame === 2 || frame === 4 ? -1 : 0);
+    var skin = "#f0c8a4";
+    var shade = "#dba887";
+    var hair = "#3a2a22";
+    var beard = "#4c382d";
+    var red = "#b5303a";
+    var navy = "#27304f";
+    ctx.save();
+    ctx.translate(frame === 1 ? -1 : frame === 3 ? 1 : 0, laugh === 2 ? -1 : 0);
+    px(hair, 9, 0, 6, 1);
+    px(hair, 8, 1, 8, 2);
+    px(skin, 9, 2, 6, 5);
+    px(hair, 8, 3, 1, 2);
+    px(hair, 15, 3, 1, 2);
+    px(hair, 9, 2, 3, 1);
+    px("#56402f", 10, 0, 3, 1);
+    px(shade, 14, 3, 1, 3);
+    px("#2a2022", 10, 3, 1, 1);
+    px("#2a2022", 13, 3, 1, 1);
+    px("#2f2622", 10, 4, 1, 1);
+    px("#2f2622", 13, 4, 1, 1);
+    px(shade, 12, 5, 1, 1);
+    px(beard, 9, 6, 6, 2);
+    px(beard, 10, 8, 4, 1);
+    px(skin, 9, 6, 1, 1);
+    px(skin, 14, 6, 1, 1);
+    px("#fcfcfc", 11, 7, 2, 1); // he is always grinning
+    if (mouth === 1) {
+      px("#5a1f1a", 10, 7, 4, 1);
+      px("#fcfcfc", 11, 7, 2, 1);
+    } else if (mouth === 2) {
+      // Singing: as wide as it goes.
+      px("#5a1f1a", 10, 6, 4, 3);
+      px("#fcfcfc", 10, 6, 4, 1);
+      px("#e08f7e", 11, 8, 2, 1);
+    }
+    if (laugh > 0) {
+      px(skin, 10, 4, 1, 1);
+      px(skin, 13, 4, 1, 1);
+      px("#2f2622", 9, 4, 2, 1);
+      px("#2f2622", 13, 4, 2, 1);
+      if (mouth !== 2) {
+        px("#5a1f1a", 10, 7, 4, 2);
+        px("#fcfcfc", 10, 7, 4, 1);
+      }
+    }
+    ctx.restore();
+    // The shirt: red, with navy checks, open at the neck.
+    px(navy, 10, 10, 4, 1);
+    px(red, 7, 11, 10, 1);
+    px(red, 8, 12, 8, 14);
+    px(navy, 10, 11, 1, 15);
+    px(navy, 13, 11, 1, 15);
+    px(navy, 8, 14, 8, 1);
+    px(navy, 8, 18, 8, 1);
+    px(navy, 8, 22, 8, 1);
+    px(skin, 11, 10, 2, 2);
+    function sleeve(x, y, h) {
+      px(red, x, y, 2, h);
+      px(navy, x, y + 2, 2, 1);
+    }
+    if (pose === 3 || pose === 4) {
+      // One hand out along the neck of it, the other going at the strings.
+      sleeve(16, 12, 4);
+      px(skin, 18, 14, 2, 2);
+      px(skin, 20, 13, 2, 2);
+      sleeve(6, 12, 5);
+      px(skin, 7, 17, 2, 2);
+      px(skin, 9, pose === 3 ? 18 : 20, 2, 2);
+    } else {
+      if (pose === 1) {
+        sleeve(6, 12, 3);
+        px(red, 4, 10, 2, 4);
+        px(skin, 4, 8, 2, 2);
+      } else {
+        sleeve(6, 12, 7);
+        px(skin, 6, 19, 2, 6);
+      }
+      if (pose === 2) {
+        sleeve(16, 12, 3);
+        px(red, 18, 10, 2, 4);
+        px(skin, 18, 8, 2, 2);
+      } else {
+        sleeve(16, 12, 7);
+        px(skin, 16, 19, 2, 6);
+      }
+    }
+    // The tody: on his shoulder, on his hand when that is in the air, and
+    // up over his head when he sings.
+    var bx = pose === 2 ? 17 : 15;
+    var by = bird >= 2 ? (bird === 2 ? 1 : 0) : pose === 2 ? 5 : 8;
+    if (bird >= 2) {
+      bx = 18;
+    }
+    var green = "#4fb34a";
+    px(green, bx, by + 1, 3, 2);
+    px(green, bx + 2, by, 2, 2);
+    px("#f2f2e6", bx + 1, by + 3, 2, 1);
+    px("#e23a3a", bx + 3, by + 2, 1, 1);
+    px("#141214", bx + 3, by, 1, 1);
+    px("#d9b46a", bx + 4, by + 1, 2, 1);
+    if (bird === 1 || bird === 3) {
+      px("#3a8f38", bx, by - 1, 2, 2);
+    } else if (bird === 2) {
+      px("#3a8f38", bx, by + 2, 2, 2);
+    }
+    ctx.restore();
+  }
+
+  function angelArrives() {
+    var a = angel;
+    a.x = Math.random() < 0.5 ? cam.x - 50 : cam.x + field.clientWidth + 50;
+    a.y = player.y + random(-30, 30);
+    a.vx = a.vy = 0;
+    a.mode = "coming";
+    a.walking = true;
+    a.patience = 10;
+    a.next = "hello";
+    a.talkWait = a.strollTime = 0;
+    a.answer = a.reply = a.seen = a.song = null;
+    a.emoteTime = a.laughTime = a.laughs = 0;
+    a.bubble.className = "emote";
+    a.el.style.display = "block";
+  }
+
+  // Gone, until he finds them again.
+  function angelGoes(seconds) {
+    angelHush();
+    angel.mode = "away";
+    angel.wait = seconds;
+    angel.emoteTime = angel.laughTime = angel.laughs = 0;
+    angel.answer = angel.reply = angel.seen = angel.song = null;
+    angel.bubble.className = "emote";
+    angel.el.style.display = "none";
+  }
+
+  // Something has happened to Thomas, and Amjad has let it pass.
+  function angelSees(kind) {
+    if (angel.mode === "visit" && angel.song === null && angel.seenCool <= 0 && angel.emoteTime <= 0 &&
+        ANGEL.sees[kind] !== undefined && Math.random() < 0.6) {
+      angel.seen = kind;
+      angel.seenTime = 0.8;
+      angel.seenCool = 9;
+    }
+  }
+
+  function angelSings() {
+    var a = angel;
+    a.song = pick(ANGEL.songs);
+    a.line = 0;
+    a.lineTime = 0;
+    a.noteTime = 0;
+    a.songCool = 110;
+    a.hops = 2;
+    playRock(a.song.length);
+  }
+
+  // The next thing he has to say.
+  function angelTalks() {
+    var a = angel;
+    var whim = Math.random();
+    var kind;
+    if (a.asked && a.next !== "hello") {
+      a.next = "intro";
+    }
+    if (a.next !== null) {
+      kind = a.next;
+      a.next = null;
+    } else if (whim < 0.09 && a.songCool <= 0) {
+      kind = "intro";
+    } else if (whim < 0.34 && friend.mode === "visit") {
+      kind = "banter";
+    } else if (whim < 0.44 && dark > 0.5) {
+      kind = "night";
+    } else {
+      kind = whim < 0.66 ? "lore" : whim < 0.83 ? "nerd" : "island";
+    }
+    a.talkWait = random(12, 22);
+    if (kind === "banter") {
+      var pair = pick(ANGEL.banter);
+      angelSays(pair[0], 4.2);
+      a.reply = pair[1];
+      a.replyTime = 4.5;
+    } else if (kind === "intro") {
+      a.asked = false;
+      angelSays(pick(ANGEL.intro), 2.4);
+      a.next = "sing";
+      a.talkWait = 2.5;
+    } else if (kind === "sing") {
+      angelSings();
+    } else {
+      angelSays(pick(ANGEL[kind]), kind === "hello" ? 4 : 4.6);
+      if (kind === "hello") {
+        a.hops = 1;
+        a.answer = "hola";
+        a.answerTime = 2.4;
+      } else if (kind === "lore" && Math.random() < 0.3) {
+        a.answer = "nerd";
+        a.answerTime = 4.8;
+      }
+    }
+  }
+
+  function stepAngel(dt) {
+    var a = angel;
+    if (a.mode === "away") {
+      a.wait -= dt;
+      if (a.wait <= 0 && player.drumTime <= 0 && friend.mode === "visit") {
+        angelArrives();
+      }
+      return;
+    }
+    var amjad = friend.mode !== "away";
+    if (a.hop > 0) {
+      a.hop = Math.max(0, a.hop - dt * 2.6);
+    } else if (a.hops > 0) {
+      a.hops -= 1;
+      a.hop = 1;
+    }
+    if (a.emoteTime > 0) {
+      a.emoteTime -= dt;
+      if (a.emoteTime <= 0) {
+        a.bubble.className = "emote";
+      }
+    }
+    a.laughTime -= dt;
+    a.seenCool -= dt;
+    a.songCool -= dt;
+    // The other two wait for him to finish, as he waits for them.
+    var holding = Math.max(a.emoteTime, a.song !== null ? 3 : 0, a.reply !== null ? a.replyTime : 0);
+    if (holding > 0) {
+      sayTime = Math.max(sayTime, holding + 1);
+      if (friend.mode === "visit") {
+        friend.wait = Math.max(friend.wait, holding + 0.8);
+      }
+    }
+    if (a.answer !== null) {
+      a.answerTime -= dt;
+      if (a.answerTime <= 0) {
+        if (player.drumTime <= 0) {
+          say(a.answer);
+        }
+        a.answer = null;
+      }
+    }
+    if (a.reply !== null) {
+      a.replyTime -= dt;
+      if (a.replyTime <= 0) {
+        if (friend.mode === "visit" && friend.playTime <= 0) {
+          friendSays(a.reply, 4.4);
+          friend.wait = Math.max(friend.wait, 5);
+          a.laughs = Math.random() < 0.6 ? 4.6 : 0;
+          a.talkWait = Math.max(a.talkWait, 8);
+        }
+        a.reply = null;
+      }
+    }
+    if (a.laughs > 0) {
+      a.laughs -= dt;
+      if (a.laughs <= 0 && a.emoteTime <= 0 && a.song === null) {
+        angelSays(pick(ANGEL.laugh), 1.8);
+        a.laughTime = 1.8;
+        a.hops = 1;
+      }
+    }
+    if (a.seen !== null) {
+      a.seenTime -= dt;
+      if (a.seenTime <= 0) {
+        if (friend.emoteTime <= 0 && friend.seen === null) {
+          angelSays(pick(ANGEL.sees[a.seen]), 3.4);
+          a.hops = 2;
+          a.talkWait = Math.max(a.talkWait, 4);
+        }
+        a.seen = null;
+      }
+    }
+
+    var dx = player.x - a.x;
+    var dy = player.y - a.y;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d > 900) {
+      angelGoes(random(4, 7)); // left behind: he comes after them
+      return;
+    }
+    // Where he ought to be: by the piano if it is being played, across
+    // Thomas from Amjad if he is talking, and otherwise at Amjad's elbow
+    // or off on the far side of Thomas.
+    var speaking = a.mode === "coming" || a.talkWait < 1.5 || a.emoteTime > 0;
+    var tx;
+    var ty;
+    a.strollTime -= dt;
+    if (amjad && friend.playTime > 0) {
+      tx = friend.x + (a.x < friend.x ? -86 : 86);
+      ty = friend.y + 8;
+    } else {
+      if (speaking) {
+        // The side is settled once, when he starts, and kept.
+        if (!a.placed) {
+          a.placed = true;
+          a.by = false;
+          a.ox = (amjad ? friend.x > player.x : a.x < player.x) ? -68 : 68;
+          a.oy = 6;
+          a.strollTime = 0;
+        }
+      } else if (a.strollTime <= 0) {
+        a.placed = false;
+        a.strollTime = random(6, 11);
+        a.by = amjad && Math.random() < 0.6;
+        if (a.by) {
+          a.ox = (friend.x < player.x ? -1 : 1) * random(56, 74);
+          a.oy = random(-12, 14);
+        } else {
+          a.ox = (amjad ? (friend.x > player.x ? -1 : 1) : Math.random() < 0.5 ? -1 : 1) * random(70, 140);
+          a.oy = random(-40, 45);
+        }
+      }
+      var beside = a.by && amjad;
+      tx = (beside ? friend.x : player.x) + a.ox;
+      ty = (beside ? friend.y : player.y) + a.oy;
+    }
+    // Room for everybody: he does not stand on top of either of them.
+    if (Math.abs(tx - player.x) < 50 && Math.abs(ty - player.y) < 80) {
+      tx = player.x + ((amjad ? friend.x > player.x : a.x < player.x) ? -64 : 64);
+    }
+    if (amjad && Math.abs(tx - friend.x) < 50 && Math.abs(ty - friend.y) < 80) {
+      tx = friend.x + (friend.x < player.x ? -64 : 64);
+    }
+    var pace = d > 300 ? 250 : d > 170 ? 170 : speaking ? 82 : 52;
+    a.walking = (a.song === null || d > 260) &&
+      Math.abs(tx - a.x) + Math.abs(ty - a.y) > (a.walking ? 10 : 40);
+    if (a.walking) {
+      var gx = tx - a.x;
+      var gy = ty - a.y;
+      var g = Math.max(1, Math.sqrt(gx * gx + gy * gy));
+      a.vx = (gx / g) * pace;
+      a.vy = (gy / g) * pace;
+      a.x += a.vx * dt;
+      a.y += a.vy * dt;
+      a.step += pace * dt * 0.33;
+    } else {
+      a.vx = a.vy = 0;
+    }
+    var toward = a.by && amjad && a.emoteTime <= 0 ? friend.x - a.x : dx;
+    a.facing = a.walking && Math.abs(a.vx) > 7 ? (a.vx > 0 ? 1 : -1) : toward > 0 ? 1 : -1;
+    var afloat = sailable(a.x, a.y);
+    if (afloat !== a.boat) {
+      a.boat = afloat;
+      a.hop = 1;
+      a.el.classList.toggle("afloat", afloat);
+      if (afloat && a.mode === "visit" && a.emoteTime <= 0 && a.song === null && friend.emoteTime <= 0 &&
+          Math.random() < 0.4) {
+        angelSays(pick(ANGEL.boat), 3.6);
+      }
+    }
+    a.el.classList.toggle("swimming", !afloat && wet(a.x, a.y));
+
+    if (a.mode === "coming") {
+      a.patience -= dt;
+      if (!a.walking || a.patience <= 0) {
+        a.mode = "visit";
+        a.talkWait = 0.3;
+      }
+    } else if (a.song !== null) {
+      // A line at a time, and at the end of it a bow, and the reviews.
+      a.lineTime -= dt;
+      a.noteTime -= dt;
+      if (a.noteTime <= 0) {
+        a.noteTime = 0.4;
+        angelNote();
+      }
+      if (a.lineTime <= 0) {
+        if (a.line < a.song.length) {
+          angelSays(a.song[a.line], SONG_LINE + 0.1);
+          a.line += 1;
+          a.lineTime = SONG_LINE;
+          if (a.line === a.song.length) {
+            a.hops = 3;
+            a.lineTime += 0.9;
+          }
+        } else {
+          a.song = null;
+          angelHush();
+          angelSays(pick(ANGEL.encore), 3.8);
+          a.hops = 1;
+          a.answer = "rock";
+          a.answerTime = 1.2;
+          a.reply = pick(ANGEL.review);
+          a.replyTime = 4;
+          a.talkWait = random(14, 22);
+        }
+      }
+    } else {
+      a.talkWait -= dt;
+      if (amjad && friend.playTime > 0) {
+        if (!a.heard && !a.walking && friend.playTime < NOCTURNE - 3 && a.emoteTime <= 0) {
+          a.heard = true;
+          angelSays(pick(ANGEL.piano), 3.6);
+        }
+      } else {
+        a.heard = false;
+        if (a.talkWait <= 0 && (!a.walking || a.talkWait < -4) && a.emoteTime <= 0 && a.reply === null &&
+            a.seen === null && friend.emoteTime <= 0 && friend.answer === null && player.drumTime <= 0) {
+          angelTalks();
+        }
+      }
+    }
+  }
+
+  function drawAngel() {
+    var a = angel;
+    if (a.mode === "away") {
+      return;
+    }
+    var part = a.walking && !a.boat ? 1 + (Math.floor(a.step / 0.8) % 4) : 0;
+    var singing = a.song !== null && a.line > 0;
+    var talking = a.emoteTime > 0;
+    var laughing = a.laughTime > 0;
+    var shake = Math.floor(clock * 10) % 2;
+    paintAngel(
+      part,
+      singing ? 1 + (Math.floor(clock * 4) % 2) : talking && !laughing ? Math.floor(clock * 9) % 2 : 0,
+      singing ? 3 + (Math.floor(clock * 8) % 2) : talking && !laughing ? 1 + (Math.floor(clock * 2.5) % 2) : 0,
+      Math.abs(a.vx) > Math.abs(a.vy),
+      laughing || singing ? 1 + shake : 0,
+      singing ? 2 + shake : a.hop > 0 || laughing ? shake : 0
+    );
+    var lift = (laughing ? shake * 2 : 0) + (a.hop > 0 ? Math.round(Math.sin(a.hop * Math.PI) * 9) : 0);
+    if (a.boat) {
+      lift += 5 + Math.round(Math.sin(clock * 2.4 + 2.6) * 1.5);
+    }
+    var y = Math.round(a.y - cam.y);
+    a.el.style.transform = "translate3d(" + Math.round(a.x - cam.x) + "px," + y + "px,0)";
+    a.el.style.zIndex = String(talking ? 4390 : y + 1000);
+    a.body.style.transform = "translateY(" + -lift + "px) scale(" + (a.facing > 0 ? -1 : 1) + ",1)";
   }
 
   /* The start --------------------------------------------------------------- */

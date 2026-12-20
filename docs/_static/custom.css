@@ -509,6 +509,46 @@ figure.pokesprite figcaption {
     100% { transform: translate(14px, -54px) rotate(14deg); opacity: 0; }
 }
 
+/* The torch that the player carries by night: a stick, and a flame on it
+   that flickers. */
+.runner.player .torch {
+    position: absolute;
+    left: 56px;
+    bottom: 36px;
+    display: none;
+    width: 4px;
+    height: 26px;
+    background: #7a5230;
+    box-shadow: inset -2px 0 0 #5a3a1e;
+}
+.runner.player .torch::before,
+.runner.player .torch::after {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    animation: torch-flicker 0.36s steps(1) infinite;
+}
+.runner.player .torch::before {
+    left: -4px;
+    width: 12px;
+    height: 14px;
+    background: #e8522a;
+    clip-path: polygon(33% 0, 66% 21%, 66% 43%, 100% 43%, 100% 86%, 66% 86%, 66% 100%,
+        33% 100%, 33% 86%, 0 86%, 0 43%, 33% 43%);
+}
+.runner.player .torch::after {
+    left: 0;
+    width: 4px;
+    height: 8px;
+    background: #ffd84a;
+    box-shadow: 0 -2px 0 #fff3b0 inset;
+}
+@keyframes torch-flicker {
+    0% { transform: translate(0, 0); }
+    33% { transform: translate(-2px, -2px); }
+    66% { transform: translate(2px, 0); }
+}
+
 /* The friend of the player: what he says is a little higher and a little
    warmer, so that the two of them can talk at once, and his piano stands
    in front of him as the drum kit does. */
@@ -521,6 +561,13 @@ figure.pokesprite figcaption {
     max-width: 300px;
     white-space: normal;
     background: #fff6df;
+}
+/* The other friend: what he says is tinted green, as his bird is. */
+.runner.angel .emote {
+    background: #eaf8e2;
+}
+.runner.angel .note {
+    color: #b5303a;
 }
 .runner .piano {
     position: absolute;
